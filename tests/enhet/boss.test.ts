@@ -71,7 +71,7 @@ describe('bossar', () => {
     expect(boss.health).toBe(boss.def.health);
   });
 
-  it('varnar före varje rusning och kallar bara på hjälp efter knivarna när han är arg', () => {
+  it('varnar före varje rusning, även när han är arg och rusar flera gånger', () => {
     const world = atBoss();
     const { boss } = world;
     if (!boss) throw new Error('Bossen saknas.');
@@ -79,11 +79,9 @@ describe('bossar', () => {
     let rushes = 0;
     let warned = 0;
     let before: string = boss.state;
-    for (let t = 0; t < 16 && boss.attackIndex < 2; t += 1 / 60) {
+    for (let t = 0; t < 30 && boss.attackIndex < 2; t += 1 / 60) {
       world.player.health = START.health;
-      const helpers = world.enemies.activeCount;
       world.update(1 / 60, IDLE);
-      if (world.enemies.activeCount > helpers) expect(boss.attackIndex).toBe(1);
       if (boss.attackIndex !== 1) continue;
       if (boss.state === 'varnar') warned += 1 / 60;
       if (boss.state === 'anfaller' && before !== 'anfaller') {
@@ -93,21 +91,38 @@ describe('bossar', () => {
       }
       before = boss.state;
     }
-    expect(rushes).toBe(2);
+    expect(rushes).toBe(3);
   });
 
-  it('medhjälpare ger varken guld eller föremål', () => {
+  it('väntar med sina attacker tills andra fiender är borta', () => {
     const world = atBoss();
-    for (let i = 0; i < 60; i++) {
-      const helper = world.addEnemy('varg', world.player.x);
-      helper.health = 1;
-      helper.y = world.player.y - 30;
-      world.player.hornCooldown = 0;
-      world.update(1 / 60, { ...IDLE, horn: true });
+    const { boss } = world;
+    if (!boss) throw new Error('Bossen saknas.');
+    const helper = world.addEnemy('varg', 60);
+    for (let t = 0; t < 12; t += 1 / 60) {
+      Object.assign(helper, { x: 60, y: 60, state: 'framåt', targetY: 150 });
+      world.player.health = START.health;
       world.update(1 / 60, IDLE);
     }
-    expect(world.kills).toBeGreaterThan(5);
-    expect(world.coins.activeCount).toBe(0);
-    expect(world.items.activeCount).toBe(0);
+    expect(boss.state).toBe('väntar');
+    expect(boss.attackIndex).toBe(0);
+  });
+
+  it('lämnar plats för älgen mellan knivarna och tid mellan omgångarna', () => {
+    const distance = PLAYER.startY - 60 - BOSSES.rovarhovdingen.homeY;
+    for (const { attacks } of bosses) {
+      for (const attack of attacks) {
+        if (attack.type !== 'solfjäder') continue;
+        const { projectile } = attack;
+        const needed = 2 * (PLAYER.hit.halfW + projectile.halfW);
+        const angle = attack.spread / (attack.count[1] - 1);
+        const between = 2 * distance * Math.tan((angle * Math.PI) / 360);
+        expect(between).toBeGreaterThan(needed + 10);
+        // Nästa omgång går i luckorna, så älgen måste hinna flytta sig dit det är fritt.
+        const passing = (2 * (PLAYER.hit.halfH + projectile.halfH)) / projectile.speed;
+        const sidestep = Math.max(0, needed - between / 2);
+        expect(sidestep / START.speed).toBeLessThan(attack.volleyGap - passing);
+      }
+    }
   });
 });

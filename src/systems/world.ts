@@ -103,9 +103,7 @@ export class World {
     this.surroundings = {
       target: this.player,
       random: this.random,
-      addEnemy: (id: EnemyId, x: number): void => {
-        this.addEnemy(id, x);
-      },
+      enemiesLeft: () => this.enemies.activeCount > 0,
       addObstacle: (id: ObstacleId, x: number, rollSpeed: number): void => {
         this.addObstacle(id, x, rollSpeed);
       },
@@ -378,8 +376,6 @@ export class World {
     enemy.active = false;
     this.kills += 1;
     this.emit('fiendeDöd', enemy.x, enemy.y, { sprite: enemy.def.sprite });
-    // Bossens medhjälpare ger ingenting, annars lönar det sig att dra ut på striden.
-    if (this.stage === 'boss') return;
     dropCoins(this.coins, enemy.x, enemy.y, enemy.def.gold, this.random);
     if (this.random.chance(ITEM_EFFECT.dropChance)) {
       this.dropItem(pickItem(this.random), enemy.x, enemy.y);

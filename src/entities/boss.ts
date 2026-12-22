@@ -8,7 +8,7 @@ import {
   type RollAttack,
 } from '../config/bosses';
 import { DISPLAY } from '../config/display';
-import type { EnemyId, ProjectileDef } from '../config/enemies';
+import type { ProjectileDef } from '../config/enemies';
 import { OBSTACLES } from '../config/obstacles';
 import type { ObstacleId } from '../config/obstacles';
 import type { Random } from '../systems/random';
@@ -39,7 +39,8 @@ export interface BossSurroundings {
   random: Random;
   shoot: (def: ProjectileDef, x: number, y: number, vx: number, vy: number) => void;
   addObstacle: (id: ObstacleId, x: number, rollSpeed: number) => void;
-  addEnemy: (id: EnemyId, x: number) => void;
+  /** Sant så länge andra fiender är kvar på skärmen. */
+  enemiesLeft: () => boolean;
   warn: (boss: Boss) => void;
 }
 
@@ -85,7 +86,8 @@ function rest(boss: Boss): void {
 }
 
 function throwFan(boss: Boss, attack: FanAttack, around: BossSurroundings): void {
-  const { count, spread, projectile } = attack;
+  const { spread, projectile } = attack;
+  const count = attack.count[isAngry(boss) ? 1 : 0];
   const step = spread / (count - 1);
   const shifted = boss.repeatsLeft % 2 === 0;
   const toTarget = Math.atan2(around.target.x - boss.x, around.target.y - boss.y);
@@ -95,13 +97,6 @@ function throwFan(boss: Boss, attack: FanAttack, around: BossSurroundings): void
     const vx = Math.sin(angle) * projectile.speed;
     const vy = Math.cos(angle) * projectile.speed;
     around.shoot(projectile, boss.x, boss.y + boss.halfH, vx, vy);
-  }
-}
-
-function callHelpers({ helpers }: FanAttack, around: BossSurroundings): void {
-  const { enemy, count } = helpers;
-  for (let i = 0; i < count; i++) {
-    around.addEnemy(enemy, (DISPLAY.width * (i + 1)) / (count + 1));
   }
 }
 
@@ -168,7 +163,6 @@ function continueAttack(
     boss.repeatsLeft -= 1;
     boss.timer = attack.volleyGap;
     if (boss.repeatsLeft > 0) return;
-    if (isAngry(boss)) callHelpers(attack, around);
     rest(boss);
   }
 }
@@ -195,7 +189,8 @@ export function updateBoss(boss: Boss, around: BossSurroundings, dt: number): vo
     case 'väntar':
       boss.age += dt;
       boss.x = swayX(boss);
-      if (boss.timer > 0) return;
+      // Attackerar inte samtidigt som andra fiender, så att det alltid finns en säker väg.
+      if (boss.timer > 0 || around.enemiesLeft()) return;
       boss.repeatsLeft = repeats(boss, attack);
       startWarning(boss, around);
       return;

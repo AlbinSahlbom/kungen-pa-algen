@@ -1,18 +1,17 @@
-import type { EnemyId, ProjectileDef } from './enemies';
+import type { ProjectileDef } from './enemies';
 import type { ObstacleId } from './obstacles';
 
 /** Kastar flera projektiler i en solfjäder med luckor emellan. */
 export interface FanAttack {
   type: 'solfjäder';
   windup: number;
-  count: number;
+  /** Antal projektiler per omgång, och antal när bossen är arg. */
+  count: readonly [calm: number, angry: number];
   /** Vinkeln mellan de yttersta projektilerna, i grader. */
   spread: number;
   /** Antal omgångar, och antal när bossen är arg. Varannan omgång går i den andras luckor. */
   volleys: readonly [calm: number, angry: number];
   volleyGap: number;
-  /** Fiender som kommer till hjälp när bossen är arg. De kommer aldrig under andra attacker. */
-  helpers: { enemy: EnemyId; count: number };
   projectile: ProjectileDef;
 }
 
@@ -73,22 +72,21 @@ export const BOSSES = {
       {
         type: 'solfjäder',
         windup: 0.8,
-        count: 5,
+        count: [5, 7],
         spread: 84,
-        volleys: [1, 2],
+        volleys: [1, 3],
         volleyGap: 0.55,
-        helpers: { enemy: 'varg', count: 3 },
         projectile: { sprite: 'kniv', speed: 140, halfW: 3, halfH: 4 },
       },
-      { type: 'rusning', windup: 1, speed: 330, rushes: [1, 2] },
+      { type: 'rusning', windup: 1, speed: 330, rushes: [1, 3] },
       {
         type: 'stockregn',
         windup: 0.9,
         obstacle: 'stock',
         rows: [3, 5],
-        interval: 1.25,
-        rollSpeed: 75,
-        gap: 74,
+        interval: 1.15,
+        rollSpeed: 90,
+        gap: 62,
         maxShift: 80,
       },
     ],

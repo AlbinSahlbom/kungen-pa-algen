@@ -362,5 +362,5 @@ Notera egna val här: datum, val och skäl.
 | 2026-12-22 | Rövarhövdingen har 1100 i hälsa och kortare pauser | Ägaren klarade honom på andra försöket, och målet är 3–5 rundor. |
 | 2026-12-22 | Appen heter "Älgkungen" under ikonen på hemskärmen | Hela namnet får inte plats. |
 | 2026-12-22 | En ny version tas i bruk först när spelaren trycker på "Ny version finns" eller startar om spelet | Då avbryts aldrig en runda. |
-| 2026-12-22 | Rövarhövdingen har 2400 i hälsa. Under 70 % blir han arg: två knivomgångar, två rusningar, fem stockrader och vargar till hjälp. | Ägaren klarade honom utan uppgraderingar. En simulerad expert gör nu det i högst 15 % av försöken, och det kontrolleras i ett test. |
-| 2026-12-22 | Fiender som bossen kallar på ger varken guld eller föremål | Annars lönar det sig att dra ut på striden. |
+| 2026-12-22 | Rövarhövdingen har 2400 i hälsa. Under 70 % blir han arg: tre knivomgångar, tre rusningar och fem stockrader. | Ägaren klarade honom utan uppgraderingar. En simulerad expert gör nu det i högst 15 % av försöken, och det kontrolleras i ett test. |
+| 2026-12-22 | Bossen attackerar inte medan andra fiender är kvar på skärmen | Annars kan älgen bli instängd utan säker väg. |

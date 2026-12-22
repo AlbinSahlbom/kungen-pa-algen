@@ -80,9 +80,9 @@ export class SpelScene extends Phaser.Scene {
     ];
     this.bossImage = this.add.image(0, 0, '__DEFAULT').setDepth(35).setVisible(false);
     this.hud = new Hud(this);
-    const { input, save } = app();
-    this.horn = new HornKnapp(this, save.data.settings.hornSide);
-    input.hornZone = this.horn.zone;
+    const { input } = app();
+    this.horn = new HornKnapp(this);
+    this.placeHornButton();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (input.hornZone = null));
     input.reset();
 
@@ -90,6 +90,7 @@ export class SpelScene extends Phaser.Scene {
     this.game.events.on(Phaser.Core.Events.HIDDEN, pause);
     this.events.on(Phaser.Scenes.Events.RESUME, () => {
       input.reset();
+      this.placeHornButton();
       app().announce('Runda');
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -122,6 +123,12 @@ export class SpelScene extends Phaser.Scene {
     const beaten = applyRound(save.data, result);
     save.persist();
     this.scene.start('Resultat', { result, beaten } satisfies ResultatData);
+  }
+
+  /** Knappen byter sida direkt om inställningen ändras i pausen. */
+  private placeHornButton(): void {
+    this.horn.place(app().save.data.settings.hornSide);
+    app().input.hornZone = this.horn.zone;
   }
 
   private handle(event: GameEvent): void {

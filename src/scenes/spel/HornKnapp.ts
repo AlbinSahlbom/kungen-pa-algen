@@ -8,15 +8,18 @@ const TOUCH = 64;
 
 /** Mätare för hornstöten. På pekskärm är den också knappen. */
 export class HornKnapp {
-  readonly zone: Rect;
-  private readonly x: number;
+  zone: Rect = { x: 0, y: 0, w: TOUCH, h: TOUCH };
+  private x = 0;
   private readonly y = DISPLAY.height - MARGIN;
   private readonly gauge: Phaser.GameObjects.Graphics;
 
-  constructor(scene: Phaser.Scene, side: 'left' | 'right') {
+  constructor(scene: Phaser.Scene) {
+    this.gauge = scene.add.graphics().setDepth(100);
+  }
+
+  place(side: 'left' | 'right'): void {
     this.x = side === 'right' ? DISPLAY.width - MARGIN : MARGIN;
     this.zone = { x: this.x - TOUCH / 2, y: this.y - TOUCH / 2, w: TOUCH, h: TOUCH };
-    this.gauge = scene.add.graphics().setDepth(100);
   }
 
   update(charge: number): void {

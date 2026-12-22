@@ -28,3 +28,61 @@ body {
   display: block;
   image-rendering: pixelated;
 }
+
+dialog {
+  box-sizing: border-box;
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 2px solid #f2c14e;
+  background: #1b322b;
+  color: #f4ead0;
+  font-size: 1rem;
+  touch-action: auto;
+}
+
+dialog::backdrop {
+  background: rgb(13 26 23 / 70%);
+}
+
+dialog h2 {
+  margin: 0 0 0.5rem;
+  color: #f2c14e;
+  font-size: 1.1rem;
+}
+
+dialog p {
+  margin: 0 0 0.75rem;
+  min-height: 1.2em;
+}
+
+dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  border: 1px solid #4f7463;
+  background: #0d1a17;
+  color: #f4ead0;
+  font: inherit;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+dialog div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+dialog button {
+  flex: 1;
+  min-height: 2.75rem;
+  border: 2px solid #4f7463;
+  background: #2a4a3f;
+  color: #f4ead0;
+  font: inherit;
+}
+
+dialog button:focus-visible,
+dialog textarea:focus-visible {
+  outline: 2px solid #f2c14e;
+}

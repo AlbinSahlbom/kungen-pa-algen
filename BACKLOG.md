@@ -242,7 +242,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Alla åtta banor syns och låsta banor är markerade. En besegrad boss låser upp nästa bana.
   - Rundan kan startas på en valfri upplåst bana.
   - Banor som inte är byggda än visas som "Kommer snart".
-- [ ] **C-06 Inställningar** (beror på C-01)
+- [x] **C-06 Inställningar** (beror på C-01)
   - Musik, ljudeffekter, skärmskakning och hornstötsknappens sida.
   - Export och import av sparad data som textkod. Ogiltig kod ändrar ingenting.
   - Nollställning med bekräftelsefråga.

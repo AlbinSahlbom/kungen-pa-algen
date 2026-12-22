@@ -25,6 +25,14 @@ export class TitelScene extends MenyScene {
           activate: () => this.scene.start('Karta'),
         },
       ),
+      addButton(
+        this,
+        { x: 50, y: 278, w: 140, h: 30 },
+        {
+          label: () => 'Inställningar',
+          activate: () => this.scene.start('Inställningar', { fromPause: false }),
+        },
+      ),
     ]);
     if (!app().save.available) {
       addText(this, CENTER, 372, 'Webbläsaren kan inte spara.', { color: 'rod', align: 0.5 });

@@ -28,6 +28,17 @@ export class PausScene extends MenyScene {
       ),
       addButton(
         this,
+        { x: 45, y: 196, w: 150, h: 28 },
+        {
+          label: () => 'Inställningar',
+          activate: () => {
+            this.scene.stop();
+            this.scene.launch('Inställningar', { fromPause: true });
+          },
+        },
+      ),
+      addButton(
+        this,
         { x: 45, y: 228, w: 150, h: 28 },
         {
           label: () => 'Avsluta rundan',

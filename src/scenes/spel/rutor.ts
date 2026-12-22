@@ -18,13 +18,13 @@ export function enemyFrame({ def, state, age, timer }: Enemy): string {
 
 /** Rullande hinder har två rutor. */
 export function obstacleFrame({ def, rollSpeed, y }: Obstacle): string {
-  return `${def.sprite}/${rollSpeed > 0 ? Math.floor(y / 8) % 2 : 0}`;
+  return `${def.sprite}/${rollSpeed > 0 ? Math.floor(Math.abs(y) / 8) % 2 : 0}`;
 }
 
 export function bossFrame(boss: Boss): string {
   const { sprite } = boss.def;
   const attack = currentAttack(boss).type;
-  const twoStep = Math.floor(boss.y / 14) % 2 === 0 ? 0 : 1;
+  const twoStep = Math.floor(Math.abs(boss.y) / 14) % 2;
   if (boss.state === 'varnar') {
     if (attack === 'solfjäder') return `${sprite}/kastar`;
     return attack === 'rusning' ? `${sprite}/laddar` : `${sprite}/visslar`;

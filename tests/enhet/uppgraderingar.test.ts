@@ -15,7 +15,7 @@ describe('priser', () => {
     expect([1, 2, 3, 4, 5].map((level) => priceOf('spira', level))).toEqual([
       40, 80, 160, 320, 640,
     ]);
-    expect(priceOf('flerkast', 5)).toBe(1600);
+    expect(priceOf('flerkast', 5)).toBe(4800);
   });
 
   it('finns inte efter högsta nivån', () => {

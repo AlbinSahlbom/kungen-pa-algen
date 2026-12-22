@@ -27,11 +27,12 @@ describe('balansmål för bana 1', () => {
   });
 
   it('första bossen klaras efter cirka 3-5 rundor', () => {
-    const careers = seeds.map((seed) => career(BEGINNER, seed));
-    const rounds = careers.map((list) => list.length);
-    const fight = careers.map((list) => list.at(-1)?.bossSeconds ?? 0);
+    const careers = seeds.map((seed) => career(BEGINNER, seed, { how: 'smart' }));
+    const careless = seeds.map((seed) => career(BEGINNER, seed).rounds.length);
+    const rounds = careers.map((list) => list.rounds.length);
+    const fight = careers.map((list) => list.rounds.at(-1)?.bossSeconds ?? 0);
     if (process.env['BALANS']) {
-      const skilled = seeds.map((seed) => career(SKILLED, seed).length);
+      const skilled = seeds.map((seed) => career(SKILLED, seed).rounds.length);
       console.info('Nybörjare, rundor till seger (10, 50, 90 %):');
       console.info([0.1, 0.5, 0.9].map((part) => share(rounds, part)));
       console.info('Van spelare, rundor till seger (10, 50, 90 %):');
@@ -40,11 +41,13 @@ describe('balansmål för bana 1', () => {
     }
     expect(median(rounds)).toBeGreaterThanOrEqual(3);
     expect(median(rounds)).toBeLessThanOrEqual(5);
+    // Den som köper på måfå ska inte heller fastna.
+    expect(median(careless)).toBeLessThanOrEqual(7);
   }, 60_000);
 
   it('även en expert behöver oftast uppgraderingar för att klara bossen', () => {
     const wins = seeds.filter((seed) => playRound(noUpgrades(), EXPERT, seed).won).length;
-    const rounds = seeds.map((seed) => career(EXPERT, seed).length);
+    const rounds = seeds.map((seed) => career(EXPERT, seed, { how: 'smart' }).rounds.length);
     if (process.env['BALANS']) {
       console.info(`Expert utan uppgraderingar vinner ${wins} av ${seeds.length} rundor.`);
       console.info('Expert, rundor till seger (10, 50, 90 %):');

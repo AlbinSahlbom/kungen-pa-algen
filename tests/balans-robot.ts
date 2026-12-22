@@ -1,5 +1,6 @@
 import { PLAYER } from '../src/config/balance';
-import { builtLevel, type BuiltLevel } from '../src/config/levels';
+import { builtLevel } from '../src/config/levels';
+import { THROW_PATTERNS } from '../src/config/throwing';
 import {
   UPGRADE_IDS,
   noUpgrades,
@@ -8,6 +9,7 @@ import {
 } from '../src/config/upgrades';
 import { currentAttack } from '../src/entities/boss';
 import { Random } from '../src/systems/random';
+import { damagePerSpira } from '../src/systems/stats';
 import { nextPrice, statsFor } from '../src/systems/upgrades';
 import { World, type WorldControl } from '../src/systems/world';
 
@@ -202,63 +204,101 @@ class Robot {
 export interface Round {
   seconds: number;
   gold: number;
+  /** Sant om bossen på målbanan besegrades. Då slutar simuleringen. */
   won: boolean;
   reachedBoss: boolean;
   bossSeconds: number;
 }
 
-export function playRound(
-  levels: UpgradeLevels,
-  skill: Skill,
-  seed: number,
-  start = level1(),
-): Round {
-  const world = new World(statsFor(levels), seed, start);
+/** Spelar en runda som börjar och slutar på samma bana. */
+export function playRound(levels: UpgradeLevels, skill: Skill, seed: number, levelId = 1): Round {
+  const level = builtLevel(levelId);
+  if (!level) throw new Error(`Bana ${levelId} saknas.`);
+  const world = new World(statsFor(levels), seed, level);
   const robot = new Robot(skill, new Random(seed * 7 + 1));
   const dt = 1 / 60;
-  let seconds = 0;
-  let bossSeconds = 0;
-  let reachedBoss = false;
-  while (world.phase !== 'slut' && seconds < 600) {
+  const round: Round = { seconds: 0, gold: 0, won: false, reachedBoss: false, bossSeconds: 0 };
+  while (world.phase !== 'slut' && world.level?.id === levelId && round.seconds < 600) {
     world.update(dt, robot.control(world, dt));
-    seconds += dt;
-    if (world.boss) {
-      reachedBoss = true;
-      bossSeconds += dt;
-    }
+    round.seconds += dt;
+    if (world.takeEvents().some(({ type }) => type === 'bossDöd')) round.won = true;
+    if (!world.boss) continue;
+    round.reachedBoss = true;
+    round.bossSeconds += dt;
   }
-  return { seconds, gold: Math.floor(world.gold), won: world.won, reachedBoss, bossSeconds };
+  round.gold = Math.floor(world.gold);
+  return round;
 }
 
-function level1(): BuiltLevel {
-  const level = builtLevel(1);
-  if (!level) throw new Error('Bana 1 saknas.');
-  return level;
+/** Köper slumpvis bland det billigaste, eller det som ger mest skada och hälsa för pengarna. */
+export type Shopping = 'slumpvis' | 'smart';
+
+interface Purse {
+  gold: number;
+  levels: UpgradeLevels;
 }
 
-/** Spelar runda efter runda och köper alltid något av det billigaste. Ger alla rundor. */
-export function career(skill: Skill, seed: number, maxRounds = 15): Round[] {
-  const random = new Random(seed);
-  const levels = noUpgrades();
-  let gold = 0;
+function worth(levels: UpgradeLevels, id: UpgradeId): number {
+  const value = (own: UpgradeLevels): number => {
+    const stats = statsFor(own);
+    const spiror = THROW_PATTERNS[stats.throwPattern]?.spiror.length ?? 1;
+    const damage = (damagePerSpira(stats) * spiror) / stats.throwInterval;
+    return Math.log(damage) + 0.8 * Math.log(stats.maxHealth) + 0.3 * Math.log(stats.speed);
+  };
+  return value({ ...levels, [id]: levels[id] + 1 }) - value(levels);
+}
+
+function shop(purse: Purse, how: Shopping, random: Random): void {
+  for (;;) {
+    const options = UPGRADE_IDS.map((id) => ({
+      id,
+      price: nextPrice(id, purse.levels) ?? Infinity,
+    })).filter(({ price }) => price <= purse.gold);
+    if (how === 'smart') {
+      options.sort(
+        (a, b) => worth(purse.levels, b.id) / b.price - worth(purse.levels, a.id) / a.price,
+      );
+    } else {
+      options.sort((a, b) => a.price - b.price);
+    }
+    const choice = options[how === 'smart' ? 0 : random.index(Math.min(5, options.length))];
+    if (!choice) return;
+    purse.gold -= choice.price;
+    purse.levels[choice.id] += 1;
+  }
+}
+
+export interface Career {
+  /** Alla rundor på banan, till och med segern. */
+  rounds: Round[];
+  purse: Purse;
+}
+
+/** Spelar en bana runda efter runda tills bossen är besegrad, med köp mellan rundorna. */
+export function career(
+  skill: Skill,
+  seed: number,
+  {
+    levelId = 1,
+    how = 'slumpvis',
+    before,
+  }: { levelId?: number; how?: Shopping; before?: Career } = {},
+): Career {
+  const random = new Random(seed + levelId * 1000);
+  const purse: Purse = before
+    ? { gold: before.purse.gold, levels: { ...before.purse.levels } }
+    : { gold: 0, levels: noUpgrades() };
+  const played = before?.rounds.length ?? 0;
   const rounds: Round[] = [];
-  while (rounds.length < maxRounds) {
-    const round = playRound(levels, learned(skill, rounds.length), seed * 100 + rounds.length);
+  while (rounds.length < 15) {
+    const practice = learned(skill, played + rounds.length);
+    const round = playRound(purse.levels, practice, seed * 100 + rounds.length, levelId);
     rounds.push(round);
+    purse.gold += round.gold;
+    shop(purse, how, random);
     if (round.won) break;
-    gold += round.gold;
-    for (;;) {
-      const options = UPGRADE_IDS.map((id) => ({ id, price: nextPrice(id, levels) ?? Infinity }))
-        .filter(({ price }) => price <= gold)
-        .sort((a, b) => a.price - b.price);
-      const choice = options[random.index(Math.min(5, options.length))] as
-        { id: UpgradeId; price: number } | undefined;
-      if (!choice) break;
-      gold -= choice.price;
-      levels[choice.id] += 1;
-    }
   }
-  return rounds;
+  return { rounds, purse };
 }
 
 export function median(values: number[]): number {

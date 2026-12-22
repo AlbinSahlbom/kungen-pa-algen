@@ -27,7 +27,7 @@ export const PRICE_FACTOR = 2;
 export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
   spira: { owner: 'kungen', name: 'Spira', label: 'Skada', basePrice: 40 },
   kastarm: { owner: 'kungen', name: 'Kastarm', label: 'Tid mellan kast', basePrice: 50 },
-  flerkast: { owner: 'kungen', name: 'Flerkast', label: 'Spiror per kast', basePrice: 100 },
+  flerkast: { owner: 'kungen', name: 'Flerkast', label: 'Spiror per kast', basePrice: 300 },
   rustning: { owner: 'kungen', name: 'Rustning', label: 'Hälsa', basePrice: 40 },
   skattkista: { owner: 'kungen', name: 'Skattkista', label: 'Guld', basePrice: 60 },
   hovar: { owner: 'algen', name: 'Hovar', label: 'Fart', basePrice: 50 },

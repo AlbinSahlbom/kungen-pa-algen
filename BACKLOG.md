@@ -341,3 +341,18 @@ Bygg inte detta utan att ägaren ber om det.
 ## 8. Beslut
 
 Notera egna val här: datum, val och skäl.
+
+| Datum | Val | Skäl |
+|---|---|---|
+| 2026-12-22 | TypeScript 6.0 i stället för 7 | typescript-eslint stöder inte version 7 än. |
+| 2026-12-22 | Heltalsskalning räknas i skärmens verkliga pixlar. På täta mobilskärmar fylls bredden även med decimaler. | Annars blir spelytan mycket mindre än skärmen på många mobiler. |
+| 2026-12-22 | All spellogik ligger i `World`, utan Phaser | Gör att rundor kan testas och simuleras utan webbläsare. |
+| 2026-12-22 | Spiror flyger över hinder. Bara hornstöten krossar dem. | Ger hornstöten en egen uppgift, som i banans unika mekanik. |
+| 2026-12-22 | Flerkast nivå 4 och 5 behåller nivå 3:s +20 % skada | En uppgradering ska aldrig göra spelaren svagare. |
+| 2026-12-22 | När nästa bana inte är byggd slutar rundan med seger efter bossen | Enklaste lösningen tills bana 2 finns. |
+| 2026-12-22 | Nollställning behåller inställningarna för ljud, skakning och hornknapp | De hör till enheten och inte till framstegen. |
+| 2026-12-22 | Figuren byggs av lager som läggs ihop till en bild när rundan startar | Alla kombinationer av tio uppgraderingar syns utan att spelet blir långsammare. |
+| 2026-12-22 | Granskogen har även stubbar som hinder | Omväxling med samma regler som stockarna. |
+| 2026-12-22 | Musiken är MP3 och ljudeffekterna WAV, skapade av `npm run ljud` | Fungerar i alla webbläsare. Låtarna repeteras utan hörbar skarv enligt mätning. |
+| 2026-12-22 | Vargens och rövarens hälsa, guld och varningstid är justerade i simulering | Balansmålen nås i `npm run balans`. Riktig provspelning återstår vid STOPP 1. |
+| 2026-12-22 | Testläget byggs separat till `dist-test/` | Då kan det aldrig hamna i den publicerade versionen. |

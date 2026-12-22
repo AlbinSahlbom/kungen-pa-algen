@@ -3,6 +3,7 @@ import { DISPLAY } from './config/display';
 import { startApp } from './platform/app';
 import { keepScaled } from './platform/scaling';
 import { PausScene } from './scenes/PausScene';
+import { ResultatScene } from './scenes/ResultatScene';
 import { SpelScene } from './scenes/SpelScene';
 import { TitelScene } from './scenes/TitelScene';
 
@@ -20,7 +21,7 @@ const game = new Phaser.Game({
   banner: false,
   scale: { mode: Phaser.Scale.NONE },
   input: { mouse: false, touch: false, keyboard: false, gamepad: false },
-  scene: [TitelScene, SpelScene, PausScene],
+  scene: [TitelScene, SpelScene, PausScene, ResultatScene],
 });
 
 startApp(game, parent);

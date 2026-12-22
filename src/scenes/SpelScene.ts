@@ -3,9 +3,11 @@ import { BLINK_RATE, MAX_FRAME } from '../config/balance';
 import { ITEMS } from '../config/items';
 import { builtLevel } from '../config/levels';
 import { app } from '../platform/app';
+import { applyRound, resultOf } from '../systems/economy';
 import { inside } from '../systems/input';
 import { startStats } from '../systems/stats';
 import { World } from '../systems/world';
+import type { ResultatData } from './ResultatScene';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
 import { Hud, PAUSE_ZONE } from './spel/Hud';
@@ -100,7 +102,11 @@ export class SpelScene extends Phaser.Scene {
 
   /** Avslutar rundan, vare sig spelaren dog, vann eller gav upp. */
   endRound(): void {
-    this.scene.start('Titel');
+    const { save } = app();
+    const result = resultOf(this.world);
+    const beaten = applyRound(save.data, result);
+    save.persist();
+    this.scene.start('Resultat', { result, beaten } satisfies ResultatData);
   }
 
   private pause(): void {

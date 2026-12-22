@@ -230,7 +230,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 
 - [x] **C-01 Titelskärm och paus** (beror på B-06)
   - Spelet pausas automatiskt när fliken göms.
-- [ ] **C-02 Resultatskärm** (beror på B-07)
+- [x] **C-02 Resultatskärm** (beror på B-07)
   - Visar sträcka, besegrade fiender, guld och rekord. Guldet sparas direkt.
 - [ ] **C-03 Uppgraderingslogik** (beror på A-04)
   - Ren logik utan Phaser. Enhetstester för pris, effekt, maxnivå och för lite guld.

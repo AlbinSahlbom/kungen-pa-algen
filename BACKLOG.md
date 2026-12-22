@@ -192,7 +192,7 @@ Siffrorna ovan är startvärden. De får justeras för att nå målen.
 - [x] **A-03 Resursladdare** (beror på A-02)
   - Laddar bilder, atlaser och ljud i grupper, en per bana, med Phasers inbyggda laddare.
   - En testbild och ett testljud fungerar i den byggda versionen.
-- [ ] **A-04 Sparning** (beror på A-01)
+- [x] **A-04 Sparning** (beror på A-01)
   - Sparar guld, uppgraderingar, upplåsta banor, rekord och inställningar.
   - Datan har versionsnummer och kan migreras. Trasig data får inte krascha spelet.
   - Enhetstester för normal data, trasig data och saknad lagring.

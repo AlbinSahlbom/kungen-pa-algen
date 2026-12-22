@@ -3,6 +3,7 @@ import { DISPLAY } from '../config/display';
 import { MAX_UPGRADE_LEVEL, UPGRADE_IDS, UPGRADES, type UpgradeId } from '../config/upgrades';
 import { app } from '../platform/app';
 import { buyUpgrade, effectText, nextPrice } from '../systems/upgrades';
+import { composePortrait } from './hjalte/textur';
 import { MenyScene } from './MenyScene';
 import { addButton } from './ui/knapp';
 import type { MenuItem } from './ui/Meny';
@@ -11,12 +12,17 @@ import { addText, type Label } from './ui/text';
 
 /** Efter ett köp går det inte att köpa igen förrän efter så här många millisekunder. */
 const BUY_LOCK = 450;
-const TILE = { w: 112, h: 28, gap: 3, top: 124, columns: [6, 122] } as const;
+/** Hur ofta figurerna andas, i millisekunder. */
+const BREATH = 600;
+const PORTRAIT = { x: 116, y: 134 } as const;
+const TILE = { w: 112, h: 28, gap: 2, top: 136, columns: [6, 122] } as const;
 const number = new Intl.NumberFormat('sv-SE');
 
 export class StallScene extends MenyScene {
   private selected: UpgradeId = 'spira';
   private lockedUntil = 0;
+  private portrait!: Phaser.GameObjects.Image;
+  private breath: 0 | 1 = 0;
   private gold!: Label;
   private info!: { name: Label; effect: Label; status: Label };
 
@@ -30,13 +36,17 @@ export class StallScene extends MenyScene {
     addText(this, 8, 6, 'Kungliga stallet', { color: 'guld' });
     this.gold = addText(this, DISPLAY.width - 8, 6, '', { align: 1, color: 'guld' });
 
-    drawPanel(this.add.graphics(), { x: 6, y: 288, w: 228, h: 62 });
+    drawPanel(this.add.graphics(), { x: 6, y: 290, w: 228, h: 62 });
     this.info = {
-      name: addText(this, 14, 294, '', { color: 'guld' }),
-      effect: addText(this, 14, 312, ''),
-      status: addText(this, 14, 330, ''),
+      name: addText(this, 14, 295, '', { color: 'guld' }),
+      effect: addText(this, 14, 313, ''),
+      status: addText(this, 14, 331, ''),
     };
 
+    this.breath = 0;
+    this.portrait = this.add
+      .image(PORTRAIT.x, PORTRAIT.y, composePortrait(this, app().save.data.upgrades), 'andas0')
+      .setOrigin(0.5, 1);
     const tiles = UPGRADE_IDS.map((id, i) => this.addTile(id, i));
     this.menu.set([
       ...tiles,
@@ -59,6 +69,14 @@ export class StallScene extends MenyScene {
     ]);
     this.refresh();
     return 'Kungliga stallet';
+  }
+
+  override update(): void {
+    super.update();
+    const breath = Math.floor(this.time.now / BREATH) % 2 === 0 ? 0 : 1;
+    if (breath === this.breath) return;
+    this.breath = breath;
+    this.portrait.setFrame(`andas${breath}`);
   }
 
   protected override goBack(): void {
@@ -114,6 +132,8 @@ export class StallScene extends MenyScene {
     if (result === 'köpt') {
       this.lockedUntil = this.time.now + BUY_LOCK;
       save.persist();
+      const key = composePortrait(this, save.data.upgrades);
+      this.portrait.setTexture(key, `andas${this.breath}`);
     }
     this.refresh();
     if (result === 'för lite guld') this.info.status.set('Du har för lite guld.', 'rod');

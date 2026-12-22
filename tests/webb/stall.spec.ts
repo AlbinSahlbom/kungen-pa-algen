@@ -4,7 +4,7 @@ test('stallet går att styra med tangentbord och pekskärm, och köp sparas', as
   await sparaForst(page, { version: 1, gold: 500 });
   await page.goto('./');
   await skarm(page, 'Titel');
-  await tryck(page, 120, 255);
+  await tryck(page, 120, 285);
   await skarm(page, 'Karta');
   await tryck(page, 50, 372);
   await skarm(page, 'Runda');
@@ -24,7 +24,7 @@ test('stallet går att styra med tangentbord och pekskärm, och köp sparas', as
 
   // Ett tryck på en ruta väljer bara. Köpet görs med knappen.
   const goldBefore = (await lasSparat(page)).gold;
-  await tryck(page, 180, 138);
+  await tryck(page, 180, 150);
   await page.waitForTimeout(100);
   expect((await lasSparat(page)).gold).toBe(goldBefore);
   await tryck(page, 70, 372);

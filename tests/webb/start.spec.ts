@@ -16,7 +16,7 @@ test('den byggda versionen startar under /kungen-pa-algen/', async ({ page }) =>
 test('spelet går att pausa och pausas när fliken göms', async ({ page }) => {
   await page.goto('./');
   await skarm(page, 'Titel');
-  await tryck(page, 120, 255);
+  await tryck(page, 120, 285);
   await skarm(page, 'Karta');
   await tryck(page, 50, 372);
   await skarm(page, 'Runda');
@@ -36,7 +36,7 @@ test('spelet går att pausa och pausas när fliken göms', async ({ page }) => {
 test('en avslutad runda ger en resultatskärm och sparas', async ({ page }) => {
   await page.goto('./');
   await skarm(page, 'Titel');
-  await tryck(page, 120, 255);
+  await tryck(page, 120, 285);
   await skarm(page, 'Karta');
   await tryck(page, 50, 372);
   await skarm(page, 'Runda');

@@ -253,7 +253,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Skript som skapar sprite-atlaser och typsnitt med å, ä och ö.
 - [x] **D-02 Kungen och älgen** (beror på D-01)
   - Animationer för ritt, kast, hornstöt, träff och död.
-- [ ] **D-03 Synliga uppgraderingar** (beror på D-02, C-04)
+- [x] **D-03 Synliga uppgraderingar** (beror på D-02, C-04)
   - Alla tio uppgraderingar syns på figurerna, i spelet och i stallet.
 - [ ] **D-04 Granskogen** (beror på D-01, B-08)
   - Egen grafik, vargar, rövare och stockar.

@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { BLINK_RATE, MAX_FRAME } from '../config/balance';
 import { ITEMS } from '../config/items';
+import { builtLevel } from '../config/levels';
 import { app } from '../platform/app';
+import { startStats } from '../systems/stats';
 import { World } from '../systems/world';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
@@ -13,9 +15,9 @@ export class SpelScene extends Phaser.Scene {
   private world!: World;
   private background!: Bakgrund;
   private hero!: Phaser.GameObjects.Image;
+  private bossImage!: Phaser.GameObjects.Image;
   private hud!: Hud;
   private horn!: HornKnapp;
-  private nextSpawn = 1;
   private views: { update(): void }[] = [];
 
   constructor() {
@@ -24,7 +26,7 @@ export class SpelScene extends Phaser.Scene {
 
   create(): void {
     createTempArt(this);
-    this.world = new World();
+    this.world = new World(startStats(), Date.now(), builtLevel(1));
     this.background = new Bakgrund(this);
     this.hero = this.add.image(0, 0, 'alg').setDepth(40);
     this.views = [
@@ -57,6 +59,7 @@ export class SpelScene extends Phaser.Scene {
         image.setTexture(enemy.def.sprite).setPosition(enemy.x + shake, enemy.y);
       }),
     ];
+    this.bossImage = this.add.image(0, 0, '__DEFAULT').setDepth(35).setVisible(false);
     this.hud = new Hud(this);
     const { input, save } = app();
     this.horn = new HornKnapp(this, save.data.settings.hornSide);
@@ -70,12 +73,18 @@ export class SpelScene extends Phaser.Scene {
     this.world.update(Math.min(delta / 1000, MAX_FRAME), input);
     this.background.update(this.world.scrolled);
     this.updateHero();
+    this.updateBossImage();
     this.hud.update(this.world);
     if (this.world.phase === 'slut') this.scene.start('Titel');
     this.horn.update(this.world.hornCharge);
     this.world.takeEvents();
-    this.spawnForNow(delta / 1000);
     for (const view of this.views) view.update();
+  }
+
+  private updateBossImage(): void {
+    const { boss } = this.world;
+    this.bossImage.setVisible(boss !== null);
+    if (boss) this.bossImage.setTexture(boss.def.sprite).setPosition(boss.x, boss.y);
   }
 
   private updateHero(): void {
@@ -85,15 +94,5 @@ export class SpelScene extends Phaser.Scene {
       .setPosition(Math.round(player.x), Math.round(player.y))
       .setAlpha(hidden && phase === 'spelar' ? 0.25 : 1)
       .setAngle(phase === 'spelar' ? 0 : 90);
-  }
-
-  /** Enkel påfyllning av fiender tills banmotorn tar över i B-08. */
-  private spawnForNow(dt: number): void {
-    this.nextSpawn -= dt;
-    if (this.nextSpawn > 0) return;
-    this.nextSpawn = 1.5;
-    const x = 40 + Math.random() * 160;
-    if (Math.random() < 0.3) this.world.addObstacle('stock', x);
-    else this.world.addEnemy(Math.random() < 0.6 ? 'varg' : 'rovare', x);
   }
 }

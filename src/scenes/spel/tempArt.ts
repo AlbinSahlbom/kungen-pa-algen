@@ -37,6 +37,15 @@ const ART: Record<string, { w: number; h: number; draw: Draw }> = {
       g.fillStyle(0xe8b98a).fillCircle(10, 7, 6);
     },
   },
+  rovarhovding: {
+    w: 48,
+    h: 48,
+    draw: (g) => {
+      g.fillStyle(0x6b2f2a).fillRect(8, 16, 32, 32);
+      g.fillStyle(0xe8b98a).fillCircle(24, 14, 11);
+      g.fillStyle(0x2a1c18).fillRect(14, 18, 20, 8);
+    },
+  },
   kniv: { w: 5, h: 10, draw: (g) => g.fillStyle(0xe6ecf0).fillTriangle(0, 10, 5, 10, 2.5, 0) },
   stock: {
     w: 60,

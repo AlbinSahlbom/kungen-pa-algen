@@ -1,8 +1,23 @@
 import { DEATH_TIME, HORN, MAX_STEP, PLAYER, START } from '../config/balance';
-import type { EnemyId } from '../config/enemies';
+import { BOSS_FIGHT } from '../config/bosses';
+import type { EnemyId, ProjectileDef } from '../config/enemies';
 import { COIN, ITEM_EFFECT, ITEM_IDS, ITEMS, type ItemId } from '../config/items';
+import { builtLevel, type BuiltLevel } from '../config/levels';
 import type { ObstacleId } from '../config/obstacles';
-import { createEnemyPool, spawnEnemy, updateEnemies, type Enemy } from '../entities/enemies';
+import {
+  createBoss,
+  isVulnerable,
+  updateBoss,
+  type Boss,
+  type BossSurroundings,
+} from '../entities/boss';
+import {
+  createEnemyPool,
+  spawnEnemy,
+  updateEnemies,
+  type Enemy,
+  type EnemySurroundings,
+} from '../entities/enemies';
 import { tryHorn, updateHorn } from '../entities/horn';
 import {
   createObstaclePool,
@@ -23,6 +38,7 @@ import { createProjectilePool, moveProjectiles, throwSpiror } from '../entities/
 import { distanceTo, overlaps, type Box } from './collision';
 import type { GameEvent, GameEventType } from './events';
 import { Random } from './random';
+import { Spawner } from './spawn';
 import { damagePerSpira, startStats, type Stats } from './stats';
 
 export interface WorldControl extends PlayerControl {
@@ -54,14 +70,103 @@ export class World {
   phase: 'spelar' | 'dör' | 'slut' = 'spelar';
   /** Tid i nuvarande fas. */
   phaseTime = 0;
+  /** Null i test som inte behöver någon bana. */
+  level: BuiltLevel | null = null;
+  /** Var i banan rundan är: på väg, mot bossen eller efter segern. */
+  stage: 'bana' | 'bossvarning' | 'boss' | 'klar' = 'bana';
+  /** Tid i nuvarande del av banan. */
+  stageTime = 0;
+  boss: Boss | null = null;
+  /** Sant när den sista byggda banan är avklarad. */
+  won = false;
+  /** Det som fiender och bossar ser och kan göra. */
+  private readonly surroundings: EnemySurroundings & BossSurroundings;
+  private spawner: Spawner | null = null;
   private events: GameEvent[] = [];
   /** Tid kvar då ett tidigt tryck på hornstöt fortfarande räknas. */
   private hornBuffer = 0;
 
-  constructor(stats: Stats = startStats(), seed = 1) {
+  constructor(stats: Stats = startStats(), seed = 1, level: BuiltLevel | null = null) {
     this.stats = stats;
     this.random = new Random(seed);
     this.player = createPlayer(stats);
+    this.surroundings = {
+      target: this.player,
+      random: this.random,
+      warn: (from: { x: number; y: number }): void => this.emit('varning', from.x, from.y),
+      shoot: (def: ProjectileDef, x: number, y: number, vx: number, vy: number): void => {
+        const { sprite, halfW, halfH } = def;
+        Object.assign(this.enemyShots.take(), { x, y, vx, vy, sprite, halfW, halfH });
+        this.emit('skott', x, y);
+      },
+    };
+    if (level) this.startLevel(level);
+  }
+
+  private startLevel(level: BuiltLevel): void {
+    this.level = level;
+    this.goldFactor = level.goldFactor;
+    this.scrollSpeed = level.content.scrollSpeed;
+    this.spawner = new Spawner(level.content);
+    this.boss = null;
+    this.setStage('bana');
+    this.emit('nyBana', this.player.x, this.player.y, { amount: level.id });
+  }
+
+  private setStage(stage: World['stage']): void {
+    this.stage = stage;
+    this.stageTime = 0;
+  }
+
+  /** För banan framåt: fiender och hinder, sedan boss, sedan nästa bana. */
+  private advanceLevel(dt: number): void {
+    if (!this.level || !this.spawner) return;
+    this.stageTime += dt;
+    const { content } = this.level;
+    if (this.stage === 'bana') {
+      for (const spawn of this.spawner.until(this.stageTime)) {
+        if (spawn.kind === 'fiende') this.addEnemy(spawn.id, spawn.x);
+        else this.addObstacle(spawn.id, spawn.x);
+      }
+      if (this.stageTime < content.seconds) return;
+      this.setStage('bossvarning');
+      this.emit('bossKommer', this.player.x, this.player.y);
+    } else if (this.stage === 'bossvarning') {
+      if (this.stageTime < BOSS_FIGHT.introTime) return;
+      this.boss = createBoss(content.boss);
+      this.setStage('boss');
+    } else if (this.stage === 'boss' && this.boss) {
+      updateBoss(this.boss, this.surroundings, dt);
+    } else if (this.stage === 'klar' && this.stageTime >= BOSS_FIGHT.victoryTime) {
+      const next = builtLevel(this.level.id + 1);
+      if (next) {
+        const { player, stats } = this;
+        const healed = player.health + stats.maxHealth * BOSS_FIGHT.healBetweenLevels;
+        player.health = Math.min(stats.maxHealth, healed);
+        this.startLevel(next);
+      } else {
+        this.won = true;
+        this.setPhase('slut');
+      }
+    }
+  }
+
+  private damageBoss(boss: Boss, damage: number): void {
+    if (!isVulnerable(boss)) return;
+    boss.health = Math.max(0, boss.health - damage);
+    boss.sinceHit = 0;
+    if (boss.health > 0) {
+      this.emit('bossTräff', boss.x, boss.y);
+      return;
+    }
+    this.kills += 1;
+    this.boss = null;
+    this.setStage('klar');
+    this.enemyShots.clear();
+    this.enemies.clear();
+    this.obstacles.clear();
+    this.emit('bossDöd', boss.x, boss.y, { sprite: boss.def.sprite });
+    dropCoins(this.coins, boss.x, boss.y, boss.def.gold, this.random);
   }
 
   update(seconds: number, control: WorldControl): void {
@@ -101,25 +206,13 @@ export class World {
       return;
     }
     this.scrolled += this.scrollSpeed * dt;
+    this.advanceLevel(dt);
     this.updatePlayer(dt, control);
     this.throwWhenReady(dt);
     moveProjectiles(this.shots, dt);
     moveProjectiles(this.enemyShots, dt);
     moveObstacles(this.obstacles, this.scrollSpeed, dt);
-    updateEnemies(
-      this.enemies,
-      {
-        target: this.player,
-        random: this.random,
-        warn: (enemy) => this.emit('varning', enemy.x, enemy.y),
-        shoot: (def, x, y, vx, vy) => {
-          const { sprite, halfW, halfH } = def;
-          Object.assign(this.enemyShots.take(), { x, y, vx, vy, sprite, halfW, halfH });
-          this.emit('skott', x, y);
-        },
-      },
-      dt,
-    );
+    updateEnemies(this.enemies, this.surroundings, dt);
     this.hitEnemies();
     if (this.player.hornTime > 0) this.ramWithHorns();
     this.hitPlayer();
@@ -133,7 +226,7 @@ export class World {
     const box = this.playerBox;
     this.coins.each((coin) => {
       const distance = distanceTo(box, coin.x, coin.y);
-      if (distance <= stats.pickupRange) coin.pulled = true;
+      if (distance <= stats.pickupRange || this.stage === 'klar') coin.pulled = true;
       if (distance > COIN.halfSize) return;
       coin.active = false;
       const apple = player.effects.guldapple > 0 ? ITEM_EFFECT.guldappleGoldFactor : 1;
@@ -171,6 +264,7 @@ export class World {
     this.enemies.each((enemy) => {
       if (overlaps(box, enemy)) this.hurtPlayer(START.enemyDamage);
     });
+    if (this.boss && overlaps(box, this.boss)) this.hurtPlayer(START.enemyDamage);
     this.enemyShots.each((shot) => {
       if (!overlaps(box, shot)) return;
       shot.active = false;
@@ -230,6 +324,10 @@ export class World {
         shot.active = false;
         this.damageEnemy(enemy, shot.damage);
       });
+      if (this.boss && shot.active && overlaps(shot, this.boss)) {
+        shot.active = false;
+        this.damageBoss(this.boss, shot.damage);
+      }
     });
   }
 
@@ -245,6 +343,11 @@ export class World {
       enemy.hornCount = player.hornCount;
       this.damageEnemy(enemy, stats.hornDamage);
     });
+    const { boss } = this;
+    if (boss && boss.hornCount !== player.hornCount && overlaps(horns, boss)) {
+      boss.hornCount = player.hornCount;
+      this.damageBoss(boss, stats.hornDamage);
+    }
   }
 
   private damageEnemy(enemy: Enemy, damage: number): void {

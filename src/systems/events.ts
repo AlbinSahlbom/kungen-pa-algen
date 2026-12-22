@@ -10,7 +10,11 @@ export type GameEventType =
   | 'spelareTräff'
   | 'spelareDöd'
   | 'mynt'
-  | 'föremål';
+  | 'föremål'
+  | 'bossKommer'
+  | 'bossTräff'
+  | 'bossDöd'
+  | 'nyBana';
 
 export interface GameEvent {
   type: GameEventType;

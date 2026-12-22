@@ -222,7 +222,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Träffområdet är något mindre än figuren. Osårbarhet syns som blinkning.
 - [x] **B-07 Mynt och föremål** (beror på B-05)
   - Mynt dras till spelaren inom räckvidden. Alla fyra föremål fungerar.
-- [ ] **B-08 Banmotor** (beror på B-05)
+- [x] **B-08 Banmotor** (beror på B-05)
   - Banor beskrivs som data: vågor, hinder, längd, mekanik och boss.
   - Test som kontrollerar att alla banors data är giltig.
 

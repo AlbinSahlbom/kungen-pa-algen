@@ -1,4 +1,4 @@
-import type { ProjectileDef } from './enemies';
+import type { ProjectileDef, SplashDef } from './enemies';
 import type { ObstacleId } from './obstacles';
 
 /** Kastar flera projektiler i en solfjäder med luckor emellan. */
@@ -17,7 +17,7 @@ export interface FanAttack {
   projectile: ProjectileDef;
 }
 
-/** Kastar grytor mot markerade platser. Där de landar blir det gyttja. */
+/** Kastar saker i en båge mot markerade platser. */
 export interface SplashAttack {
   type: 'grytkast';
   pose: string;
@@ -26,9 +26,20 @@ export interface SplashAttack {
   /** Platser per omgång. En av dem är där spelaren står. */
   spots: readonly [calm: number, angry: number];
   interval: number;
-  /** Hur länge platserna är markerade innan grytorna landar. */
-  flight: number;
-  radius: number;
+  splash: SplashDef;
+}
+
+/** Sveper tvärs över skärmen på markerade höjder. Spelaren måste flytta sig uppåt eller nedåt. */
+export interface SweepAttack {
+  type: 'svep';
+  pose: string;
+  windup: number;
+  sweeps: readonly [calm: number, angry: number];
+  /** Antal samtidiga höjder. En av dem är där spelaren står. */
+  bands: readonly [calm: number, angry: number];
+  halfH: number;
+  /** Hur länge svepet är farligt. */
+  strike: number;
   sprite: string;
 }
 
@@ -70,7 +81,8 @@ export interface RollAttack {
   maxShift: number;
 }
 
-export type BossAttack = FanAttack | RushAttack | RollAttack | SplashAttack | SpiralAttack;
+export type BossAttack =
+  FanAttack | RushAttack | RollAttack | SplashAttack | SpiralAttack | SweepAttack;
 
 export interface BossDef {
   name: string;
@@ -136,14 +148,14 @@ export const BOSSES = {
     sprite: 'myrkaring',
     idle: ['sta0', 'sta1'],
     walk: ['sta0', 'sta1'],
-    health: 10000,
+    health: 11000,
     halfW: 17,
     halfH: 18,
     gold: 110,
     homeY: 84,
     sway: { width: 66, speed: 0.8 },
-    pause: 0.8,
-    pauseWhenAngry: 0.35,
+    pause: 0.65,
+    pauseWhenAngry: 0.25,
     attacks: [
       {
         type: 'grytkast',
@@ -152,9 +164,7 @@ export const BOSSES = {
         rounds: [3, 4],
         spots: [4, 6],
         interval: 0.72,
-        flight: 0.85,
-        radius: 24,
-        sprite: 'gryta',
+        splash: { sprite: 'gryta', flight: 0.85, radius: 24, leaves: 'gyttja' },
       },
       {
         type: 'solfjäder',
@@ -176,6 +186,43 @@ export const BOSSES = {
         turn: 58,
         projectile: { sprite: 'blossgnista', speed: 108, halfW: 3, halfH: 3 },
       },
+    ],
+  },
+  sjoormen: {
+    name: 'Sjöormen',
+    sprite: 'sjoorm',
+    idle: ['sta0', 'sta1'],
+    walk: ['rusar0', 'rusar1'],
+    health: 14500,
+    halfW: 16,
+    halfH: 20,
+    gold: 110,
+    homeY: 84,
+    sway: { width: 70, speed: 1 },
+    pause: 0.75,
+    pauseWhenAngry: 0.35,
+    attacks: [
+      {
+        type: 'svep',
+        pose: 'dyker',
+        windup: 1.05,
+        sweeps: [2, 3],
+        bands: [1, 2],
+        halfH: 24,
+        strike: 0.4,
+        sprite: 'svans',
+      },
+      {
+        type: 'solfjäder',
+        pose: 'spottar',
+        windup: 0.8,
+        count: [6, 7],
+        spread: 88,
+        volleys: [3, 5],
+        volleyGap: 0.55,
+        projectile: { sprite: 'vattenklot', speed: 150, halfW: 4, halfH: 4 },
+      },
+      { type: 'rusning', pose: 'laddar', windup: 0.85, speed: 380, rushes: [2, 4] },
     ],
   },
 } satisfies Record<string, BossDef>;

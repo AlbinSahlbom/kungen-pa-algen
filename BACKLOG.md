@@ -294,7 +294,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 Varje bana kräver egen grafik, egen musik, två fiendetyper, sin unika mekanik, en boss med minst tre attackmönster och ett webbläsartest.
 
 - [x] **F-01 Dimmiga myren och Myrkäringen** (beror på D-09)
-- [ ] **F-02 Vilda forsen och Sjöormen** (beror på F-01)
+- [x] **F-02 Vilda forsen och Sjöormen** (beror på F-01)
 - [ ] **F-03 Frusna sjön och Isdraken** (beror på F-02)
 
 **STOPP 2:** Ägaren provspelar bana 1–4.
@@ -373,3 +373,6 @@ Notera egna val här: datum, val och skäl.
 | 2026-12-22 | Alla bossar delar bossmusik, men varje bana har egen musik | Enklaste lösningen. Bossarna kan få egen musik senare om ägaren vill. |
 | 2026-12-22 | Spiror träffar inte fiender som är på väg in på skärmen (under en sekund). Hornstöten gör det. | Alla fiender ska hinna agera, även när spelaren är stark. |
 | 2026-12-22 | Bossen kommer in först när alla andra fiender är borta | Annars stod den still och gick att skjuta gratis. |
+| 2026-12-22 | Strömmen är alltid högst halva älgens startfart, och pilar och skum visar åt vilket håll den drar | Spelaren ska kunna stå emot och förstå vad som händer. |
+| 2026-12-22 | Sjöormens stjärt sveper tvärs över skärmen på markerade höjder | Första attacken som kräver att man flyttar sig uppåt eller nedåt. |
+| 2026-12-22 | Fiender på senare banor ger mindre guld var för sig än på bana 1 | Annars är alla uppgraderingar köpta redan på bana 3 av 8. Banans guldbonus gäller fortfarande. |

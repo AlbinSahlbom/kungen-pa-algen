@@ -8,7 +8,7 @@ import {
   type UpgradeId,
   type UpgradeLevels,
 } from '../src/config/upgrades';
-import { currentAttack } from '../src/entities/boss';
+import { currentAttack, dangerZones, warningZones } from '../src/entities/boss';
 import { Random } from '../src/systems/random';
 import { damagePerSpira } from '../src/systems/stats';
 import { nextPrice, statsFor } from '../src/systems/upgrades';
@@ -81,14 +81,16 @@ function threatsIn(world: World): Threat[] {
   const threats: Threat[] = [];
   world.enemies.each(({ x, y, vx, vy, halfW, halfH, state, homeX, targetY, def }) => {
     if (state === 'gömd') return;
-    if (state === 'varnar' && targetY > y && def.behaviour.type === 'anfall') {
+    const lunges = def.behaviour.type === 'anfall' || def.behaviour.type === 'hoppar';
+    const speed = def.behaviour.type === 'hoppar' ? def.behaviour.leapSpeed : 160;
+    if (state === 'varnar' && targetY > y && lunges) {
       // Spelaren ser varningen och räknar med ett anfall längs linjen.
       const length = Math.hypot(homeX - x, targetY - y) || 1;
       threats.push({
         x,
         y,
-        vx: ((homeX - x) / length) * 160,
-        vy: ((targetY - y) / length) * 160,
+        vx: ((homeX - x) / length) * speed,
+        vy: ((targetY - y) / length) * speed,
         halfW,
         halfH,
       });
@@ -116,6 +118,12 @@ function threatsIn(world: World): Threat[] {
       halfW,
       halfH,
     });
+  }
+  if (world.boss) {
+    const { boss: owner } = world;
+    for (const { x, y, halfW, halfH } of [...warningZones(owner), ...dangerZones(owner)]) {
+      threats.push({ x, y, vx: 0, vy: 0, halfW, halfH, slow: true });
+    }
   }
   if (world.fog < 0.5) return threats;
   // I tät dimma ser spelaren bara det som är nära.
@@ -188,8 +196,11 @@ class Robot {
     let best = Infinity;
     let safest = Infinity;
     const wanted = (target as { x: number } | null)?.x ?? 120;
+    // Långa kliv i höjdled behövs bara när bossen sveper tvärs över skärmen.
+    const sweeping = (world.boss?.bands.length ?? 0) > 0;
+    const heights = sweeping ? [0, -26, 26, -52, 52] : [0, -26, 26];
     for (const ox of [0, -18, 18, -36, 36, -54, 54]) {
-      for (const oy of [0, -26, 26]) {
+      for (const oy of heights) {
         const x = Math.min(area.right, Math.max(area.left, player.x + ox));
         const y = Math.min(area.bottom, Math.max(area.top, player.y + oy));
         const risk = danger(x, y);
@@ -282,6 +293,8 @@ export interface Career {
   /** Alla rundor på banan, till och med segern. */
   rounds: Round[];
   purse: Purse;
+  /** Antal rundor sammanlagt, även på tidigare banor. */
+  played: number;
 }
 
 /** Spelar en bana runda efter runda tills bossen är besegrad, med köp mellan rundorna. */
@@ -298,7 +311,7 @@ export function career(
   const purse: Purse = before
     ? { gold: before.purse.gold, levels: { ...before.purse.levels } }
     : { gold: 0, levels: noUpgrades() };
-  const played = before?.rounds.length ?? 0;
+  const played = before?.played ?? 0;
   const rounds: Round[] = [];
   while (rounds.length < 15) {
     const practice = learned(skill, played + rounds.length);
@@ -308,7 +321,7 @@ export function career(
     shop(purse, how, random);
     if (round.won) break;
   }
-  return { rounds, purse };
+  return { rounds, purse, played: played + rounds.length };
 }
 
 export function median(values: number[]): number {

@@ -7,6 +7,15 @@ export interface ProjectileDef {
   upright?: boolean;
 }
 
+/** Något som kastas i en båge och landar på en plats som är markerad under hela flykten. */
+export interface SplashDef {
+  sprite: string;
+  flight: number;
+  radius: number;
+  /** Vad som blir kvar på marken. */
+  leaves?: 'gyttja';
+}
+
 /** Springer nedåt, stannar till som varning och kastar sig mot platsen där spelaren var. */
 export interface ChargeBehaviour {
   type: 'anfall';
@@ -65,7 +74,37 @@ export interface DiverBehaviour {
   projectile: ProjectileDef;
 }
 
-export type Behaviour = ChargeBehaviour | ShooterBehaviour | ChaseBehaviour | DiverBehaviour;
+/** Simmar under ytan, kommer upp som varning och hoppar mot platsen där spelaren var. */
+export interface LeapBehaviour {
+  type: 'hoppar';
+  riseY: readonly [number, number];
+  hidden: number;
+  windup: number;
+  leapSpeed: number;
+  leaps: number;
+  reach: number;
+}
+
+/** Går fram, höjer något tungt som varning och kastar det i en båge mot en markerad plats. */
+export interface LobberBehaviour {
+  type: 'kastare';
+  speed: number;
+  stopY: readonly [number, number];
+  strafeSpeed: number;
+  pause: number;
+  windup: number;
+  dodge: number;
+  throws: number;
+  splash: SplashDef;
+}
+
+export type Behaviour =
+  | ChargeBehaviour
+  | ShooterBehaviour
+  | ChaseBehaviour
+  | DiverBehaviour
+  | LeapBehaviour
+  | LobberBehaviour;
 
 export interface EnemyDef {
   name: string;
@@ -121,7 +160,7 @@ export const ENEMIES = {
     health: 175,
     halfW: 9,
     halfH: 11,
-    gold: 20,
+    gold: 15,
     behaviour: {
       type: 'dyker',
       riseY: [58, 118],
@@ -141,7 +180,7 @@ export const ENEMIES = {
     health: 78,
     halfW: 6,
     halfH: 6,
-    gold: 13,
+    gold: 10,
     behaviour: {
       type: 'förföljer',
       speed: 150,
@@ -152,6 +191,42 @@ export const ENEMIES = {
       chaseSpeed: 98,
       turn: 125,
       seconds: 6,
+    },
+  },
+  gadda: {
+    name: 'Jättegädda',
+    sprite: 'gadda',
+    health: 130,
+    halfW: 7,
+    halfH: 13,
+    gold: 9,
+    behaviour: {
+      type: 'hoppar',
+      riseY: [52, 112],
+      hidden: 0.8,
+      windup: 0.75,
+      leapSpeed: 235,
+      leaps: 3,
+      reach: 60,
+    },
+  },
+  flodtroll: {
+    name: 'Flodtroll',
+    sprite: 'flodtroll',
+    health: 270,
+    halfW: 12,
+    halfH: 13,
+    gold: 15,
+    behaviour: {
+      type: 'kastare',
+      speed: 130,
+      stopY: [48, 92],
+      strafeSpeed: 34,
+      pause: 0.8,
+      windup: 0.8,
+      dodge: 26,
+      throws: 3,
+      splash: { sprite: 'stenblock', flight: 0.95, radius: 25 },
     },
   },
 } satisfies Record<string, EnemyDef>;

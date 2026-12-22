@@ -11,7 +11,7 @@ export function enemyFrame({ def, state, age, timer }: Enemy): string {
   if (state === 'varnar') return `${def.sprite}/varnar`;
   if (state === 'anfaller') return `${def.sprite}/anfall`;
   const { behaviour } = def;
-  const pause = behaviour.type === 'skytt' ? behaviour.pause : 0;
+  const pause = 'pause' in behaviour ? behaviour.pause : 0;
   const rest = behaviour.type === 'dyker' ? behaviour.exposed : pause;
   const justThrew = rest > 0 && state === 'väntar' && timer > rest - THROW_TIME;
   if (justThrew) return `${def.sprite}/anfall`;
@@ -31,4 +31,10 @@ export function bossFrame(boss: Boss): string {
   const rushing = boss.state === 'anfaller' && attack.type === 'rusning';
   if (attacking && !rushing) return `${sprite}/${attack.pose}`;
   return `${sprite}/${walk[Math.floor(Math.abs(boss.y) / 14) % 2] ?? walk[0]}`;
+}
+
+/** Hoppande fiender vrids i riktningen de hoppar. Bilden är ritad med nosen nedåt. */
+export function enemyRotation({ def, state, vx, vy }: Enemy): number {
+  if (def.behaviour.type !== 'hoppar' || state !== 'anfaller') return 0;
+  return Math.atan2(-vx, vy);
 }

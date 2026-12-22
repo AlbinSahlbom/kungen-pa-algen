@@ -1,12 +1,14 @@
 import { DEATH_TIME, HORN, MAX_STEP, PLAYER, START } from '../config/balance';
 import { BOSS_FIGHT } from '../config/bosses';
-import type { EnemyId, ProjectileDef } from '../config/enemies';
+import type { EnemyId, ProjectileDef, SplashDef } from '../config/enemies';
 import { COIN, ITEM_EFFECT, ITEM_IDS, ITEMS, type ItemId } from '../config/items';
 import { builtLevel, type BuiltLevel } from '../config/levels';
 import type { ObstacleId } from '../config/obstacles';
+import { FLOW } from '../config/river';
 import { FOG, MUD } from '../config/swamp';
 import {
   createBoss,
+  dangerZones,
   isAngry,
   isVulnerable,
   updateBoss,
@@ -71,6 +73,8 @@ export class World {
   gold = 0;
   /** Hur tät dimman är just nu, från 0 till 1. */
   fog = 0;
+  /** Strömmen i sidled just nu, i pixlar per sekund. */
+  flow = 0;
   /** Banans guldbonus. */
   goldFactor = 1;
   /** Hur långt marken har rullat, i pixlar. */
@@ -114,12 +118,20 @@ export class World {
       target: this.player,
       random: this.random,
       enemiesLeft: () => this.enemies.activeCount > 0,
-      throwSplash: ({ flight, radius, sprite }, from, x, y): void => {
+      throwSplash: (def: SplashDef, from, x, y): void => {
+        const { flight, radius, sprite, leaves = null } = def;
         // Markeringen rullar med marken och är framme på rätt plats när grytan landar.
         const startY = y - this.scrollSpeed * flight;
         const { x: fromX, y: fromY } = from;
-        const splash = { fromX, fromY, x, y: startY, radius, sprite, flight, left: flight };
-        Object.assign(this.splashes.take(), splash);
+        const place = { fromX, fromY, x, y: startY };
+        Object.assign(this.splashes.take(), {
+          ...place,
+          radius,
+          sprite,
+          leaves,
+          flight,
+          left: flight,
+        });
       },
       addObstacle: (id: ObstacleId, x: number, rollSpeed: number): void => {
         this.addObstacle(id, x, rollSpeed);
@@ -267,14 +279,30 @@ export class World {
     if (stuck && player.grip === 1) this.emit('gyttja', player.x, player.y + MUD.hoofOffsetY);
     player.grip = stuck ? MUD.speedFactor : 1;
 
+    const turn = FLOW.changePerSecond * dt;
+    this.flow += Math.min(turn, Math.max(-turn, this.wantedFlow() - this.flow));
     const step = FOG.changePerSecond * dt;
     this.fog += Math.min(step, Math.max(-step, this.wantedFog() - this.fog));
 
-    for (const { x, y, radius } of moveSplashes(this.splashes, this.scrollSpeed, dt)) {
-      this.emit('plask', x, y);
-      spawnMud(this.mud, 'liten', x, y);
+    for (const { x, y, radius, leaves } of moveSplashes(this.splashes, this.scrollSpeed, dt)) {
+      this.emit('plask', x, y, { sprite: leaves === 'gyttja' ? 'stank' : 'skvätt' });
+      if (leaves === 'gyttja') spawnMud(this.mud, 'liten', x, y);
       if (distanceTo(this.playerBox, x, y) < radius) this.hurtPlayer(START.enemyDamage);
     }
+  }
+
+  private wantedFlow(): number {
+    const mechanic = this.level?.content.mechanic;
+    if (mechanic?.type !== 'fors') return 0;
+    if (this.stage === 'boss') {
+      const { every, push } = mechanic.bossCurrent;
+      return Math.floor(this.stageTime / every) % 2 === 0 ? push : -push;
+    }
+    if (this.stage !== 'bana') return 0;
+    const now = mechanic.currents.find(({ from, to }) => {
+      return from <= this.stageTime && this.stageTime < to;
+    });
+    return now?.push ?? 0;
   }
 
   private wantedFog(): number {
@@ -330,7 +358,10 @@ export class World {
     this.enemies.each((enemy) => {
       if (!isHidden(enemy) && overlaps(box, enemy)) this.hurtPlayer(START.enemyDamage);
     });
-    if (this.boss && overlaps(box, this.boss)) this.hurtPlayer(START.enemyDamage);
+    if (this.boss) {
+      const dangers: Box[] = [this.boss, ...dangerZones(this.boss)];
+      if (dangers.some((danger) => overlaps(box, danger))) this.hurtPlayer(START.enemyDamage);
+    }
     this.enemyShots.each((shot) => {
       if (!overlaps(box, shot)) return;
       shot.active = false;
@@ -359,7 +390,7 @@ export class World {
 
   private updatePlayer(dt: number, control: WorldControl): void {
     const { player } = this;
-    movePlayer(player, control.move, dt);
+    movePlayer(player, control.move, dt, this.flow);
     player.invulnerable = Math.max(0, player.invulnerable - dt);
     player.hurtTime = Math.max(0, player.hurtTime - dt);
     for (const id of ITEM_IDS) player.effects[id] = Math.max(0, player.effects[id] - dt);

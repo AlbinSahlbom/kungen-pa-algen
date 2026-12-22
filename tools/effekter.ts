@@ -30,6 +30,7 @@ export function effekter(): Map<string, Bild> {
   });
   [2.2, 1.8, 1.3, 0.7].forEach((r, i) => {
     bilder.set(`stank/${i}`, new Duk(7, 7).oval(3, 3, r, r, ['K', 'a', 'b', 'c']));
+    bilder.set(`droppe/${i}`, new Duk(7, 7).oval(3, 3, r, r, ['O', 'N', 'M', 'w']));
   });
   [
     ['..Y..', '.YwY.', 'YwwwY', '.YwY.', '..Y..'],

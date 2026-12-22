@@ -7,8 +7,11 @@ import {
   type DiverBehaviour,
   type EnemyDef,
   type EnemyId,
+  type LeapBehaviour,
+  type LobberBehaviour,
   type ProjectileDef,
   type ShooterBehaviour,
+  type SplashDef,
 } from '../config/enemies';
 import { Pool, type Pooled } from '../systems/pool';
 import type { Random } from '../systems/random';
@@ -44,6 +47,7 @@ export interface EnemySurroundings {
   target: { x: number; y: number };
   random: Random;
   shoot: (def: ProjectileDef, x: number, y: number, vx: number, vy: number) => void;
+  throwSplash: (def: SplashDef, from: { x: number; y: number }, x: number, y: number) => void;
   warn: (enemy: Enemy) => void;
 }
 
@@ -76,15 +80,39 @@ export function isHidden({ state }: Enemy): boolean {
 }
 
 function stopRange(behaviour: Behaviour): readonly [number, number] {
-  if (behaviour.type === 'skytt') return behaviour.stopY;
-  return behaviour.type === 'dyker' ? behaviour.riseY : behaviour.attackY;
+  switch (behaviour.type) {
+    case 'skytt':
+    case 'kastare':
+      return behaviour.stopY;
+    case 'dyker':
+    case 'hoppar':
+      return behaviour.riseY;
+    default:
+      return behaviour.attackY;
+  }
+}
+
+/** Hur många gånger fienden anfaller innan den ger sig av. */
+function attacksIn(behaviour: Behaviour): number {
+  switch (behaviour.type) {
+    case 'skytt':
+      return behaviour.shots;
+    case 'kastare':
+      return behaviour.throws;
+    case 'dyker':
+      return behaviour.dives;
+    case 'hoppar':
+      return behaviour.leaps;
+    default:
+      return 1;
+  }
 }
 
 export function spawnEnemy(pool: Pool<Enemy>, id: EnemyId, x: number, random: Random): Enemy {
   const def: EnemyDef = ENEMIES[id];
   const { behaviour } = def;
   const [minY, maxY] = stopRange(behaviour);
-  const diver = behaviour.type === 'dyker' ? behaviour : null;
+  const diver = 'hidden' in behaviour ? behaviour : null;
   const targetY = random.between(minY, maxY);
   return Object.assign(pool.take(), {
     id,
@@ -101,7 +129,7 @@ export function spawnEnemy(pool: Pool<Enemy>, id: EnemyId, x: number, random: Ra
     age: random.between(0, 6),
     homeX: x,
     targetY,
-    shotsLeft: behaviour.type === 'skytt' ? behaviour.shots : (diver?.dives ?? 0),
+    shotsLeft: attacksIn(behaviour),
     hornCount: 0,
     sinceHit: 10,
   } satisfies Partial<Enemy>);
@@ -149,7 +177,11 @@ function charge(enemy: Enemy, act: ChargeBehaviour, around: EnemySurroundings): 
   }
 }
 
-function shooter(enemy: Enemy, act: ShooterBehaviour, around: EnemySurroundings): void {
+function shooter(
+  enemy: Enemy,
+  act: ShooterBehaviour | LobberBehaviour,
+  around: EnemySurroundings,
+): void {
   if (enemy.state === 'framåt') {
     if (enemy.y < enemy.targetY) return;
     enemy.state = 'väntar';
@@ -161,8 +193,12 @@ function shooter(enemy: Enemy, act: ShooterBehaviour, around: EnemySurroundings)
     enemy.vx = away(enemy, around, act.dodge);
     around.warn(enemy);
   } else if (enemy.state === 'varnar' && enemy.timer <= 0) {
-    const { vx, vy } = aim(enemy, around.target, act.projectile.speed);
-    around.shoot(act.projectile, enemy.x, enemy.y + enemy.halfH, vx, vy);
+    if (act.type === 'kastare') {
+      around.throwSplash(act.splash, enemy, around.target.x, around.target.y);
+    } else {
+      const { vx, vy } = aim(enemy, around.target, act.projectile.speed);
+      around.shoot(act.projectile, enemy.x, enemy.y + enemy.halfH, vx, vy);
+    }
     enemy.shotsLeft -= 1;
     if (enemy.shotsLeft > 0) {
       enemy.state = 'väntar';
@@ -232,10 +268,42 @@ function dive(enemy: Enemy, act: DiverBehaviour, around: EnemySurroundings): voi
   }
 }
 
+function leap(enemy: Enemy, act: LeapBehaviour, around: EnemySurroundings): void {
+  if (enemy.state === 'anfaller') {
+    if (enemy.y < enemy.targetY) return;
+    enemy.vx = 0;
+    enemy.vy = 0;
+    enemy.state = 'gömd';
+    enemy.timer = act.hidden;
+    enemy.x += around.random.between(-act.reach, act.reach);
+    enemy.y = around.random.between(...act.riseY);
+    return;
+  }
+  if (enemy.timer > 0) return;
+  if (enemy.state === 'gömd') {
+    if (enemy.shotsLeft <= 0) {
+      enemy.active = false;
+      return;
+    }
+    enemy.state = 'varnar';
+    enemy.timer = act.windup;
+    enemy.homeX = around.target.x;
+    enemy.targetY = Math.max(around.target.y, enemy.y + 60);
+    around.warn(enemy);
+  } else {
+    enemy.state = 'anfaller';
+    enemy.shotsLeft -= 1;
+    Object.assign(enemy, aim(enemy, { x: enemy.homeX, y: enemy.targetY }, act.leapSpeed));
+    // Landar en bit bakom platsen där spelaren stod.
+    enemy.targetY += 34;
+  }
+}
+
 function think(enemy: Enemy, act: Behaviour, around: EnemySurroundings, dt: number): void {
   if (act.type === 'anfall') charge(enemy, act, around);
-  else if (act.type === 'skytt') shooter(enemy, act, around);
+  else if (act.type === 'skytt' || act.type === 'kastare') shooter(enemy, act, around);
   else if (act.type === 'förföljer') chase(enemy, act, around, dt);
+  else if (act.type === 'hoppar') leap(enemy, act, around);
   else dive(enemy, act, around);
 }
 

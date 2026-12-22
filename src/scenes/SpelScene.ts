@@ -21,11 +21,12 @@ import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
 import { flashWhenHit } from './spel/blink';
 import { DimVy } from './spel/DimVy';
+import { StromVy } from './spel/StromVy';
 import { GrytVy } from './spel/GrytVy';
 import { BossVy } from './spel/BossVy';
 import { Effekter } from './spel/Effekter';
 import { Skylt } from './spel/Skylt';
-import { enemyFrame, obstacleFrame } from './spel/rutor';
+import { enemyFrame, enemyRotation, obstacleFrame } from './spel/rutor';
 import { Hud, PAUSE_ZONE } from './spel/Hud';
 import { PoolView } from './spel/PoolView';
 
@@ -41,6 +42,7 @@ export class SpelScene extends Phaser.Scene {
   private bossView!: BossVy;
   private splashView!: GrytVy;
   private fogView!: DimVy;
+  private flowView!: StromVy;
   private effects!: Effekter;
   private banner!: Skylt;
   private hud!: Hud;
@@ -97,7 +99,9 @@ export class SpelScene extends Phaser.Scene {
       new PoolView(this, this.world.enemies, 30, (image, enemy) => {
         const shake = enemy.state === 'varnar' ? Math.sin(enemy.timer * 60) : 0;
         flashWhenHit(image, enemy.sinceHit);
-        show(image, enemyFrame(enemy)).setPosition(enemy.x + shake, enemy.y);
+        show(image, enemyFrame(enemy))
+          .setPosition(enemy.x + shake, enemy.y)
+          .setRotation(enemyRotation(enemy));
       }),
       new PoolView(this, this.world.enemies, 60, (image, enemy) => {
         show(image, 'utrop')
@@ -108,6 +112,7 @@ export class SpelScene extends Phaser.Scene {
     this.bossView = new BossVy(this);
     this.splashView = new GrytVy(this, this.world.splashes);
     this.fogView = new DimVy(this);
+    this.flowView = new StromVy(this);
     this.effects = new Effekter(this, () => app().save.data.settings.shake);
     this.banner = new Skylt(this);
     this.hud = new Hud(this);
@@ -142,6 +147,7 @@ export class SpelScene extends Phaser.Scene {
     this.bossView.update(this.world.boss);
     this.splashView.update();
     this.fogView.update(this.world);
+    this.flowView.update(this.world, delta / 1000);
     this.hud.update(this.world);
     if (this.world.phase === 'slut') this.endRound();
     if (this.world.waitingFor) this.waitFor(this.world.waitingFor.content.assets);

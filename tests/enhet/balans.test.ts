@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { noUpgrades } from '../../src/config/upgrades';
-import { BEGINNER, EXPERT, SKILLED, career, median, playRound, type Skill } from '../balans-robot';
+import {
+  BEGINNER,
+  EXPERT,
+  SKILLED,
+  career,
+  median,
+  playRound,
+  type Career,
+  type Skill,
+} from '../balans-robot';
 
 const seeds = Array.from({ length: 40 }, (_, i) => i + 1);
 const share = (values: number[], part: number): number =>
@@ -58,24 +67,45 @@ describe('balansmål för bana 1', () => {
   }, 60_000);
 });
 
-describe('balansmål för bana 2', () => {
-  it('Myrkäringen klaras efter ungefär lika många rundor som första bossen', () => {
-    const next = (skill: Skill): number[] =>
-      seeds.map((seed) => {
-        const before = career(skill, seed, { how: 'smart' });
-        return career(skill, seed, { how: 'smart', levelId: 2, before }).rounds.length;
-      });
-    const beginner = next(BEGINNER);
-    const expert = next(EXPERT);
+const careers = new Map<string, Career>();
+
+/** Spelar fram till och med en bana. Tidigare banor återanvänds mellan testerna. */
+function careerUpTo(skill: Skill, seed: number, levelId: number): Career {
+  const key = `${skill === EXPERT ? 'expert' : 'nybörjare'} ${seed} ${levelId}`;
+  const known = careers.get(key);
+  if (known) return known;
+  const before = levelId > 1 ? careerUpTo(skill, seed, levelId - 1) : undefined;
+  const played = career(skill, seed, { how: 'smart', levelId, ...(before ? { before } : {}) });
+  careers.set(key, played);
+  return played;
+}
+
+/** Rundor till seger på en bana, efter att alla tidigare banor har klarats. */
+function roundsToWin(skill: Skill, levelId: number, count: number): number[] {
+  return Array.from({ length: count }, (_, index) => {
+    return careerUpTo(skill, index + 1, levelId).rounds.length;
+  });
+}
+
+describe.each([
+  { levelId: 2, name: 'Myrkäringen' },
+  { levelId: 3, name: 'Sjöormen' },
+])('balansmål för bana $levelId', ({ levelId, name }) => {
+  it(`${name} klaras efter ungefär lika många rundor som första bossen`, () => {
+    const beginner = roundsToWin(BEGINNER, levelId, 60);
+    // Fler omgångar här, eftersom andelen annars varierar mycket med slumpen.
+    const expert = roundsToWin(EXPERT, levelId, 120);
+    const direct = expert.filter((rounds) => rounds === 1).length / expert.length;
     if (process.env['BALANS']) {
-      console.info('Bana 2, nybörjare, rundor till seger (10, 50, 90 %):');
+      console.info(`Bana ${levelId}, nybörjare, rundor till seger (10, 50, 90 %):`);
       console.info([0.1, 0.5, 0.9].map((part) => share(beginner, part)));
-      console.info('Bana 2, expert, rundor till seger (10, 50, 90 %):');
+      console.info(`Bana ${levelId}, expert, rundor till seger (10, 50, 90 %):`);
       console.info([0.1, 0.5, 0.9].map((part) => share(expert, part)));
+      console.info(`Expert som vinner på första försöket: ${Math.round(direct * 100)} %.`);
     }
     expect(median(beginner)).toBeGreaterThanOrEqual(3);
     expect(median(beginner)).toBeLessThanOrEqual(5);
     // Även en expert ska ofta behöva mer än ett försök. Roboten är nästan felfri här.
-    expect(expert.filter((rounds) => rounds === 1).length / seeds.length).toBeLessThanOrEqual(0.7);
-  }, 60_000);
+    expect(direct).toBeLessThanOrEqual(0.7);
+  }, 240_000);
 });

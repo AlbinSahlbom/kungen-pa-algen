@@ -86,16 +86,18 @@ function bought(prefix: string, level: number): string[] {
   return level > 0 ? [`${prefix}/${level}`] : [];
 }
 
-/** Lagren för en ruta i spelet, nerifrån och upp. */
-export function heroLayers(levels: UpgradeLevels, frame: HeroFrame): Lager[] {
+/** Lagren för en ruta i spelet, nerifrån och upp. Simmande älgar har skum i stället för ben. */
+export function heroLayers(levels: UpgradeLevels, frame: HeroFrame, swimming = false): Lager[] {
   const pose = poseFor(frame);
   const at = ([dx, dy]: readonly [number, number], ...names: string[]): Lager[] =>
     names.map((name) => ({ bild: `hjalte/${name}`, dx, dy }));
   const { arm } = pose;
   return [
-    ...at(pose.kropp, `ben/${levels.hovar}/${pose.ben}`, `kropp/${levels.pals}`),
+    ...at(pose.kropp, ...(swimming ? [] : [`ben/${levels.hovar}/${pose.ben}`])),
+    ...at(pose.kropp, `kropp/${levels.pals}`),
     ...at(pose.huvud, 'huvud', `horn/${levels.horn}`),
     ...at(pose.kropp, ...bought('seldon', levels.uthallighet)),
+    ...at([0, 0], ...(swimming ? [`skum/${Number(pose.ben) % 2 || 0}`] : [])),
     ...at(pose.huvud, ...bought('plym', levels.uthallighet)),
     ...at(pose.kropp, ...bought('klocka', levels.magnetklocka)),
     ...at(pose.kung, ...bought('ryggspiror', levels.flerkast), `mantel/${levels.rustning}`),

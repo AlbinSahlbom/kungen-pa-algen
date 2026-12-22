@@ -28,12 +28,14 @@ export function heroFrame(world: World): HeroFrame {
 
 export class HjalteVy {
   readonly image: Phaser.GameObjects.Image;
-  private readonly key: string;
+  private readonly walking: string;
+  private readonly swimming: string;
 
   constructor(scene: Phaser.Scene, levels: UpgradeLevels, depth: number) {
-    this.key = composeHero(scene, levels);
+    this.walking = composeHero(scene, levels);
+    this.swimming = composeHero(scene, levels, true);
     this.image = scene.add
-      .image(0, 0, this.key, 'rid0-arm0' satisfies HeroFrame)
+      .image(0, 0, this.walking, 'rid0-arm0' satisfies HeroFrame)
       .setOrigin(HERO_CENTER.x / HERO_SIZE.w, HERO_CENTER.y / HERO_SIZE.h)
       .setDepth(depth);
   }
@@ -41,8 +43,9 @@ export class HjalteVy {
   update(world: World): void {
     const { player, phase } = world;
     const blink = player.hurtTime > 0 && (player.hurtTime * BLINK_RATE) % 1 > 0.5;
+    const inWater = world.level?.content.ground === 'vatten';
     this.image
-      .setFrame(heroFrame(world))
+      .setTexture(inWater ? this.swimming : this.walking, heroFrame(world))
       .setPosition(Math.round(player.x), Math.round(player.y))
       .setAlpha(blink && phase === 'spelar' ? 0.25 : 1);
   }

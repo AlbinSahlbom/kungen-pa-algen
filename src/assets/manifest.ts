@@ -12,6 +12,12 @@ import bana2Krontak from './genererat/bana2-krontak.png';
 import bana2Mark from './genererat/bana2-mark.png';
 import bana2Data from './genererat/bana2.json?url';
 import bana2 from './genererat/bana2.png';
+import bana3Mark from './genererat/bana3-mark.png';
+import bana3Kant from './genererat/bana3-kant.png';
+import bana3Krontak from './genererat/bana3-krontak.png';
+import bana3Skum from './genererat/bana3-skum.png';
+import bana3Data from './genererat/bana3.json?url';
+import bana3 from './genererat/bana3.png';
 import grundData from './genererat/grund.json?url';
 import grund from './genererat/grund.png';
 import logotyp from './genererat/logotyp.png';
@@ -31,6 +37,7 @@ import ljudPlask from './genererat/ljud-plask.wav';
 import ljudSeger from './genererat/ljud-seger.wav';
 import musikBana1 from './genererat/musik-bana1.mp3';
 import musikBana2 from './genererat/musik-bana2.mp3';
+import musikBana3 from './genererat/musik-bana3.mp3';
 import musikBoss from './genererat/musik-boss.mp3';
 import musikStall from './genererat/musik-stall.mp3';
 import musikTitel from './genererat/musik-titel.mp3';
@@ -104,6 +111,16 @@ export const ASSET_GROUPS = {
     },
     audio: { 'musik-bana2': musikBana2 },
     atlases: { bana2: { image: bana2, data: bana2Data } },
+  },
+  bana3: {
+    images: {
+      'bana3-mark': bana3Mark,
+      'bana3-kant': bana3Kant,
+      'bana3-krontak': bana3Krontak,
+      'bana3-skum': bana3Skum,
+    },
+    audio: { 'musik-bana3': musikBana3 },
+    atlases: { bana3: { image: bana3, data: bana3Data } },
   },
 } satisfies Record<string, AssetGroup>;
 

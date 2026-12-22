@@ -1,4 +1,6 @@
 import type { Page } from '@playwright/test';
+import { BOSSES } from '../../src/config/bosses';
+import { LEVELS, builtLevel } from '../../src/config/levels';
 import { expect, lasSparat, skarm, sparaForst, test, tryck } from './hjalp';
 
 async function startaRunda(page: Page): Promise<void> {
@@ -48,48 +50,55 @@ test('en besegrad boss låser upp nästa bana och rundan fortsätter där', asyn
   expect((await lasSparat(page)).unlockedLevel).toBe(2);
 });
 
-test('Dimmiga myren går att spela från kartan till segern över Myrkäringen', async ({ page }) => {
-  // Bossen går igenom alla sina attacker i vanlig fart.
-  test.slow();
-  await sparaForst(page, { version: 1, unlockedLevel: 2 });
-  await page.goto('./?testlage-sekunder=8&testlage-halsa=100000');
-  await skarm(page, 'Titel');
-  // Kartan väljer den senast upplåsta banan.
-  await startaRunda(page);
-  await page.waitForFunction(() => window.testlageVarld?.boss?.def.name === 'Myrkäringen', null, {
-    timeout: 50_000,
-  });
-  // Låt bossen gå igenom alla sina attacker i arg form innan den besegras.
-  await page.evaluate(() => {
-    const boss = window.testlageVarld?.boss;
-    if (boss) boss.health = boss.def.health * 0.6;
-  });
-  await page.waitForFunction(
-    () => {
+for (const { id, name, content } of LEVELS) {
+  if (!content || id === 1) continue;
+  const bossName = BOSSES[content.boss].name;
+  test(`${name} går att spela från kartan till segern över ${bossName}`, async ({ page }) => {
+    // Bossen går igenom alla sina attacker i vanlig fart.
+    test.slow();
+    await sparaForst(page, { version: 1, unlockedLevel: id });
+    await page.goto('./?testlage-sekunder=8&testlage-halsa=100000');
+    await skarm(page, 'Titel');
+    // Kartan väljer den senast upplåsta banan.
+    await startaRunda(page);
+    await page.waitForFunction(
+      (wanted) => window.testlageVarld?.boss?.def.name === wanted,
+      bossName,
+      { timeout: 60_000 },
+    );
+    // Alla attacker i arg form innan bossen besegras.
+    await page.waitForFunction(
+      () => {
+        const boss = window.testlageVarld?.boss;
+        if (!boss) return false;
+        boss.health = boss.def.health * 0.6;
+        return boss.attackIndex >= boss.def.attacks.length;
+      },
+      null,
+      { timeout: 80_000, polling: 50 },
+    );
+    await page.evaluate(() => {
       const world = window.testlageVarld;
-      if (!world?.boss) return false;
-      world.boss.health = Math.max(world.boss.health, 1000);
-      return world.boss.attackIndex >= 3;
-    },
-    null,
-    { timeout: 50_000, polling: 50 },
-  );
-  await page.evaluate(() => {
-    const world = window.testlageVarld;
-    if (!world?.boss) return;
-    world.boss.health = 1;
-    // Följ bossen i sidled, så att nästa spira träffar.
-    window.setInterval(() => {
-      if (world.boss) world.player.x = world.boss.x;
-    }, 16);
+      if (!world?.boss) return;
+      world.boss.health = 1;
+      // Följ bossen i sidled, så att nästa spira träffar.
+      window.setInterval(() => {
+        if (world.boss) world.player.x = world.boss.x;
+      }, 16);
+    });
+    if (builtLevel(id + 1)) {
+      await page.waitForFunction((next) => window.testlageVarld?.level?.id === next, id + 1, {
+        timeout: 50_000,
+      });
+    } else {
+      await expect(page.locator('#spel')).toHaveAttribute('aria-label', /Resultat/, {
+        timeout: 50_000,
+      });
+      expect((await lasSparat(page)).gold).toBeGreaterThan(60);
+    }
+    expect((await lasSparat(page)).unlockedLevel).toBe(Math.min(LEVELS.length, id + 1));
   });
-  await expect(page.locator('#spel')).toHaveAttribute('aria-label', /Resultat/, {
-    timeout: 50_000,
-  });
-  const saved = await lasSparat(page);
-  expect(saved.unlockedLevel).toBe(3);
-  expect(saved.gold).toBeGreaterThan(60);
-});
+}
 
 test('kommande banor laddas i bakgrunden när titeln syns', async ({ page }) => {
   const later: string[] = [];

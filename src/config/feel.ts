@@ -1,7 +1,7 @@
 /** Effekter som gör spelet roligare att titta på men inte ändrar svårigheten. */
 export const FEEL = {
   maxParticles: 120,
-  life: { damm: 0.45, rok: 0.5, gnista: 0.35, flisa: 0.6, stank: 0.5 },
+  life: { damm: 0.45, rok: 0.5, gnista: 0.35, flisa: 0.6, stank: 0.5, droppe: 0.45 },
   dust: { every: 0.11, rushEvery: 0.03 },
   /** Hur länge en träffad fiende lyser vit, i sekunder. */
   hitFlash: 0.07,

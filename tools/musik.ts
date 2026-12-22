@@ -125,6 +125,37 @@ export const LATAR: readonly Lat[] = [
     },
   },
   {
+    namn: 'bana3',
+    tempo: 152,
+    takt: 8,
+    trummor: 'marsch',
+    klang: { melodi: 0.25, stamma: 0.25 },
+    form: [
+      { del: 'a', stamma: false },
+      { del: 'b', stamma: false },
+      { del: 'a', stamma: true },
+      { del: 'b', stamma: true },
+    ],
+    delar: {
+      a: {
+        melodi:
+          'D5:1 A4:1 F#4:1 A4:1 D5:1 E5:1 F#5:2 | E5:1 D5:1 B4:1 G4:1 B4:2 D5:2 | ' +
+          'C#5:1 A4:1 E4:1 A4:1 C#5:1 D5:1 E5:2 | D5:1 C#5:1 B4:1 A4:1 F#4:4 | ' +
+          'D5:1 A4:1 F#4:1 A4:1 D5:1 E5:1 F#5:2 | G5:1 F#5:1 E5:1 D5:1 B4:2 G5:2 | ' +
+          'F#5:1 E5:1 D5:1 C#5:1 E5:1 D5:1 C#5:1 A4:1 | D5:6 -:2',
+        ackord: 'D G A D D G A D',
+      },
+      b: {
+        melodi:
+          'B4:2 D5:1 F#5:1 B5:2 F#5:2 | A5:1 G5:1 F#5:1 E5:1 D5:2 B4:2 | ' +
+          'G4:2 B4:1 D5:1 G5:2 D5:2 | F#5:1 E5:1 D5:1 E5:1 C#5:4 | ' +
+          'B4:2 D5:1 F#5:1 B5:2 A5:1 F#5:1 | G5:2 E5:1 G5:1 F#5:2 D5:2 | ' +
+          'E5:1 F#5:1 G5:1 E5:1 C#5:1 D5:1 E5:1 C#5:1 | D5:6 -:2',
+        ackord: 'Bm Bm G A Bm G A D',
+      },
+    },
+  },
+  {
     namn: 'boss',
     tempo: 166,
     takt: 8,

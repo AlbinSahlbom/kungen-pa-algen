@@ -2,6 +2,7 @@ import { PLAYER, START } from '../config/balance';
 import { BOSSES, type BossDef } from '../config/bosses';
 import { DISPLAY } from '../config/display';
 import { ENEMIES, type EnemyDef } from '../config/enemies';
+import { FLOW } from '../config/river';
 import { MUD } from '../config/swamp';
 import type { BuiltLevel, LevelContent } from '../config/levels';
 import { OBSTACLES, type ObstacleDef } from '../config/obstacles';
@@ -45,6 +46,11 @@ export function hasSafePath(content: LevelContent, speedPart = 0.6): boolean {
         half: halfW,
       };
     });
+  const { mechanic } = content;
+  const strong =
+    mechanic.type === 'fors'
+      ? mechanic.currents.filter(({ push }) => Math.abs(push) >= FLOW.strongFrom)
+      : [];
   const everyOther = Math.round(1 / MUD.speedFactor);
   let steps = 0;
   const dt = cell / (START.speed * speedPart);
@@ -54,10 +60,12 @@ export function hasSafePath(content: LevelContent, speedPart = 0.6): boolean {
     const wet = puddles.filter(now);
     // I gyttja hinner älgen bara flytta sig vissa steg.
     const slowStep = steps++ % everyOther !== 0;
+    // Stark ström halverar i värsta fall hur långt älgen kommer.
+    const pulled = strong.some(({ from, to }) => from <= time && time < to);
     reachable = reachable.map((_, i) => {
       const x = left + i * cell;
       if (blocking.some((row) => Math.abs(row.x - x) < row.half)) return false;
-      if (slowStep && wet.some((mud) => Math.abs(mud.x - x) < mud.half))
+      if (slowStep && (pulled || wet.some((mud) => Math.abs(mud.x - x) < mud.half)))
         return Boolean(reachable[i]);
       return Boolean(reachable[i - 1] || reachable[i] || reachable[i + 1]);
     });
@@ -101,6 +109,12 @@ export function levelProblems(level: BuiltLevel): string[] {
     for (const { from, to, density } of content.mechanic.fog) {
       expect(from < to && to <= content.seconds, `dimma vid ${from} s`);
       expect(density > 0 && density <= 1, `orimlig dimma vid ${from} s`);
+    }
+  }
+  if (content.mechanic.type === 'fors') {
+    for (const { from, to, push } of content.mechanic.currents) {
+      expect(from < to && to <= content.seconds, `ström vid ${from} s`);
+      expect(Math.abs(push) <= START.speed * 0.5, `för stark ström vid ${from} s`);
     }
   }
   expect(hasSafePath(content), 'ingen säker väg genom hindren');

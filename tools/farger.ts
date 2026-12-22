@@ -44,6 +44,12 @@ export const PALETT = {
   B: '#45492a',
   C: '#686b3a',
   D: '#949556',
+  // Vatten och is
+  E: '#1b3a57',
+  P: '#2c5f86',
+  O: '#5599bd',
+  N: '#a5d5e4',
+  M: '#d8eff4',
   // Blått och lila
   q: '#24446b',
   Q: '#3f78a8',
@@ -73,6 +79,10 @@ export const SKALA = {
   bloss: ['q', 'Q', 'z', 'w'],
   lila: ['r', 'j', 'J', 'p'],
   blekhud: ['m', 'v', 'x', 'X'],
+  fors: ['E', 'P', 'O', 'N'],
+  is: ['P', 'O', 'N', 'M'],
+  orm: ['t', 'u', 'P', 'O'],
+  sten: ['l', 'm', 'o', 'p'],
   tra: ['b', 'c', 'd', 'e'],
 } as const satisfies Record<string, readonly Farg[]>;
 

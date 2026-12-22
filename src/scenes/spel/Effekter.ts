@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import type { Ground } from '../../config/levels';
 import { FEEL } from '../../config/feel';
 import type { GameEvent } from '../../systems/events';
 import { Pool, type Pooled } from '../../systems/pool';
@@ -6,7 +7,10 @@ import type { World } from '../../systems/world';
 import { show } from '../sprites';
 import { PoolView } from './PoolView';
 
-type Kind = 'damm' | 'rok' | 'gnista' | 'flisa' | 'stank';
+type Kind = 'damm' | 'rok' | 'gnista' | 'flisa' | 'stank' | 'droppe';
+
+/** Det som yr upp från olika underlag. */
+const SPRAY: Record<Ground, Kind> = { mark: 'damm', vatten: 'droppe' };
 
 interface Particle extends Pooled {
   kind: Kind;
@@ -39,6 +43,7 @@ export class Effekter {
   private readonly scene: Phaser.Scene;
   private readonly shakeAllowed: () => boolean;
   private hoofIn = 0;
+  private spray: Kind = 'damm';
   /** Smällar som återstår efter en besegrad boss. */
   private readonly blasts: { x: number; y: number; delay: number }[] = [];
 
@@ -56,7 +61,7 @@ export class Effekter {
     });
   }
 
-  handle({ type, x, y }: GameEvent): void {
+  handle({ type, x, y, sprite }: GameEvent): void {
     switch (type) {
       case 'fiendeträff':
         this.burst('gnista', x, y, 3, 60);
@@ -71,17 +76,17 @@ export class Effekter {
         break;
       case 'kross':
         this.burst('flisa', x, y, 12, 130);
-        this.burst('damm', x, y, 6, 60);
+        this.burst(this.spray, x, y, 6, 60);
         this.shake('light');
         break;
       case 'hornstöt':
-        this.burst('damm', x, y + 24, 8, 70);
+        this.burst(this.spray, x, y + 24, 8, 70);
         break;
       case 'gyttja':
         this.burst('stank', x, y, 8, 70);
         break;
       case 'plask':
-        this.burst('stank', x, y, 16, 120);
+        this.burst(sprite === 'stank' ? 'stank' : this.spray, x, y, 16, 120);
         this.shake('light');
         break;
       case 'mynt':
@@ -113,6 +118,7 @@ export class Effekter {
   }
 
   update(world: World, dt: number): void {
+    this.spray = SPRAY[world.level?.content.ground ?? 'mark'];
     this.dust(world, dt);
     for (const blast of [...this.blasts]) {
       blast.delay -= dt;
@@ -145,7 +151,7 @@ export class Effekter {
     const rushing = player.hornTime > 0;
     this.hoofIn = rushing ? FEEL.dust.rushEvery : FEEL.dust.every;
     for (const side of [-9, 9]) {
-      this.add('damm', player.x + side, player.y + 22, (Math.random() - 0.5) * 24, 10);
+      this.add(this.spray, player.x + side, player.y + 22, (Math.random() - 0.5) * 24, 10);
     }
     if (player.effects.mjodhorn > 0) {
       const angle = Math.random() * Math.PI * 2;

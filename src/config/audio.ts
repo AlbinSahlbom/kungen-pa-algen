@@ -6,6 +6,7 @@ export const MUSIC = {
   stall: { seconds: seconds.stall, volume: 0.36 },
   bana1: { seconds: seconds.bana1, volume: 0.38 },
   bana2: { seconds: seconds.bana2, volume: 0.38 },
+  bana3: { seconds: seconds.bana3, volume: 0.38 },
   boss: { seconds: seconds.boss, volume: 0.4 },
 } as const;
 

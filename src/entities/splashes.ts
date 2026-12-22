@@ -1,3 +1,4 @@
+import type { SplashDef } from '../config/enemies';
 import { Pool, type Pooled } from '../systems/pool';
 
 /** Något som är på väg genom luften mot en markerad plats på marken. */
@@ -11,6 +12,7 @@ export interface Splash extends Pooled {
   left: number;
   flight: number;
   sprite: string;
+  leaves: SplashDef['leaves'] | null;
 }
 
 export function createSplashPool(): Pool<Splash> {
@@ -24,6 +26,7 @@ export function createSplashPool(): Pool<Splash> {
     left: 0,
     flight: 1,
     sprite: '',
+    leaves: null,
   }));
 }
 

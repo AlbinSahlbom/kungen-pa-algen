@@ -41,6 +41,13 @@ export interface FogBank {
   density: number;
 }
 
+export interface Current {
+  from: number;
+  to: number;
+  /** Pixlar per sekund. Negativt drar åt vänster. */
+  push: number;
+}
+
 export type Mechanic =
   | { type: 'stockar' }
   | {
@@ -49,11 +56,21 @@ export type Mechanic =
       fog: readonly FogBank[];
       /** Dimman under bossen, först lugn och sedan arg. */
       bossFog: readonly [calm: number, angry: number];
+    }
+  | {
+      type: 'fors';
+      currents: readonly Current[];
+      /** Under bossen växlar strömmen håll så här ofta, i sekunder, med den här styrkan. */
+      bossCurrent: { every: number; push: number };
     };
+
+/** Vad älgen rör sig på. Styr hur den ser ut och vad som stänker om den. */
+export type Ground = 'mark' | 'vatten';
 
 export interface LevelContent {
   assets: AssetGroupId;
   music: MusicId;
+  ground: Ground;
   /** Banans längd i sekunder, innan bossen. */
   seconds: number;
   /** Markens fart i pixlar per sekund. */
@@ -84,6 +101,7 @@ const wave = (
 const GRANSKOGEN: LevelContent = {
   assets: 'bana1',
   music: 'bana1',
+  ground: 'mark',
   seconds: 120,
   scrollSpeed: 62,
   mechanic: { type: 'stockar' },
@@ -142,6 +160,7 @@ const fog = (from: number, to: number, density: number): FogBank => ({ from, to,
 const DIMMIGA_MYREN: LevelContent = {
   assets: 'bana2',
   music: 'bana2',
+  ground: 'mark',
   seconds: 120,
   scrollSpeed: 58,
   mechanic: {
@@ -220,10 +239,79 @@ const DIMMIGA_MYREN: LevelContent = {
   ],
 };
 
+const current = (from: number, to: number, push: number): Current => ({ from, to, push });
+
+const VILDA_FORSEN: LevelContent = {
+  assets: 'bana3',
+  music: 'bana3',
+  ground: 'vatten',
+  seconds: 120,
+  scrollSpeed: 72,
+  mechanic: {
+    type: 'fors',
+    currents: [
+      current(5, 14, 28),
+      current(18, 28, -36),
+      current(32, 43, 44),
+      current(47, 58, -48),
+      current(62, 70, 52),
+      current(70, 80, -52),
+      current(85, 96, 58),
+      current(99, 107, -58),
+      current(107, 117, 60),
+    ],
+    bossCurrent: { every: 7, push: 38 },
+  },
+  boss: 'sjoormen',
+  waves: [
+    wave(1.5, 'gadda', 1, 'rad'),
+    wave(7, 'gadda', 2, 'rad'),
+    wave(14, 'flodtroll', 1, 'rad', 90),
+    wave(21, 'gadda', 2, 'kolumn', 160),
+    wave(28, 'flodtroll', 1, 'rad', 160),
+    wave(31, 'gadda', 1, 'rad', 70),
+    wave(38, 'gadda', 3, 'rad'),
+    wave(46, 'flodtroll', 2, 'rad'),
+    wave(54, 'gadda', 3, 'v'),
+    wave(61, 'flodtroll', 1, 'rad'),
+    wave(64, 'gadda', 2, 'rad'),
+    wave(71, 'gadda', 3, 'kolumn', 120),
+    wave(78, 'flodtroll', 2, 'rad'),
+    wave(84, 'gadda', 3, 'rad'),
+    wave(91, 'flodtroll', 2, 'v'),
+    wave(95, 'gadda', 2, 'rad'),
+    wave(101, 'gadda', 4, 'rad'),
+    wave(108, 'flodtroll', 2, 'rad'),
+    wave(112, 'gadda', 3, 'v'),
+  ],
+  obstacles: [
+    row(4, 'forssten', 170),
+    row(10, 'flotte', 60),
+    row(17, 'forssten', 70, 130),
+    row(24, 'flotte', 180),
+    row(30, 'forssten', 50, 110, 190),
+    row(36, 'flotte', 60, 115),
+    row(42, 'forssten', 150),
+    row(48, 'flotte', 185),
+    row(53, 'forssten', 60, 120),
+    row(59, 'flotte', 55, 185),
+    row(66, 'forssten', 90, 160),
+    row(72, 'flotte', 185, 130),
+    row(77, 'forssten', 55, 115, 195),
+    row(83, 'flotte', 120),
+    row(88, 'forssten', 60, 175),
+    row(94, 'flotte', 60, 115),
+    row(99, 'forssten', 120, 180),
+    row(104, 'flotte', 55, 185),
+    row(110, 'forssten', 60, 120, 185),
+    row(115, 'flotte', 120),
+  ],
+};
+
 export const LEVELS: readonly LevelDef[] = [
   { id: 1, name: 'Granskogen', goldFactor: 1, content: GRANSKOGEN },
   { id: 2, name: 'Dimmiga myren', goldFactor: 1.25, content: DIMMIGA_MYREN },
-  { id: 3, name: 'Vilda forsen', goldFactor: 1.5, content: null },
+  { id: 3, name: 'Vilda forsen', goldFactor: 1.5, content: VILDA_FORSEN },
   { id: 4, name: 'Frusna sjön', goldFactor: 1.75, content: null },
   { id: 5, name: 'Övergivna gruvan', goldFactor: 2, content: null },
   { id: 6, name: 'Norrskensfjället', goldFactor: 2.25, content: null },

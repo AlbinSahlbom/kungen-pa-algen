@@ -70,8 +70,11 @@ export function addDrag(player: Player, drag: Point): void {
   }
 }
 
-/** Flyttar älgen, aldrig fortare än dess fart, vare sig med tangenter eller finger. */
-export function movePlayer(player: Player, move: Point, dt: number): void {
+/**
+ * Flyttar älgen, aldrig fortare än dess fart, vare sig med tangenter eller finger.
+ * Strömmen drar dessutom älgen i sidled.
+ */
+export function movePlayer(player: Player, move: Point, dt: number, flow = 0): void {
   const reach = player.speed * player.grip * dt;
   const before = player.x;
   if (move.x !== 0 || move.y !== 0) {
@@ -89,6 +92,7 @@ export function movePlayer(player: Player, move: Point, dt: number): void {
       player.lag.y *= 1 - part;
     }
   }
+  player.x += flow * dt;
   clampToArea(player);
   player.vx = dt > 0 ? (player.x - before) / dt : 0;
 }

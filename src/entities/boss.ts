@@ -8,12 +8,14 @@ import {
   type RollAttack,
   type SpiralAttack,
   type SplashAttack,
+  type SweepAttack,
 } from '../config/bosses';
 import { PLAYER } from '../config/balance';
 import { DISPLAY } from '../config/display';
-import type { ProjectileDef } from '../config/enemies';
+import type { ProjectileDef, SplashDef } from '../config/enemies';
 import { OBSTACLES } from '../config/obstacles';
 import type { ObstacleId } from '../config/obstacles';
+import type { Box } from '../systems/collision';
 import type { Random } from '../systems/random';
 
 export type BossState = 'kommer' | 'väntar' | 'varnar' | 'anfaller' | 'återvänder';
@@ -35,6 +37,8 @@ export interface Boss {
   repeatsLeft: number;
   /** Virvelns vinkel, i grader. */
   spin: number;
+  /** Höjderna som svepet gäller. */
+  bands: number[];
   hornCount: number;
   sinceHit: number;
 }
@@ -43,7 +47,7 @@ export interface BossSurroundings {
   target: { x: number; y: number };
   random: Random;
   shoot: (def: ProjectileDef, x: number, y: number, vx: number, vy: number) => void;
-  throwSplash: (attack: SplashAttack, from: { x: number; y: number }, x: number, y: number) => void;
+  throwSplash: (def: SplashDef, from: { x: number; y: number }, x: number, y: number) => void;
   addObstacle: (id: ObstacleId, x: number, rollSpeed: number) => void;
   /** Sant så länge andra fiender är kvar på skärmen. */
   enemiesLeft: () => boolean;
@@ -66,6 +70,7 @@ export function createBoss(id: BossId): Boss {
     laneX: DISPLAY.width / 2,
     repeatsLeft: 0,
     spin: 0,
+    bands: [],
     hornCount: 0,
     sinceHit: 10,
   };
@@ -133,10 +138,10 @@ function throwSplashes(boss: Boss, attack: SplashAttack, around: BossSurrounding
   for (let tries = 0; spots.length < wanted && tries < 40; tries++) {
     const x = around.random.between(left, right);
     const y = around.random.between(top + 20, bottom);
-    const apart = attack.radius * 2 + PLAYER.hit.halfH * 2 + 8;
+    const apart = attack.splash.radius * 2 + PLAYER.hit.halfH * 2 + 8;
     if (spots.every((spot) => Math.hypot(spot.x - x, spot.y - y) >= apart)) spots.push({ x, y });
   }
-  for (const { x, y } of spots) around.throwSplash(attack, boss, x, y);
+  for (const { x, y } of spots) around.throwSplash(attack.splash, boss, x, y);
 }
 
 function spiral(boss: Boss, attack: SpiralAttack, around: BossSurroundings): void {
@@ -157,6 +162,36 @@ function spiral(boss: Boss, attack: SpiralAttack, around: BossSurroundings): voi
   }
 }
 
+/** Väljer höjder med så mycket plats emellan att älgen alltid får rum. */
+function chooseBands(boss: Boss, attack: SweepAttack, around: BossSurroundings): number[] {
+  const { top, bottom } = PLAYER.area;
+  const first = Math.min(bottom, Math.max(top, around.target.y));
+  const wanted = attack.bands[isAngry(boss) ? 1 : 0];
+  if (wanted < 2) return [first];
+  const apart = attack.halfH * 2 + PLAYER.hit.halfH * 2 + 26;
+  const below = first + apart <= bottom;
+  const above = first - apart >= top;
+  const down = below && (!above || around.random.chance(0.5));
+  return [first, first + (down ? apart : -apart)];
+}
+
+/** Ytor där bossens pågående attack skadar just nu, utöver bossen själv. */
+export function dangerZones(boss: Boss): Box[] {
+  return boss.state === 'anfaller' ? zones(boss) : [];
+}
+
+/** Ytor som ska markeras på marken innan attacken kommer. */
+export function warningZones(boss: Boss): Box[] {
+  return boss.state === 'varnar' ? zones(boss) : [];
+}
+
+function zones(boss: Boss): Box[] {
+  const attack = currentAttack(boss);
+  if (attack.type !== 'svep') return [];
+  const halfW = DISPLAY.width / 2;
+  return boss.bands.map((y) => ({ x: halfW, y, halfW, halfH: attack.halfH }));
+}
+
 /** Låser attackens mål redan när varningen börjar, så att spelaren hinner undan. */
 function startWarning(boss: Boss, around: BossSurroundings): void {
   const attack = currentAttack(boss);
@@ -164,6 +199,7 @@ function startWarning(boss: Boss, around: BossSurroundings): void {
   boss.timer = attack.windup;
   const { edge } = BOSS_FIGHT;
   boss.laneX = Math.min(DISPLAY.width - edge, Math.max(edge, around.target.x));
+  if (attack.type === 'svep') boss.bands = chooseBands(boss, attack, around);
   around.warn(boss);
 }
 
@@ -181,6 +217,8 @@ function repeats(boss: Boss, attack: BossAttack): number {
       return attack.rounds[mood];
     case 'virvel':
       return attack.ticks[mood];
+    case 'svep':
+      return attack.sweeps[mood];
   }
 }
 
@@ -205,6 +243,12 @@ function continueAttack(
     return;
   }
   if (boss.timer > 0) return;
+  if (attack.type === 'svep') {
+    boss.repeatsLeft -= 1;
+    if (boss.repeatsLeft > 0) startWarning(boss, around);
+    else rest(boss);
+    return;
+  }
   if (boss.repeatsLeft <= 0) {
     rest(boss);
     return;
@@ -250,7 +294,7 @@ export function updateBoss(boss: Boss, around: BossSurroundings, dt: number): vo
       return;
     case 'väntar':
       boss.age += dt;
-      boss.x = swayX(boss);
+      boss.x += (swayX(boss) - boss.x) * Math.min(1, dt * 6);
       // Attackerar inte samtidigt som andra fiender, så att det alltid finns en säker väg.
       if (boss.timer > 0 || around.enemiesLeft()) return;
       boss.repeatsLeft = repeats(boss, attack);
@@ -263,7 +307,7 @@ export function updateBoss(boss: Boss, around: BossSurroundings, dt: number): vo
       }
       if (boss.timer > 0) return;
       boss.state = 'anfaller';
-      boss.timer = 0;
+      boss.timer = attack.type === 'svep' ? attack.strike : 0;
       return;
     case 'anfaller':
       continueAttack(boss, attack, around, dt);

@@ -10,6 +10,7 @@ import {
 } from './lager';
 
 const HERO_KEY = 'hjalte';
+const SWIM_KEY = 'hjalte-simmar';
 const PORTRAIT_KEY = 'portratt';
 const COLUMNS = 6;
 
@@ -50,10 +51,11 @@ function compose(
 }
 
 /** Skapar figuren som används i spelet, med spelarens uppgraderingar. */
-export function composeHero(scene: Phaser.Scene, levels: UpgradeLevels): string {
-  const frames = HERO_FRAMES.map((name) => ({ name, layers: heroLayers(levels, name) }));
-  compose(scene, HERO_KEY, HERO_SIZE, frames);
-  return HERO_KEY;
+export function composeHero(scene: Phaser.Scene, levels: UpgradeLevels, swimming = false): string {
+  const key = swimming ? SWIM_KEY : HERO_KEY;
+  const frames = HERO_FRAMES.map((name) => ({ name, layers: heroLayers(levels, name, swimming) }));
+  compose(scene, key, HERO_SIZE, frames);
+  return key;
 }
 
 /** Skapar den stora bilden från sidan. Rutorna heter `andas0` och `andas1`. */

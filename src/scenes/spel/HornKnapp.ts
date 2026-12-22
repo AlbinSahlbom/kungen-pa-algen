@@ -2,6 +2,8 @@ import type Phaser from 'phaser';
 import { DISPLAY } from '../../config/display';
 import type { Rect } from '../../systems/input';
 
+import { addSprite } from '../sprites';
+
 const RADIUS = 21;
 const MARGIN = 30;
 const TOUCH = 64;
@@ -11,10 +13,12 @@ export class HornKnapp {
   zone: Rect = { x: 0, y: 0, w: TOUCH, h: TOUCH };
   private x = 0;
   private readonly y = DISPLAY.height - MARGIN;
+  private readonly icon: Phaser.GameObjects.Image;
   private readonly gauge: Phaser.GameObjects.Graphics;
 
   constructor(scene: Phaser.Scene) {
     this.gauge = scene.add.graphics().setDepth(100);
+    this.icon = addSprite(scene, 0, this.y, 'hornikon').setDepth(101);
   }
 
   place(side: 'left' | 'right'): void {
@@ -25,6 +29,7 @@ export class HornKnapp {
   update(charge: number): void {
     const ready = charge >= 1;
     const top = -Math.PI / 2;
+    this.icon.setPosition(this.x, this.y).setAlpha(ready ? 1 : 0.5);
     this.gauge
       .clear()
       .fillStyle(0x0d1a17, 0.55)

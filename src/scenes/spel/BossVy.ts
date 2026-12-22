@@ -3,6 +3,7 @@ import { DISPLAY } from '../../config/display';
 import { currentAttack, type Boss } from '../../entities/boss';
 import { show } from '../sprites';
 import { UI } from '../ui/paneler';
+import { flashWhenHit } from './blink';
 import { bossFrame } from './rutor';
 
 /** Ritar bossen och varningarna för dess attacker. */
@@ -28,6 +29,7 @@ export class BossVy {
     const shake = warning ? Math.round(Math.sin(boss.timer * 60)) : 0;
     const x = Math.round(boss.x);
     const y = Math.round(boss.y);
+    flashWhenHit(this.image, boss.sinceHit);
     show(this.image, bossFrame(boss)).setPosition(x + shake, y);
     this.mark.setPosition(x, y - 46);
     if (warning && currentAttack(boss).type === 'rusning') this.drawLane(boss);

@@ -261,7 +261,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Minst tre attackmönster med tydlig förvarning, samt hälsomätare.
 - [x] **D-06 Ljud** (beror på A-03)
   - Musik för titel, stall, bana 1 och boss. Ljud för kast, träff, mynt, hornstöt, köp och död.
-- [ ] **D-07 Känsla** (beror på D-04)
+- [x] **D-07 Känsla** (beror på D-04)
   - Partiklar, träffblinkningar, damm från hovarna och lätt skärmskakning som går att stänga av.
 - [ ] **D-08 Balans** (beror på D-03, D-05)
   - Balansmålen i avsnitt 4 är kontrollerade så långt det går med simulering och provkörning.

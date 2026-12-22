@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { MAX_FRAME } from '../config/balance';
+import { BOSSES } from '../config/bosses';
 import { ITEMS } from '../config/items';
 import { builtLevel } from '../config/levels';
 import { app } from '../platform/app';
@@ -15,7 +16,10 @@ import { HjalteVy } from './hjalte/HjalteVy';
 import { show } from './sprites';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
+import { flashWhenHit } from './spel/blink';
 import { BossVy } from './spel/BossVy';
+import { Effekter } from './spel/Effekter';
+import { Skylt } from './spel/Skylt';
 import { enemyFrame, obstacleFrame } from './spel/rutor';
 import { Hud, PAUSE_ZONE } from './spel/Hud';
 import { PoolView } from './spel/PoolView';
@@ -30,6 +34,8 @@ export class SpelScene extends Phaser.Scene {
   private background!: Bakgrund;
   private hero!: HjalteVy;
   private bossView!: BossVy;
+  private effects!: Effekter;
+  private banner!: Skylt;
   private hud!: Hud;
   private horn!: HornKnapp;
   private views: { update(): void }[] = [];
@@ -78,6 +84,7 @@ export class SpelScene extends Phaser.Scene {
       }),
       new PoolView(this, this.world.enemies, 30, (image, enemy) => {
         const shake = enemy.state === 'varnar' ? Math.sin(enemy.timer * 60) : 0;
+        flashWhenHit(image, enemy.sinceHit);
         show(image, enemyFrame(enemy)).setPosition(enemy.x + shake, enemy.y);
       }),
       new PoolView(this, this.world.enemies, 60, (image, enemy) => {
@@ -87,6 +94,8 @@ export class SpelScene extends Phaser.Scene {
       }),
     ];
     this.bossView = new BossVy(this);
+    this.effects = new Effekter(this, () => app().save.data.settings.shake);
+    this.banner = new Skylt(this);
     this.hud = new Hud(this);
     const { input } = app();
     this.horn = new HornKnapp(this);
@@ -122,6 +131,8 @@ export class SpelScene extends Phaser.Scene {
     this.horn.update(this.world.hornCharge);
     for (const event of this.world.takeEvents()) this.handle(event);
     for (const view of this.views) view.update();
+    this.effects.update(this.world, delta / 1000);
+    this.banner.update(delta / 1000);
   }
 
   /** Avslutar rundan, vare sig spelaren dog, vann eller gav upp. */
@@ -143,10 +154,16 @@ export class SpelScene extends Phaser.Scene {
     const { audio } = app();
     const sound = EVENT_SOUNDS[event.type];
     if (sound) audio.play(sound);
+    this.effects.handle(event);
     if (event.type === 'nyBana' && this.world.level) {
       audio.music(this.world.level.content.music);
+      this.banner.show(this.world.level.name, `Bana ${this.world.level.id}`);
     }
-    if (event.type === 'bossKommer') audio.music('boss');
+    if (event.type === 'bossKommer' && this.world.level) {
+      audio.music('boss');
+      this.banner.show('Se upp!', `${BOSSES[this.world.level.content.boss].name} kommer`, 'rod');
+    }
+    if (event.type === 'bossDöd') this.banner.show('Seger!', '');
     if (event.type === 'spelareDöd' || event.type === 'bossDöd') audio.music(null);
     if (event.type === 'bossDöd' && this.world.level) {
       const { id } = this.world.level;

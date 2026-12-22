@@ -20,8 +20,11 @@ export class Hud {
   private readonly icons: { id: ItemId; image: Phaser.GameObjects.Image }[];
 
   private readonly bossName: Label;
+  private readonly gold: Label;
 
   constructor(scene: Phaser.Scene) {
+    addSprite(scene, 104, 12, 'mynt/0').setDepth(101);
+    this.gold = addText(scene, 112, 5, '0', { color: 'guld', depth: 101 });
     this.bossName = addText(scene, DISPLAY.width / 2, 23, '', { align: 0.5, depth: 101 });
     this.bars = scene.add.graphics().setDepth(100);
     this.icons = ITEM_IDS.map((id) => ({
@@ -46,8 +49,21 @@ export class Hud {
       .fillStyle(0xf4ead0)
       .fillRect(DISPLAY.width - 19, 10, 3, 10)
       .fillRect(DISPLAY.width - 14, 10, 3, 10);
+    this.gold.set(`${Math.floor(world.gold)}`);
+    this.showProgress(world);
     this.showEffects(world);
     this.showBoss(world.boss);
+  }
+
+  /** Hur långt det är kvar till bossen. */
+  private showProgress({ stage, stageTime, level }: World): void {
+    if (!level) return;
+    const part = stage === 'bana' ? Math.min(1, stageTime / level.content.seconds) : 1;
+    this.bars
+      .fillStyle(UI.dark)
+      .fillRect(BAR.x - 2, BAR.y + BAR.h + 2, BAR.w + 4, 4)
+      .fillStyle(UI.line)
+      .fillRect(BAR.x, BAR.y + BAR.h + 3, Math.round(BAR.w * part), 2);
   }
 
   /** Aktiva föremål med en mätare för tiden som är kvar. */

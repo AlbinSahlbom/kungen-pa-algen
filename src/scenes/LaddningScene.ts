@@ -17,6 +17,7 @@ export interface LaddningData {
 export class LaddningScene extends Phaser.Scene {
   private wanted!: LaddningData;
   private bar!: Phaser.GameObjects.Graphics;
+  private title!: Phaser.GameObjects.Text;
   private failed = false;
 
   constructor() {
@@ -33,7 +34,7 @@ export class LaddningScene extends Phaser.Scene {
     app().input.reset();
     this.add.graphics().fillStyle(UI.dark).fillRect(0, 0, DISPLAY.width, DISPLAY.height);
     this.bar = this.add.graphics();
-    this.message(172, 'Laddar');
+    this.title = this.message(172, 'Laddar');
     const { groups } = this.wanted;
     // Den som ska användas först läggs sist, eftersom varje brådskande laddning går före.
     const loads = [...groups].reverse().map((id) => app().assets.load(id, true));
@@ -73,13 +74,14 @@ export class LaddningScene extends Phaser.Scene {
   private showFailure(): void {
     this.failed = true;
     app().announce('Försök igen');
-    this.message(222, 'Det gick inte att ladda.');
-    this.message(246, 'Försök igen');
+    this.title.setText('Det gick inte att ladda.');
+    this.bar.setVisible(false);
+    this.message(200, 'Försök igen');
   }
 
   /** Pixeltypsnittet kan vara det som laddas, så här används ett vanligt typsnitt. */
-  private message(y: number, text: string): void {
-    this.add
+  private message(y: number, text: string): Phaser.GameObjects.Text {
+    return this.add
       .text(DISPLAY.width / 2, y, text, {
         fontFamily: 'monospace',
         fontSize: 12,

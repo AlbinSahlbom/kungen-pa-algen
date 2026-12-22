@@ -358,3 +358,6 @@ Notera egna val här: datum, val och skäl.
 | 2026-12-22 | Musiken är MP3 och ljudeffekterna WAV, skapade av `npm run ljud` | Fungerar i alla webbläsare. Låtarna repeteras utan hörbar skarv enligt mätning. |
 | 2026-12-22 | Vargens och rövarens hälsa, guld och varningstid är justerade i simulering | Balansmålen nås i `npm run balans`. Riktig provspelning återstår vid STOPP 1. |
 | 2026-12-22 | Testläget byggs separat till `dist-test/` | Då kan det aldrig hamna i den publicerade versionen. |
+| 2026-12-22 | Rövarhövdingen har 1100 i hälsa och kortare pauser | Ägaren klarade honom på andra försöket, och målet är 3–5 rundor. |
+| 2026-12-22 | Appen heter "Älgkungen" under ikonen på hemskärmen | Hela namnet får inte plats. |
+| 2026-12-22 | En ny version tas i bruk först när spelaren trycker på "Ny version finns" eller startar om spelet | Då avbryts aldrig en runda. |

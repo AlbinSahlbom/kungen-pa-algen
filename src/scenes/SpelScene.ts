@@ -3,11 +3,12 @@ import { BLINK_RATE, MAX_FRAME } from '../config/balance';
 import { ITEMS } from '../config/items';
 import { builtLevel } from '../config/levels';
 import { app } from '../platform/app';
+import { inside } from '../systems/input';
 import { startStats } from '../systems/stats';
 import { World } from '../systems/world';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
-import { Hud } from './spel/Hud';
+import { Hud, PAUSE_ZONE } from './spel/Hud';
 import { PoolView } from './spel/PoolView';
 import { createTempArt } from './spel/tempArt';
 
@@ -26,6 +27,7 @@ export class SpelScene extends Phaser.Scene {
 
   create(): void {
     createTempArt(this);
+    app().announce('Runda');
     this.world = new World(startStats(), Date.now(), builtLevel(1));
     this.background = new Bakgrund(this);
     this.hero = this.add.image(0, 0, 'alg').setDepth(40);
@@ -66,19 +68,45 @@ export class SpelScene extends Phaser.Scene {
     input.hornZone = this.horn.zone;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => (input.hornZone = null));
     input.reset();
+
+    const pause = (): void => this.pause();
+    this.game.events.on(Phaser.Core.Events.HIDDEN, pause);
+    this.events.on(Phaser.Scenes.Events.RESUME, () => {
+      input.reset();
+      app().announce('Runda');
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(Phaser.Core.Events.HIDDEN, pause);
+      this.events.off(Phaser.Scenes.Events.RESUME);
+    });
   }
 
   override update(_time: number, delta: number): void {
     const input = app().input.poll();
+    if (input.pause || (input.tap && inside(PAUSE_ZONE, input.tap))) {
+      this.pause();
+      return;
+    }
     this.world.update(Math.min(delta / 1000, MAX_FRAME), input);
     this.background.update(this.world.scrolled);
     this.updateHero();
     this.updateBossImage();
     this.hud.update(this.world);
-    if (this.world.phase === 'slut') this.scene.start('Titel');
+    if (this.world.phase === 'slut') this.endRound();
     this.horn.update(this.world.hornCharge);
     this.world.takeEvents();
     for (const view of this.views) view.update();
+  }
+
+  /** Avslutar rundan, vare sig spelaren dog, vann eller gav upp. */
+  endRound(): void {
+    this.scene.start('Titel');
+  }
+
+  private pause(): void {
+    if (!this.scene.isActive() || this.world.phase !== 'spelar') return;
+    this.scene.pause();
+    this.scene.launch('Paus');
   }
 
   private updateBossImage(): void {

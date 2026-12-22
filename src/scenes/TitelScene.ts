@@ -1,22 +1,35 @@
-import Phaser from 'phaser';
 import { DISPLAY } from '../config/display';
 import { app } from '../platform/app';
 import { loadGroup } from '../platform/loader';
+import { MenyScene } from './MenyScene';
+import { addButton } from './ui/knapp';
+import { addText } from './ui/text';
 
-export class TitelScene extends Phaser.Scene {
+const CENTER = DISPLAY.width / 2;
+
+export class TitelScene extends MenyScene {
   constructor() {
     super('Titel');
   }
 
-  create(): void {
-    void loadGroup(this, 'grund').then(() => {
-      this.add.image(DISPLAY.width / 2, DISPLAY.height / 2, 'testbild').setScale(4);
-      this.events.on('update', () => {
-        const { tap, confirm } = app().input.poll();
-        if (!tap && !confirm) return;
-        this.sound.play('testljud');
-        this.scene.start('Spel');
-      });
-    });
+  protected build(): string {
+    addText(this, CENTER, 70, 'Kungen', { size: 3, color: 'guld', align: 0.5 });
+    addText(this, CENTER, 106, 'på älgen', { size: 2, color: 'guld', align: 0.5 });
+    void loadGroup(this, 'grund');
+    this.menu.set([
+      addButton(
+        this,
+        { x: 50, y: 240, w: 140, h: 30 },
+        {
+          label: () => 'Spela',
+          activate: () => this.scene.start('Spel', { level: 1 }),
+        },
+      ),
+    ]);
+    if (!app().save.available) {
+      addText(this, CENTER, 372, 'Webbläsaren kan inte spara.', { color: 'rod', align: 0.5 });
+      addText(this, CENTER, 384, 'Guldet försvinner när du stänger.', { color: 'rod', align: 0.5 });
+    }
+    return 'Titel';
   }
 }

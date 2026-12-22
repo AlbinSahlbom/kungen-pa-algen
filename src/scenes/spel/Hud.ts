@@ -1,6 +1,11 @@
 import type Phaser from 'phaser';
+import type { Rect } from '../../systems/input';
 import type { World } from '../../systems/world';
+import { DISPLAY } from '../../config/display';
 import { ITEM_IDS, ITEMS, type ItemId } from '../../config/items';
+
+/** Ytan där man kan trycka för att pausa. Större än symbolen, så att den är lätt att träffa. */
+export const PAUSE_ZONE: Rect = { x: DISPLAY.width - 40, y: 0, w: 40, h: 40 };
 
 const BAR = { x: 8, y: 8, w: 84, h: 8 };
 
@@ -27,6 +32,12 @@ export class Hud {
       .fillRect(BAR.x, BAR.y, BAR.w, BAR.h)
       .fillStyle(part > 0.3 ? 0xd8464f : 0xff7a59)
       .fillRect(BAR.x, BAR.y, Math.ceil(BAR.w * part), BAR.h);
+    this.bars
+      .fillStyle(0x0d1a17, 0.6)
+      .fillRect(DISPLAY.width - 24, 6, 18, 18)
+      .fillStyle(0xf4ead0)
+      .fillRect(DISPLAY.width - 19, 10, 3, 10)
+      .fillRect(DISPLAY.width - 14, 10, 3, 10);
     this.showEffects(world);
   }
 

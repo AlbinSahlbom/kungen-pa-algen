@@ -1,4 +1,4 @@
-import { expect, test } from './hjalp';
+import { expect, skarm, test, tryck } from './hjalp';
 
 test('den byggda versionen startar under /kungen-pa-algen/', async ({ page }) => {
   const files: string[] = [];
@@ -7,10 +7,26 @@ test('den byggda versionen startar under /kungen-pa-algen/', async ({ page }) =>
     if (url.protocol.startsWith('http')) files.push(url.pathname);
   });
   await page.goto('./');
-  await expect(page.locator('canvas')).toBeVisible();
+  await skarm(page, 'Titel');
   await expect.poll(() => files.some((file) => /testbild-.*\.png$/.test(file))).toBe(true);
   await expect.poll(() => files.some((file) => /testljud-.*\.wav$/.test(file))).toBe(true);
   expect(files.every((file) => file.startsWith('/kungen-pa-algen/'))).toBe(true);
-  await page.locator('canvas').click();
-  await page.waitForTimeout(300);
+});
+
+test('spelet går att pausa och pausas när fliken göms', async ({ page }) => {
+  await page.goto('./');
+  await skarm(page, 'Titel');
+  await tryck(page, 120, 255);
+  await skarm(page, 'Runda');
+  await page.keyboard.press('KeyP');
+  await skarm(page, 'Paus');
+  await page.keyboard.press('Escape');
+  await skarm(page, 'Runda');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await skarm(page, 'Paus');
 });

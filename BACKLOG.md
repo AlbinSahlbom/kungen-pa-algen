@@ -277,7 +277,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 
 - [x] **E-01 Installerbar** (beror på A-06)
   - Manifest, ikoner, helskärm och stående läge.
-- [ ] **E-02 Offline** (beror på E-01)
+- [x] **E-02 Offline** (beror på E-01)
   - Service worker sparar hela spelet.
   - Test: ladda spelet, stäng av nätverket, ladda om och spela.
 - [ ] **E-03 Uppdateringar** (beror på E-02)

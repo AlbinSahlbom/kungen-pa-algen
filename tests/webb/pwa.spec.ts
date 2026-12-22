@@ -1,4 +1,4 @@
-import { expect, skarm, test } from './hjalp';
+import { expect, skarm, test, tryck } from './hjalp';
 
 interface Manifest {
   start_url: string;
@@ -37,4 +37,21 @@ test('spelet går att installera i helskärm och stående läge', async ({ page,
   const reasons = installabilityErrors.map((error) => error.errorId);
   // Testerna körs i ett privat fönster, där ingenting går att installera.
   expect(reasons.filter((reason) => reason !== 'in-incognito')).toEqual([]);
+});
+
+test('spelet går att ladda om och spela utan nätverk', async ({ page, context }) => {
+  await page.goto('./');
+  await skarm(page, 'Titel');
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+
+  await context.setOffline(true);
+  await page.reload();
+  await skarm(page, 'Titel');
+  await tryck(page, 120, 303);
+  await skarm(page, 'Karta');
+  await tryck(page, 50, 372);
+  await skarm(page, 'Runda');
+  await page.waitForTimeout(3000);
+  await skarm(page, 'Runda');
+  await context.setOffline(false);
 });

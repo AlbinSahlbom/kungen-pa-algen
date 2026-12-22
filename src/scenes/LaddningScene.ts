@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DISPLAY } from '../config/display';
 import { app } from '../platform/app';
 import { loadGroup } from '../platform/loader';
+import { saveForOffline } from '../platform/pwa';
 import { UI } from './ui/paneler';
 
 const BAR = { x: 60, y: 196, w: 120, h: 8 } as const;
@@ -27,7 +28,10 @@ export class LaddningScene extends Phaser.Scene {
     };
     draw(0);
     this.loadAll(draw).then(
-      () => this.scene.start('Titel'),
+      () => {
+        void saveForOffline();
+        this.scene.start('Titel');
+      },
       () => {
         // Pixeltypsnittet kan vara det som saknas, så här används ett vanligt typsnitt.
         const style = { fontFamily: 'monospace', fontSize: 12, color: '#f4ead0', align: 'center' };

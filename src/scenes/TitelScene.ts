@@ -13,15 +13,15 @@ export class TitelScene extends MenyScene {
   }
 
   protected build(): string {
-    addText(this, CENTER, 70, 'Kungen', { size: 3, color: 'guld', align: 0.5 });
-    addText(this, CENTER, 106, 'på älgen', { size: 2, color: 'guld', align: 0.5 });
+    this.add.image(0, 0, 'bakgrund-titel').setOrigin(0);
+    this.add.image(CENTER, 12, 'logotyp').setOrigin(0.5, 0);
     this.add
-      .image(CENTER, 250, composePortrait(this, app().save.data.upgrades), 'andas0')
+      .image(CENTER, 268, composePortrait(this, app().save.data.upgrades), 'andas0')
       .setOrigin(0.5, 1);
     this.menu.set([
       addButton(
         this,
-        { x: 50, y: 270, w: 140, h: 30 },
+        { x: 50, y: 288, w: 140, h: 30 },
         {
           label: () => 'Spela',
           activate: () => this.scene.start('Karta'),
@@ -29,7 +29,7 @@ export class TitelScene extends MenyScene {
       ),
       addButton(
         this,
-        { x: 50, y: 308, w: 140, h: 30 },
+        { x: 50, y: 324, w: 140, h: 30 },
         {
           label: () => 'Inställningar',
           activate: () => this.scene.start('Inställningar', { fromPause: false }),
@@ -37,8 +37,8 @@ export class TitelScene extends MenyScene {
       ),
     ]);
     if (!app().save.available) {
-      addText(this, CENTER, 372, 'Webbläsaren kan inte spara.', { color: 'rod', align: 0.5 });
-      addText(this, CENTER, 384, 'Guldet försvinner när du stänger.', { color: 'rod', align: 0.5 });
+      addText(this, CENTER, 362, 'Webbläsaren kan inte spara.', { color: 'rod', align: 0.5 });
+      addText(this, CENTER, 376, 'Guldet försvinner när du stänger.', { color: 'rod', align: 0.5 });
     }
     return 'Titel';
   }

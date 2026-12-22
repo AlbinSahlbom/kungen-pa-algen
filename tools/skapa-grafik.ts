@@ -1,8 +1,10 @@
 import { mkdirSync } from 'node:fs';
 import { sparaAtlas } from './atlas.ts';
 import { foremal } from './foremal.ts';
+import { granskogenBakgrund, granskogenFigurer } from './granskogen.ts';
 import { hjalte } from './hjalte.ts';
 import { portratt } from './portratt.ts';
+import { scener } from './scener.ts';
 import { sparaTypsnitt } from './typsnitt.ts';
 
 const UT = 'src/assets/genererat';
@@ -10,4 +12,7 @@ mkdirSync(UT, { recursive: true });
 
 sparaTypsnitt(UT);
 sparaAtlas(`${UT}/grund`, new Map([...foremal(), ...hjalte(), ...portratt()]), 1024);
+sparaAtlas(`${UT}/bana1`, granskogenFigurer(), 256);
+for (const [namn, bild] of granskogenBakgrund()) bild.save(`${UT}/bana1-${namn}.png`);
+for (const [namn, bild] of scener()) bild.save(`${UT}/${namn}.png`);
 console.log('Grafiken är skapad.');

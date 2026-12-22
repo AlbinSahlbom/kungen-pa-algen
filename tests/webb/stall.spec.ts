@@ -4,7 +4,7 @@ test('stallet går att styra med tangentbord och pekskärm, och köp sparas', as
   await sparaForst(page, { version: 1, gold: 500 });
   await page.goto('./');
   await skarm(page, 'Titel');
-  await tryck(page, 120, 285);
+  await tryck(page, 120, 303);
   await skarm(page, 'Karta');
   await tryck(page, 50, 372);
   await skarm(page, 'Runda');

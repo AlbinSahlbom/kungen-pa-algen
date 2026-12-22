@@ -6,7 +6,7 @@ import { expect, lasSparat, skarm, sparaForst, test, tryck } from './hjalp';
 async function oppna(page: Page): Promise<void> {
   await page.goto('./');
   await skarm(page, 'Titel');
-  await tryck(page, 120, 323);
+  await tryck(page, 120, 339);
   await skarm(page, 'Inställningar');
 }
 

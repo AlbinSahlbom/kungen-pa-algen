@@ -33,8 +33,9 @@ export class StallScene extends MenyScene {
   protected build(): string {
     this.selected = 'spira';
     this.lockedUntil = 0;
-    addText(this, 8, 6, 'Kungliga stallet', { color: 'guld' });
-    this.gold = addText(this, DISPLAY.width - 8, 6, '', { align: 1, color: 'guld' });
+    this.add.image(0, 0, 'bakgrund-stall').setOrigin(0);
+    addText(this, 8, 4, 'Kungliga stallet', { color: 'guld' });
+    this.gold = addText(this, DISPLAY.width - 8, 4, '', { align: 1, color: 'guld' });
 
     drawPanel(this.add.graphics(), { x: 6, y: 290, w: 228, h: 62 });
     this.info = {

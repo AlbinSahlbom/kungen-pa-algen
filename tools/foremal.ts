@@ -61,6 +61,8 @@ const GULDAPPLE = [
   '..GGyGGG..',
 ];
 
+const UTROP = ['yyy', 'YYy', 'YYy', 'YYy', 'yYy', '.y.', '...', 'yyy', 'yYy'];
+
 function fran(rader: readonly string[]): Duk {
   const bredd = Math.max(...rader.map((rad) => rad.length));
   return new Duk(bredd + 2, rader.length + 2).text(rader, 1, 1).kontur();
@@ -74,5 +76,6 @@ export function foremal(): Map<string, Bild> {
   bilder.set('kantarell', fran(KANTARELL));
   bilder.set('mjodhorn', fran(MJODHORN));
   bilder.set('guldapple', fran(GULDAPPLE));
+  bilder.set('utrop', fran(UTROP));
   return bilder;
 }

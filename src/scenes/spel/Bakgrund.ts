@@ -1,6 +1,10 @@
 import type Phaser from 'phaser';
+import type { AssetGroupId } from '../../assets/manifest';
 import { SCROLL } from '../../config/balance';
 import { DISPLAY } from '../../config/display';
+
+/** Skuggorna från trädkronorna ska bara anas. */
+const CANOPY_ALPHA = 0.16;
 
 interface Layer {
   factor: number;
@@ -13,11 +17,11 @@ export class Bakgrund {
   private readonly layers: Layer[] = [];
   private readonly scene: Phaser.Scene;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, assets: AssetGroupId) {
     this.scene = scene;
-    this.add('mark', SCROLL.layers.ground, 0);
-    this.add('kant', SCROLL.layers.edge, 50);
-    this.add('krontak', SCROLL.layers.canopy, 90);
+    this.add(`${assets}-mark`, SCROLL.layers.ground, 0);
+    this.add(`${assets}-kant`, SCROLL.layers.edge, 50);
+    this.add(`${assets}-krontak`, SCROLL.layers.canopy, 90, CANOPY_ALPHA);
   }
 
   update(scrolled: number): void {
@@ -27,11 +31,11 @@ export class Bakgrund {
     }
   }
 
-  private add(key: string, factor: number, depth: number): void {
+  private add(key: string, factor: number, depth: number, alpha = 1): void {
     const height = this.scene.textures.get(key).getSourceImage().height;
     const count = Math.ceil(DISPLAY.height / height) + 1;
     const tiles = Array.from({ length: count }, () =>
-      this.scene.add.image(0, 0, key).setOrigin(0).setDepth(depth),
+      this.scene.add.image(0, 0, key).setOrigin(0).setDepth(depth).setAlpha(alpha),
     );
     this.layers.push({ factor, height, tiles });
   }

@@ -26,7 +26,7 @@ export class LaddningScene extends Phaser.Scene {
         .fillRect(BAR.x, BAR.y, Math.round(BAR.w * part), BAR.h);
     };
     draw(0);
-    Promise.all([loadGroup(this, 'grund', draw)]).then(
+    this.loadAll(draw).then(
       () => this.scene.start('Titel'),
       () => {
         // Pixeltypsnittet kan vara det som saknas, så här används ett vanligt typsnitt.
@@ -40,5 +40,11 @@ export class LaddningScene extends Phaser.Scene {
         });
       },
     );
+  }
+
+  /** Hämtar det gemensamma och sedan den första banan. */
+  private async loadAll(draw: (part: number) => void): Promise<void> {
+    await loadGroup(this, 'grund', (part) => draw(part * 0.7));
+    await loadGroup(this, 'bana1', (part) => draw(0.7 + part * 0.3));
   }
 }

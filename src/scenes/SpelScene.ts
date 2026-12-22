@@ -14,6 +14,7 @@ import { HjalteVy } from './hjalte/HjalteVy';
 import { show } from './sprites';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
+import { enemyFrame, obstacleFrame } from './spel/rutor';
 import { Hud, PAUSE_ZONE } from './spel/Hud';
 import { PoolView } from './spel/PoolView';
 import { createTempArt } from './spel/tempArt';
@@ -43,12 +44,14 @@ export class SpelScene extends Phaser.Scene {
   create(): void {
     createTempArt(this);
     app().announce('Runda');
+    const level = builtLevel(this.startLevel);
+    if (!level) throw new Error(`Bana ${this.startLevel} är inte byggd.`);
     this.world = new World(
       statsFor(app().save.data.upgrades),
       Date.now(),
       builtLevel(this.startLevel),
     );
-    this.background = new Bakgrund(this);
+    this.background = new Bakgrund(this, level.content.assets);
     const { upgrades } = app().save.data;
     this.hero = new HjalteVy(this, upgrades, 40);
     this.views = [
@@ -63,7 +66,7 @@ export class SpelScene extends Phaser.Scene {
           .setRotation(Math.atan2(shot.vx, -shot.vy));
       }),
       new PoolView(this, this.world.obstacles, 20, (image, obstacle) => {
-        show(image, obstacle.def.sprite).setPosition(obstacle.x, Math.round(obstacle.y));
+        show(image, obstacleFrame(obstacle)).setPosition(obstacle.x, Math.round(obstacle.y));
       }),
       new PoolView(this, this.world.coins, 25, (image, coin) => {
         show(image, `mynt/${Math.floor(coin.age * 8) % 4}`)
@@ -75,7 +78,12 @@ export class SpelScene extends Phaser.Scene {
       }),
       new PoolView(this, this.world.enemies, 30, (image, enemy) => {
         const shake = enemy.state === 'varnar' ? Math.sin(enemy.timer * 60) : 0;
-        show(image, enemy.def.sprite).setPosition(enemy.x + shake, enemy.y);
+        show(image, enemyFrame(enemy)).setPosition(enemy.x + shake, enemy.y);
+      }),
+      new PoolView(this, this.world.enemies, 60, (image, enemy) => {
+        show(image, 'utrop')
+          .setPosition(Math.round(enemy.x), Math.round(enemy.y - enemy.halfH - 14))
+          .setVisible(enemy.state === 'varnar');
       }),
     ];
     this.bossImage = this.add.image(0, 0, '__DEFAULT').setDepth(35).setVisible(false);

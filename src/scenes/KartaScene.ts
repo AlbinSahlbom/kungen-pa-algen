@@ -11,16 +11,16 @@ import { addText, type Label } from './ui/text';
 
 /** Banornas platser på kartan, från skogen längst ner till borgen överst. */
 const PLACES = [
-  { x: 60, y: 262 },
-  { x: 148, y: 250 },
-  { x: 194, y: 206 },
-  { x: 118, y: 184 },
-  { x: 46, y: 158 },
-  { x: 88, y: 112 },
-  { x: 164, y: 120 },
-  { x: 182, y: 60 },
+  { x: 64, y: 252 },
+  { x: 142, y: 246 },
+  { x: 188, y: 204 },
+  { x: 118, y: 186 },
+  { x: 70, y: 144 },
+  { x: 100, y: 106 },
+  { x: 158, y: 122 },
+  { x: 200, y: 106 },
 ] as const;
-const NODE = 30;
+const NODE = 28;
 
 export class KartaScene extends MenyScene {
   private selected = LEVELS[0] as LevelDef;
@@ -31,7 +31,8 @@ export class KartaScene extends MenyScene {
   }
 
   protected build(): string {
-    addText(this, 8, 6, 'Kartan', { color: 'guld' });
+    this.add.image(0, 0, 'bakgrund-karta').setOrigin(0);
+    addText(this, 8, 4, 'Kartan', { color: 'guld' });
     this.drawPath(this.add.graphics());
     drawPanel(this.add.graphics(), { x: 6, y: 298, w: 228, h: 50 });
     this.info = {
@@ -84,7 +85,7 @@ export class KartaScene extends MenyScene {
       const to = PLACES[i];
       if (!from || !to) continue;
       const dots = Math.floor(Math.hypot(to.x - from.x, to.y - from.y) / 9);
-      g.fillStyle(UI.line);
+      g.fillStyle(UI.red);
       for (let d = 1; d < dots; d++) {
         const part = d / dots;
         g.fillRect(

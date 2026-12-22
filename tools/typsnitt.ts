@@ -158,5 +158,22 @@ export function sparaTypsnitt(mapp: string): void {
   );
 }
 
+/** Pixlarna i ett ord med versaler, för logotypen. Ger x, y och rad (0 till 8). */
+export function ordPixlar(ord: string): { x: number; y: number }[] {
+  const pixlar: { x: number; y: number }[] = [];
+  let x = 0;
+  for (const char of ord) {
+    const [top = '0', rader = ''] = (TECKEN[char] ?? '').split(/:(.*)/s);
+    const rows = rader.split('/');
+    rows.forEach((row, r) =>
+      [...row].forEach((pixel, c) => {
+        if (pixel === '#') pixlar.push({ x: x + c, y: Number(top) + r });
+      }),
+    );
+    x += char === ' ' ? 3 : (rows[0]?.length ?? 0) + 1;
+  }
+  return pixlar;
+}
+
 /** Alla tecken som typsnittet kan visa. */
 export const TILLGANGLIGA = new Set([...Object.keys(TECKEN), ...MELLANSLAG]);

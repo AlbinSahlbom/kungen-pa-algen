@@ -20,9 +20,9 @@ test('misslyckad start visar Försök igen', async ({ page }) => {
 test('en bana från kartan som inte är laddad visar laddningsskärm och Försök igen', async ({
   page,
 }) => {
-  await sparaForst(page, { version: 1, unlockedLevel: 2 });
+  await sparaForst(page, { version: 1, unlockedLevel: 3 });
   await stoppa(page, /\?testbana$/);
-  await page.goto('./?testlage-tva');
+  await page.goto('./?testlage-extra');
   await skarm(page, 'Titel');
   await page.keyboard.press('Enter');
   await skarm(page, 'Karta');
@@ -31,12 +31,13 @@ test('en bana från kartan som inte är laddad visar laddningsskärm och Försö
   await page.unrouteAll();
   await page.keyboard.press('Enter');
   await skarm(page, 'Runda');
-  expect(await page.evaluate(() => window.testlageVarld?.level?.id)).toBe(2);
+  expect(await page.evaluate(() => window.testlageVarld?.level?.id)).toBe(3);
 });
 
 test('rundan väntar på nästa bana och fortsätter när den är laddad', async ({ page }) => {
+  await sparaForst(page, { version: 1, unlockedLevel: 2 });
   await stoppa(page, /\?testbana$/);
-  await page.goto('./?testlage-tva&testlage-sekunder=2&testlage-boss=1&testlage-halsa=100000');
+  await page.goto('./?testlage-extra&testlage-sekunder=2&testlage-boss=1&testlage-halsa=100000');
   await skarm(page, 'Titel');
   await page.keyboard.press('Enter');
   await skarm(page, 'Karta');
@@ -49,6 +50,6 @@ test('rundan väntar på nästa bana och fortsätter när den är laddad', async
   await page.unrouteAll();
   await page.keyboard.press('Enter');
   await skarm(page, 'Runda');
-  await page.waitForFunction(() => window.testlageVarld?.level?.id === 2);
+  await page.waitForFunction(() => window.testlageVarld?.level?.id === 3);
   expect(await page.evaluate(() => window.testlageVarld?.gold)).toBeGreaterThanOrEqual(gold ?? 0);
 });

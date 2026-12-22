@@ -39,6 +39,11 @@ export const PALETT = {
   V: '#4a8a4a',
   x: '#76b055',
   X: '#aed477',
+  // Myrens dova gröna
+  A: '#2b2f1e',
+  B: '#45492a',
+  C: '#686b3a',
+  D: '#949556',
   // Blått och lila
   q: '#24446b',
   Q: '#3f78a8',
@@ -63,6 +68,11 @@ export const SKALA = {
   lader: ['a', 'b', 'c', 'd'],
   gront: ['t', 'u', 'v', 'V'],
   gran: ['t', 'u', 'v', 'V'],
+  myr: ['A', 'B', 'C', 'D'],
+  vatten: ['n', 't', 'q', 'Q'],
+  bloss: ['q', 'Q', 'z', 'w'],
+  lila: ['r', 'j', 'J', 'p'],
+  blekhud: ['m', 'v', 'x', 'X'],
   tra: ['b', 'c', 'd', 'e'],
 } as const satisfies Record<string, readonly Farg[]>;
 

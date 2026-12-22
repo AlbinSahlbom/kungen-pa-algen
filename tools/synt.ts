@@ -104,6 +104,11 @@ function trummor(
     } else if (typ === 'vals') {
       if (i === 0) bas(t, 0.28);
       if (i === 2 || i === 4) virvel(t, 0.05);
+    } else if (typ === 'dimma') {
+      if (i === 0) bas(t, 0.3);
+      if (i === 3) bas(t, 0.18);
+      if (i === 2 || i === 5) hatt(t, 0.05);
+      if (i === 3) virvel(t, 0.04);
     } else if (typ === 'marsch') {
       if (i === 0 || i === 3 || i === 4) bas(t);
       if (i === 2 || i === 6) virvel(t);

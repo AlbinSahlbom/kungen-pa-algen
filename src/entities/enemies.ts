@@ -3,6 +3,8 @@ import {
   ENEMIES,
   type Behaviour,
   type ChargeBehaviour,
+  type ChaseBehaviour,
+  type DiverBehaviour,
   type EnemyDef,
   type EnemyId,
   type ProjectileDef,
@@ -11,7 +13,7 @@ import {
 import { Pool, type Pooled } from '../systems/pool';
 import type { Random } from '../systems/random';
 
-export type EnemyState = 'framåt' | 'väntar' | 'varnar' | 'anfaller' | 'lämnar';
+export type EnemyState = 'framåt' | 'väntar' | 'varnar' | 'anfaller' | 'lämnar' | 'gömd';
 
 export interface Enemy extends Pooled {
   id: EnemyId;
@@ -68,26 +70,38 @@ export function createEnemyPool(): Pool<Enemy> {
   }));
 }
 
+/** Under ytan kan fienden varken skada eller skadas. */
+export function isHidden({ state }: Enemy): boolean {
+  return state === 'gömd';
+}
+
+function stopRange(behaviour: Behaviour): readonly [number, number] {
+  if (behaviour.type === 'skytt') return behaviour.stopY;
+  return behaviour.type === 'dyker' ? behaviour.riseY : behaviour.attackY;
+}
+
 export function spawnEnemy(pool: Pool<Enemy>, id: EnemyId, x: number, random: Random): Enemy {
   const def: EnemyDef = ENEMIES[id];
   const { behaviour } = def;
-  const [minY, maxY] = behaviour.type === 'anfall' ? behaviour.attackY : behaviour.stopY;
+  const [minY, maxY] = stopRange(behaviour);
+  const diver = behaviour.type === 'dyker' ? behaviour : null;
+  const targetY = random.between(minY, maxY);
   return Object.assign(pool.take(), {
     id,
     def,
     x,
-    y: -def.halfH - 8,
+    y: diver ? targetY : -def.halfH - 8,
     vx: 0,
-    vy: behaviour.speed,
+    vy: 'speed' in behaviour ? behaviour.speed : 0,
     halfW: def.halfW,
     halfH: def.halfH,
     health: def.health,
-    state: 'framåt',
-    timer: 0,
+    state: diver ? 'gömd' : 'framåt',
+    timer: diver ? diver.hidden : 0,
     age: random.between(0, 6),
     homeX: x,
-    targetY: random.between(minY, maxY),
-    shotsLeft: behaviour.type === 'skytt' ? behaviour.shots : 0,
+    targetY,
+    shotsLeft: behaviour.type === 'skytt' ? behaviour.shots : (diver?.dives ?? 0),
     hornCount: 0,
     sinceHit: 10,
   } satisfies Partial<Enemy>);
@@ -150,9 +164,67 @@ function shooter(enemy: Enemy, act: ShooterBehaviour, around: EnemySurroundings)
   }
 }
 
-function think(enemy: Enemy, act: Behaviour, around: EnemySurroundings): void {
+function chase(enemy: Enemy, act: ChaseBehaviour, around: EnemySurroundings, dt: number): void {
+  if (enemy.state === 'framåt') {
+    enemy.vy = act.speed;
+    enemy.vx = Math.cos(enemy.age * 2.4) * act.sway * 2.4;
+    if (enemy.y < enemy.targetY) return;
+    enemy.state = 'varnar';
+    enemy.timer = act.windup;
+    enemy.vx = 0;
+    enemy.vy = 0;
+    around.warn(enemy);
+  } else if (enemy.state === 'varnar' && enemy.timer <= 0) {
+    enemy.state = 'anfaller';
+    enemy.timer = act.seconds;
+  } else if (enemy.state === 'anfaller') {
+    const wanted = aim(enemy, around.target, act.chaseSpeed);
+    const change = Math.hypot(wanted.vx - enemy.vx, wanted.vy - enemy.vy);
+    const part = change > 0 ? Math.min(1, (act.turn * dt) / change) : 0;
+    enemy.vx += (wanted.vx - enemy.vx) * part;
+    enemy.vy += (wanted.vy - enemy.vy) * part;
+    if (enemy.timer > 0) return;
+    enemy.state = 'lämnar';
+    enemy.vx = enemy.x < DISPLAY.width / 2 ? -act.speed : act.speed;
+    enemy.vy = -act.speed;
+  }
+}
+
+function dive(enemy: Enemy, act: DiverBehaviour, around: EnemySurroundings): void {
+  if (enemy.timer > 0) return;
+  if (enemy.state === 'gömd') {
+    if (enemy.shotsLeft <= 0) {
+      enemy.active = false;
+      return;
+    }
+    enemy.state = 'varnar';
+    enemy.timer = act.windup;
+    around.warn(enemy);
+  } else if (enemy.state === 'varnar') {
+    const angle = Math.atan2(around.target.x - enemy.x, around.target.y - enemy.y);
+    for (let i = 0; i < act.count; i++) {
+      const turn = ((i / (act.count - 1) - 0.5) * act.spread * Math.PI) / 180;
+      const { speed } = act.projectile;
+      const vx = Math.sin(angle + turn) * speed;
+      const vy = Math.cos(angle + turn) * speed;
+      around.shoot(act.projectile, enemy.x, enemy.y + enemy.halfH, vx, vy);
+    }
+    enemy.shotsLeft -= 1;
+    enemy.state = 'väntar';
+    enemy.timer = act.exposed;
+  } else {
+    enemy.state = 'gömd';
+    enemy.timer = act.hidden;
+    enemy.x += around.random.between(-act.reach, act.reach);
+    enemy.y = around.random.between(...act.riseY);
+  }
+}
+
+function think(enemy: Enemy, act: Behaviour, around: EnemySurroundings, dt: number): void {
   if (act.type === 'anfall') charge(enemy, act, around);
-  else shooter(enemy, act, around);
+  else if (act.type === 'skytt') shooter(enemy, act, around);
+  else if (act.type === 'förföljer') chase(enemy, act, around, dt);
+  else dive(enemy, act, around);
 }
 
 export function updateEnemies(pool: Pool<Enemy>, around: EnemySurroundings, dt: number): void {
@@ -161,12 +233,16 @@ export function updateEnemies(pool: Pool<Enemy>, around: EnemySurroundings, dt: 
     enemy.age += dt;
     enemy.timer -= dt;
     enemy.sinceHit += dt;
-    think(enemy, enemy.def.behaviour, around);
+    think(enemy, enemy.def.behaviour, around, dt);
     enemy.x += enemy.vx * dt;
     enemy.y += enemy.vy * dt;
     const free = enemy.state === 'anfaller' || enemy.state === 'lämnar';
     if (!free) enemy.x = Math.min(DISPLAY.width - edge, Math.max(edge, enemy.x));
-    const gone = enemy.y > DISPLAY.height + 30 || enemy.x < -30 || enemy.x > DISPLAY.width + 30;
+    const gone =
+      (enemy.state === 'lämnar' && enemy.y < -30) ||
+      enemy.y > DISPLAY.height + 30 ||
+      enemy.x < -30 ||
+      enemy.x > DISPLAY.width + 30;
     if (gone) enemy.active = false;
   });
 }

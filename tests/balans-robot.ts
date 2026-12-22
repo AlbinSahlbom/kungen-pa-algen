@@ -1,5 +1,6 @@
 import { PLAYER } from '../src/config/balance';
 import { builtLevel } from '../src/config/levels';
+import { FOG } from '../src/config/swamp';
 import { THROW_PATTERNS } from '../src/config/throwing';
 import {
   UPGRADE_IDS,
@@ -78,8 +79,9 @@ interface Threat {
 
 function threatsIn(world: World): Threat[] {
   const threats: Threat[] = [];
-  world.enemies.each(({ x, y, vx, vy, halfW, halfH, state, homeX, targetY }) => {
-    if (state === 'varnar' && targetY > y) {
+  world.enemies.each(({ x, y, vx, vy, halfW, halfH, state, homeX, targetY, def }) => {
+    if (state === 'gömd') return;
+    if (state === 'varnar' && targetY > y && def.behaviour.type === 'anfall') {
       // Spelaren ser varningen och räknar med ett anfall längs linjen.
       const length = Math.hypot(homeX - x, targetY - y) || 1;
       threats.push({
@@ -98,6 +100,10 @@ function threatsIn(world: World): Threat[] {
   world.obstacles.each(({ x, y, halfW, halfH, rollSpeed }) => {
     threats.push({ x, y, vx: 0, vy: world.scrollSpeed + rollSpeed, halfW, halfH, slow: true });
   });
+  world.splashes.each(({ x, y, radius }) => {
+    const half = radius * 0.8;
+    threats.push({ x, y, vx: 0, vy: world.scrollSpeed, halfW: half, halfH: half, slow: true });
+  });
   const { boss } = world;
   if (boss) {
     const rushing = currentAttack(boss).type === 'rusning' && boss.state !== 'väntar';
@@ -111,7 +117,11 @@ function threatsIn(world: World): Threat[] {
       halfH,
     });
   }
-  return threats;
+  if (world.fog < 0.5) return threats;
+  // I tät dimma ser spelaren bara det som är nära.
+  const { player } = world;
+  const sight = (FOG.clearRadius + FOG.denseRadius) / 2;
+  return threats.filter(({ x, y }) => Math.hypot(x - player.x, y - player.y) < sight);
 }
 
 class Robot {

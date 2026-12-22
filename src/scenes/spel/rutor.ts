@@ -7,11 +7,13 @@ const THROW_TIME = 0.25;
 
 /** Varje fiende har fyra steg, en varning och ett anfall. */
 export function enemyFrame({ def, state, age, timer }: Enemy): string {
+  if (state === 'gömd') return `${def.sprite}/gomd${Math.floor(age * 4) % 2}`;
   if (state === 'varnar') return `${def.sprite}/varnar`;
   if (state === 'anfaller') return `${def.sprite}/anfall`;
   const { behaviour } = def;
-  const justThrew =
-    behaviour.type === 'skytt' && state === 'väntar' && timer > behaviour.pause - THROW_TIME;
+  const pause = behaviour.type === 'skytt' ? behaviour.pause : 0;
+  const rest = behaviour.type === 'dyker' ? behaviour.exposed : pause;
+  const justThrew = rest > 0 && state === 'väntar' && timer > rest - THROW_TIME;
   if (justThrew) return `${def.sprite}/anfall`;
   return `${def.sprite}/ga${Math.floor(age * STEPS_PER_SECOND) % 4}`;
 }
@@ -22,15 +24,11 @@ export function obstacleFrame({ def, rollSpeed, y }: Obstacle): string {
 }
 
 export function bossFrame(boss: Boss): string {
-  const { sprite } = boss.def;
-  const attack = currentAttack(boss).type;
-  const twoStep = Math.floor(Math.abs(boss.y) / 14) % 2;
-  if (boss.state === 'varnar') {
-    if (attack === 'solfjäder') return `${sprite}/kastar`;
-    return attack === 'rusning' ? `${sprite}/laddar` : `${sprite}/visslar`;
-  }
-  if (boss.state === 'anfaller' && attack === 'solfjäder') return `${sprite}/kastar`;
-  if (boss.state === 'anfaller' && attack === 'stockregn') return `${sprite}/visslar`;
-  if (boss.state === 'väntar') return `${sprite}/sta${Math.floor(boss.age * 3) % 2}`;
-  return `${sprite}/rusar${twoStep}`;
+  const { sprite, idle, walk } = boss.def;
+  const attack = currentAttack(boss);
+  if (boss.state === 'väntar') return `${sprite}/${idle[Math.floor(boss.age * 3) % 2] ?? idle[0]}`;
+  const attacking = boss.state === 'varnar' || boss.state === 'anfaller';
+  const rushing = boss.state === 'anfaller' && attack.type === 'rusning';
+  if (attacking && !rushing) return `${sprite}/${attack.pose}`;
+  return `${sprite}/${walk[Math.floor(Math.abs(boss.y) / 14) % 2] ?? walk[0]}`;
 }

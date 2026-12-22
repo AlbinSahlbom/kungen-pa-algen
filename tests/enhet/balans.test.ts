@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { noUpgrades } from '../../src/config/upgrades';
-import { BEGINNER, EXPERT, SKILLED, career, median, playRound } from '../balans-robot';
+import { BEGINNER, EXPERT, SKILLED, career, median, playRound, type Skill } from '../balans-robot';
 
 const seeds = Array.from({ length: 40 }, (_, i) => i + 1);
 const share = (values: number[], part: number): number =>
@@ -55,5 +55,27 @@ describe('balansmål för bana 1', () => {
     }
     expect(wins / seeds.length).toBeLessThanOrEqual(0.15);
     expect(median(rounds)).toBeGreaterThanOrEqual(2);
+  }, 60_000);
+});
+
+describe('balansmål för bana 2', () => {
+  it('Myrkäringen klaras efter ungefär lika många rundor som första bossen', () => {
+    const next = (skill: Skill): number[] =>
+      seeds.map((seed) => {
+        const before = career(skill, seed, { how: 'smart' });
+        return career(skill, seed, { how: 'smart', levelId: 2, before }).rounds.length;
+      });
+    const beginner = next(BEGINNER);
+    const expert = next(EXPERT);
+    if (process.env['BALANS']) {
+      console.info('Bana 2, nybörjare, rundor till seger (10, 50, 90 %):');
+      console.info([0.1, 0.5, 0.9].map((part) => share(beginner, part)));
+      console.info('Bana 2, expert, rundor till seger (10, 50, 90 %):');
+      console.info([0.1, 0.5, 0.9].map((part) => share(expert, part)));
+    }
+    expect(median(beginner)).toBeGreaterThanOrEqual(3);
+    expect(median(beginner)).toBeLessThanOrEqual(5);
+    // Även en expert ska oftast behöva mer än ett försök.
+    expect(expert.filter((rounds) => rounds === 1).length / seeds.length).toBeLessThanOrEqual(0.55);
   }, 60_000);
 });

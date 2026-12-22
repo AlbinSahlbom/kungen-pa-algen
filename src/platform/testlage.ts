@@ -56,13 +56,14 @@ export function prepareWorldForTest(world: World): void {
 }
 
 /**
- * Gör bana 2 spelbar som en kopia av bana 1 med egna adresser, så att testerna kan
+ * Gör den första obyggda banan spelbar som en kopia av bana 1 med egna adresser, så att testerna kan
  * stoppa just den banans filer.
  */
 export function addTestLevel(): void {
-  if (!__TESTLAGE__ || !new URLSearchParams(window.location.search).has('testlage-tva')) return;
-  const [first, second] = LEVELS;
-  if (!first?.content || !second) return;
+  if (!__TESTLAGE__ || !new URLSearchParams(window.location.search).has('testlage-extra')) return;
+  const [first] = LEVELS;
+  const next = LEVELS.find((level) => level.content === null);
+  if (!first?.content || !next) return;
   const mark = (url: string): string => `${url}?testbana`;
   const { images, atlases } = ASSET_GROUPS.bana1;
   const copy: AssetGroup = {
@@ -72,5 +73,5 @@ export function addTestLevel(): void {
     atlases: { testbana: { image: mark(atlases.bana1.image), data: mark(atlases.bana1.data) } },
   };
   (ASSET_GROUPS as Record<string, AssetGroup>)['testbana'] = copy;
-  second.content = { ...first.content, assets: 'testbana' as AssetGroupId };
+  next.content = { ...first.content, assets: 'testbana' as AssetGroupId };
 }

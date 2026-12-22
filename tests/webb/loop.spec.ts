@@ -36,30 +36,60 @@ test('titel, karta, runda, död, resultat, köp och ny runda', async ({ page }) 
   await skarm(page, 'Runda');
 });
 
-test('en besegrad boss låser upp nästa bana och avslutar med seger', async ({ page }) => {
+test('en besegrad boss låser upp nästa bana och rundan fortsätter där', async ({ page }) => {
   await page.goto('./?testlage-sekunder=2&testlage-boss=1&testlage-halsa=100000');
   await skarm(page, 'Titel');
-  await startaRunda(page);
-  await expect(page.locator('#spel')).toHaveAttribute('aria-label', /Resultat/, {
-    timeout: 50_000,
-  });
-  const saved = await lasSparat(page);
-  expect(saved.unlockedLevel).toBe(2);
-  expect(saved.gold).toBeGreaterThan(30);
-});
-
-test('nästa bana laddas i bakgrunden och tar vid efter bossen', async ({ page }) => {
-  const later: string[] = [];
-  page.on('response', (response) => {
-    if (response.url().endsWith('?testbana')) later.push(response.url());
-  });
-  await page.goto('./?testlage-tva&testlage-sekunder=2&testlage-boss=1&testlage-halsa=100000');
-  await skarm(page, 'Titel');
-  // Bana 2 hämtas först när bana 1 är klar och titeln syns.
-  await expect.poll(() => later.length).toBe(5);
   await startaRunda(page);
   await page.waitForFunction(() => window.testlageVarld?.level?.id === 2, null, {
     timeout: 50_000,
   });
   await skarm(page, 'Runda');
+  await page.waitForTimeout(1500);
+  expect((await lasSparat(page)).unlockedLevel).toBe(2);
+});
+
+test('Dimmiga myren går att spela från kartan till segern över Myrkäringen', async ({ page }) => {
+  await sparaForst(page, { version: 1, unlockedLevel: 2 });
+  await page.goto('./?testlage-sekunder=8&testlage-halsa=100000');
+  await skarm(page, 'Titel');
+  // Kartan väljer den senast upplåsta banan.
+  await startaRunda(page);
+  await page.waitForFunction(() => window.testlageVarld?.boss?.def.name === 'Myrkäringen', null, {
+    timeout: 50_000,
+  });
+  // Låt bossen gå igenom alla sina attacker i arg form innan den besegras.
+  await page.evaluate(() => {
+    const boss = window.testlageVarld?.boss;
+    if (boss) boss.health = boss.def.health * 0.6;
+  });
+  await page.waitForFunction(
+    () => {
+      const world = window.testlageVarld;
+      if (!world?.boss) return false;
+      world.boss.health = Math.max(world.boss.health, 1000);
+      return world.boss.attackIndex >= 3;
+    },
+    null,
+    { timeout: 50_000, polling: 50 },
+  );
+  await page.evaluate(() => {
+    const boss = window.testlageVarld?.boss;
+    if (boss) boss.health = 1;
+  });
+  await expect(page.locator('#spel')).toHaveAttribute('aria-label', /Resultat/, {
+    timeout: 50_000,
+  });
+  const saved = await lasSparat(page);
+  expect(saved.unlockedLevel).toBe(3);
+  expect(saved.gold).toBeGreaterThan(60);
+});
+
+test('kommande banor laddas i bakgrunden när titeln syns', async ({ page }) => {
+  const later: string[] = [];
+  page.on('response', (response) => {
+    if (response.url().endsWith('?testbana')) later.push(response.url());
+  });
+  await page.goto('./?testlage-extra');
+  await skarm(page, 'Titel');
+  await expect.poll(() => later.length).toBe(5);
 });

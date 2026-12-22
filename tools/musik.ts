@@ -8,7 +8,7 @@ export interface Lat {
   /** Vilka delar som spelas, i ordning. En stämma läggs till när `stamma` är sant. */
   form: readonly { del: string; stamma: boolean; oktav?: number }[];
   delar: Record<string, { melodi: string; ackord: string }>;
-  trummor: 'lugn' | 'vals' | 'marsch' | 'jakt';
+  trummor: 'lugn' | 'vals' | 'marsch' | 'jakt' | 'dimma';
   klang: { melodi: number; stamma: number };
 }
 
@@ -93,6 +93,34 @@ export const LATAR: readonly Lat[] = [
           'C#5:2 B4:1 A4:1 B4:4 | E5:2 D5:1 B4:1 G4:2 B4:2 | D5:2 B4:1 A4:1 F#4:2 A4:2 | ' +
           'B4:1 A4:1 G4:1 F#4:1 G4:1 A4:1 B4:1 D5:1 | E4:8',
         ackord: 'G D G A Em D G Em',
+      },
+    },
+  },
+  {
+    namn: 'bana2',
+    tempo: 112,
+    takt: 6,
+    trummor: 'dimma',
+    klang: { melodi: 0.125, stamma: 0.5 },
+    form: [
+      { del: 'a', stamma: false },
+      { del: 'a', stamma: true },
+      { del: 'b', stamma: false },
+      { del: 'b', stamma: true },
+      { del: 'a', stamma: true },
+    ],
+    delar: {
+      a: {
+        melodi:
+          'E4:3 G4:1 F#4:1 E4:1 | B4:3 A#4:1 B4:2 | C5:2 B4:1 A4:1 G4:1 A4:1 | F#4:4 B3:2 | ' +
+          'E4:3 G4:1 F#4:1 E4:1 | B4:2 E5:2 D5:2 | C5:1 B4:1 A4:1 G4:1 F#4:1 D#4:1 | E4:5 -:1',
+        ackord: 'Em Em Am B Em Em Am Em',
+      },
+      b: {
+        melodi:
+          'G4:2 B4:1 E5:3 | D#5:2 E5:1 B4:3 | C5:2 A4:1 E5:3 | D5:1 C5:1 B4:1 F#4:3 | ' +
+          'G4:2 B4:1 E5:2 G5:1 | F#5:2 D5:1 A4:3 | C5:1 B4:1 A4:1 B4:1 A4:1 F#4:1 | E4:6',
+        ackord: 'Em Em Am B Em D Am Em',
       },
     },
   },

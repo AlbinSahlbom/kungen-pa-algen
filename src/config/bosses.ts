@@ -4,6 +4,8 @@ import type { ObstacleId } from './obstacles';
 /** Kastar flera projektiler i en solfjäder med luckor emellan. */
 export interface FanAttack {
   type: 'solfjäder';
+  /** Bossens bild under attacken. */
+  pose: string;
   windup: number;
   /** Antal projektiler per omgång, och antal när bossen är arg. */
   count: readonly [calm: number, angry: number];
@@ -15,9 +17,39 @@ export interface FanAttack {
   projectile: ProjectileDef;
 }
 
+/** Kastar grytor mot markerade platser. Där de landar blir det gyttja. */
+export interface SplashAttack {
+  type: 'grytkast';
+  pose: string;
+  windup: number;
+  rounds: readonly [calm: number, angry: number];
+  /** Platser per omgång. En av dem är där spelaren står. */
+  spots: readonly [calm: number, angry: number];
+  interval: number;
+  /** Hur länge platserna är markerade innan grytorna landar. */
+  flight: number;
+  radius: number;
+  sprite: string;
+}
+
+/** Skickar ut projektiler i armar som vrider sig, med luckor att rida igenom. */
+export interface SpiralAttack {
+  type: 'virvel';
+  pose: string;
+  windup: number;
+  arms: readonly [calm: number, angry: number];
+  /** Antal gånger varje arm skjuter. */
+  ticks: readonly [calm: number, angry: number];
+  every: number;
+  /** Vridning per sekund, i grader. */
+  turn: number;
+  projectile: ProjectileDef;
+}
+
 /** Märker ut en fil på marken och rusar sedan längs den. */
 export interface RushAttack {
   type: 'rusning';
+  pose: string;
   windup: number;
   speed: number;
   /** Antal rusningar i rad, och antal när bossen är arg. Varje rusning har en egen varning. */
@@ -27,6 +59,7 @@ export interface RushAttack {
 /** Släpper rader av rullande hinder med en lucka i varje rad. */
 export interface RollAttack {
   type: 'stockregn';
+  pose: string;
   windup: number;
   obstacle: ObstacleId;
   rows: readonly [calm: number, angry: number];
@@ -37,11 +70,14 @@ export interface RollAttack {
   maxShift: number;
 }
 
-export type BossAttack = FanAttack | RushAttack | RollAttack;
+export type BossAttack = FanAttack | RushAttack | RollAttack | SplashAttack | SpiralAttack;
 
 export interface BossDef {
   name: string;
   sprite: string;
+  /** Två bilder var för att vänta och för att gå eller rusa. */
+  idle: readonly [string, string];
+  walk: readonly [string, string];
   health: number;
   halfW: number;
   halfH: number;
@@ -60,6 +96,8 @@ export const BOSSES = {
   rovarhovdingen: {
     name: 'Rövarhövdingen',
     sprite: 'rovarhovding',
+    idle: ['sta0', 'sta1'],
+    walk: ['rusar0', 'rusar1'],
     health: 2600,
     halfW: 18,
     halfH: 18,
@@ -71,6 +109,7 @@ export const BOSSES = {
     attacks: [
       {
         type: 'solfjäder',
+        pose: 'kastar',
         windup: 0.8,
         count: [5, 7],
         spread: 84,
@@ -78,9 +117,10 @@ export const BOSSES = {
         volleyGap: 0.55,
         projectile: { sprite: 'kniv', speed: 140, halfW: 3, halfH: 4 },
       },
-      { type: 'rusning', windup: 1, speed: 330, rushes: [1, 3] },
+      { type: 'rusning', pose: 'laddar', windup: 1, speed: 330, rushes: [1, 3] },
       {
         type: 'stockregn',
+        pose: 'visslar',
         windup: 0.9,
         obstacle: 'stock',
         rows: [3, 5],
@@ -88,6 +128,53 @@ export const BOSSES = {
         rollSpeed: 90,
         gap: 62,
         maxShift: 80,
+      },
+    ],
+  },
+  myrkaringen: {
+    name: 'Myrkäringen',
+    sprite: 'myrkaring',
+    idle: ['sta0', 'sta1'],
+    walk: ['sta0', 'sta1'],
+    health: 8400,
+    halfW: 17,
+    halfH: 18,
+    gold: 110,
+    homeY: 84,
+    sway: { width: 66, speed: 0.8 },
+    pause: 0.8,
+    pauseWhenAngry: 0.35,
+    attacks: [
+      {
+        type: 'grytkast',
+        pose: 'kastar',
+        windup: 0.7,
+        rounds: [3, 4],
+        spots: [4, 6],
+        interval: 0.85,
+        flight: 0.95,
+        radius: 24,
+        sprite: 'gryta',
+      },
+      {
+        type: 'solfjäder',
+        pose: 'ropar',
+        windup: 0.8,
+        count: [5, 7],
+        spread: 84,
+        volleys: [3, 4],
+        volleyGap: 0.6,
+        projectile: { sprite: 'groda', speed: 135, halfW: 4, halfH: 4 },
+      },
+      {
+        type: 'virvel',
+        pose: 'trollar',
+        windup: 0.9,
+        arms: [3, 4],
+        ticks: [14, 20],
+        every: 0.24,
+        turn: 58,
+        projectile: { sprite: 'blossgnista', speed: 95, halfW: 3, halfH: 3 },
       },
     ],
   },

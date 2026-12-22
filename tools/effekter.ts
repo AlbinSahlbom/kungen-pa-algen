@@ -28,6 +28,9 @@ export function effekter(): Map<string, Bild> {
     if (i >= 2) for (let y = 0; y < 16; y++) for (let x = y % 2; x < 16; x += 2) d.set(x, y, null);
     bilder.set(`rok/${i}`, d);
   });
+  [2.2, 1.8, 1.3, 0.7].forEach((r, i) => {
+    bilder.set(`stank/${i}`, new Duk(7, 7).oval(3, 3, r, r, ['K', 'a', 'b', 'c']));
+  });
   [
     ['..Y..', '.YwY.', 'YwwwY', '.YwY.', '..Y..'],
     ['..y..', '..Y..', 'yYwYy', '..Y..', '..y..'],

@@ -6,7 +6,10 @@ import {
   type BossId,
   type FanAttack,
   type RollAttack,
+  type SpiralAttack,
+  type SplashAttack,
 } from '../config/bosses';
+import { PLAYER } from '../config/balance';
 import { DISPLAY } from '../config/display';
 import type { ProjectileDef } from '../config/enemies';
 import { OBSTACLES } from '../config/obstacles';
@@ -30,6 +33,8 @@ export interface Boss {
   laneX: number;
   /** Hur många rader, rusningar eller knivomgångar som återstår av attacken. */
   repeatsLeft: number;
+  /** Virvelns vinkel, i grader. */
+  spin: number;
   hornCount: number;
   sinceHit: number;
 }
@@ -38,6 +43,7 @@ export interface BossSurroundings {
   target: { x: number; y: number };
   random: Random;
   shoot: (def: ProjectileDef, x: number, y: number, vx: number, vy: number) => void;
+  throwSplash: (attack: SplashAttack, from: { x: number; y: number }, x: number, y: number) => void;
   addObstacle: (id: ObstacleId, x: number, rollSpeed: number) => void;
   /** Sant så länge andra fiender är kvar på skärmen. */
   enemiesLeft: () => boolean;
@@ -59,6 +65,7 @@ export function createBoss(id: BossId): Boss {
     attackIndex: 0,
     laneX: DISPLAY.width / 2,
     repeatsLeft: 0,
+    spin: 0,
     hornCount: 0,
     sinceHit: 10,
   };
@@ -116,8 +123,38 @@ function rollRow(boss: Boss, attack: RollAttack, around: BossSurroundings): void
   for (const x of rowWithGap(boss.laneX, attack.gap, halfW)) {
     around.addObstacle(attack.obstacle, x, attack.rollSpeed);
   }
-  boss.repeatsLeft -= 1;
-  boss.timer = attack.interval;
+}
+
+/** En gryta mot spelaren och resten utspridda, så att det alltid finns fri mark emellan. */
+function throwSplashes(boss: Boss, attack: SplashAttack, around: BossSurroundings): void {
+  const { left, right, top, bottom } = PLAYER.area;
+  const spots = [{ x: around.target.x, y: around.target.y }];
+  const wanted = attack.spots[isAngry(boss) ? 1 : 0];
+  for (let tries = 0; spots.length < wanted && tries < 40; tries++) {
+    const x = around.random.between(left, right);
+    const y = around.random.between(top + 20, bottom);
+    const apart = attack.radius * 2 + PLAYER.hit.halfH * 2 + 8;
+    if (spots.every((spot) => Math.hypot(spot.x - x, spot.y - y) >= apart)) spots.push({ x, y });
+  }
+  for (const { x, y } of spots) around.throwSplash(attack, boss, x, y);
+}
+
+function spiral(boss: Boss, attack: SpiralAttack, around: BossSurroundings): void {
+  const arms = attack.arms[isAngry(boss) ? 1 : 0];
+  // Vartannat varv vrider sig åt andra hållet.
+  const direction = Math.floor(boss.attackIndex / boss.def.attacks.length) % 2 === 0 ? 1 : -1;
+  boss.spin += attack.turn * attack.every * direction;
+  for (let arm = 0; arm < arms; arm++) {
+    const angle = ((boss.spin + (arm * 360) / arms) * Math.PI) / 180;
+    const { speed } = attack.projectile;
+    around.shoot(
+      attack.projectile,
+      boss.x,
+      boss.y,
+      Math.sin(angle) * speed,
+      Math.cos(angle) * speed,
+    );
+  }
 }
 
 /** Låser attackens mål redan när varningen börjar, så att spelaren hinner undan. */
@@ -133,8 +170,18 @@ function startWarning(boss: Boss, around: BossSurroundings): void {
 /** Hur många gånger attacken upprepas, beroende på om bossen är arg. */
 function repeats(boss: Boss, attack: BossAttack): number {
   const mood = isAngry(boss) ? 1 : 0;
-  if (attack.type === 'solfjäder') return attack.volleys[mood];
-  return attack.type === 'rusning' ? attack.rushes[mood] : attack.rows[mood];
+  switch (attack.type) {
+    case 'solfjäder':
+      return attack.volleys[mood];
+    case 'rusning':
+      return attack.rushes[mood];
+    case 'stockregn':
+      return attack.rows[mood];
+    case 'grytkast':
+      return attack.rounds[mood];
+    case 'virvel':
+      return attack.ticks[mood];
+  }
 }
 
 function continueAttack(
@@ -155,16 +202,32 @@ function continueAttack(
     boss.x = DISPLAY.width / 2;
     boss.age = 0;
     boss.state = 'återvänder';
-  } else if (attack.type === 'stockregn' && boss.timer <= 0) {
-    if (boss.repeatsLeft > 0) rollRow(boss, attack, around);
-    else rest(boss);
-  } else if (attack.type === 'solfjäder' && boss.timer <= 0) {
-    throwFan(boss, attack, around);
-    boss.repeatsLeft -= 1;
-    boss.timer = attack.volleyGap;
-    if (boss.repeatsLeft > 0) return;
-    rest(boss);
+    return;
   }
+  if (boss.timer > 0) return;
+  if (boss.repeatsLeft <= 0) {
+    rest(boss);
+    return;
+  }
+  switch (attack.type) {
+    case 'stockregn':
+      rollRow(boss, attack, around);
+      boss.timer = attack.interval;
+      break;
+    case 'solfjäder':
+      throwFan(boss, attack, around);
+      // Efter sista omgången väntar bossen inte extra länge.
+      boss.timer = boss.repeatsLeft > 1 ? attack.volleyGap : 0;
+      break;
+    case 'grytkast':
+      throwSplashes(boss, attack, around);
+      boss.timer = attack.interval;
+      break;
+    case 'virvel':
+      spiral(boss, attack, around);
+      boss.timer = attack.every;
+  }
+  boss.repeatsLeft -= 1;
 }
 
 function walkIn(boss: Boss, dt: number): boolean {

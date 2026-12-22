@@ -292,7 +292,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 
 Varje bana kräver egen grafik, egen musik, två fiendetyper, sin unika mekanik, en boss med minst tre attackmönster och ett webbläsartest.
 
-- [ ] **F-01 Dimmiga myren och Myrkäringen** (beror på D-09)
+- [x] **F-01 Dimmiga myren och Myrkäringen** (beror på D-09)
 - [ ] **F-02 Vilda forsen och Sjöormen** (beror på F-01)
 - [ ] **F-03 Frusna sjön och Isdraken** (beror på F-02)
 
@@ -366,3 +366,7 @@ Notera egna val här: datum, val och skäl.
 | 2026-12-22 | Rövarhövdingen har 2600 i hälsa. Under 70 % blir han arg: tre knivomgångar, tre rusningar och fem stockrader. | Ägaren klarade honom utan uppgraderingar. En simulerad expert gör nu det i högst 15 % av försöken, och det kontrolleras i ett test. |
 | 2026-12-22 | Bossen attackerar inte medan andra fiender är kvar på skärmen | Annars kan älgen bli instängd utan säker väg. |
 | 2026-12-22 | Balansmålet på 3–5 rundor gäller en nybörjare som köper klokt | Med dyrare flerkast behöver den som köper på måfå någon runda till. |
+| 2026-12-22 | Näcken dyker upp ur vattnet, spelar en solfjäder av noter och dyker igen. Irrblossen följer efter älgen en stund. | Två fiender som rör sig på helt olika sätt och samspelar med gyttjan. |
+| 2026-12-22 | Dimman har ett klart område runt älgen, och varningar syns alltid ovanpå | Sikten begränsas utan att attacker blir orättvisa. |
+| 2026-12-22 | Hornstöten bromsas inte av gyttja | Ger spelaren ett sätt att ta sig loss. |
+| 2026-12-22 | Alla bossar delar bossmusik, men varje bana har egen musik | Enklaste lösningen. Bossarna kan få egen musik senare om ägaren vill. |

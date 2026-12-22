@@ -6,6 +6,12 @@ import bana1Krontak from './genererat/bana1-krontak.png';
 import bana1Mark from './genererat/bana1-mark.png';
 import bana1Data from './genererat/bana1.json?url';
 import bana1 from './genererat/bana1.png';
+import bana2Dimma from './genererat/bana2-dimma.png';
+import bana2Kant from './genererat/bana2-kant.png';
+import bana2Krontak from './genererat/bana2-krontak.png';
+import bana2Mark from './genererat/bana2-mark.png';
+import bana2Data from './genererat/bana2.json?url';
+import bana2 from './genererat/bana2.png';
 import grundData from './genererat/grund.json?url';
 import grund from './genererat/grund.png';
 import logotyp from './genererat/logotyp.png';
@@ -21,8 +27,10 @@ import ljudForemal from './genererat/ljud-foremal.wav';
 import ljudKop from './genererat/ljud-kop.wav';
 import ljudNekad from './genererat/ljud-nekad.wav';
 import ljudDod from './genererat/ljud-dod.wav';
+import ljudPlask from './genererat/ljud-plask.wav';
 import ljudSeger from './genererat/ljud-seger.wav';
 import musikBana1 from './genererat/musik-bana1.mp3';
+import musikBana2 from './genererat/musik-bana2.mp3';
 import musikBoss from './genererat/musik-boss.mp3';
 import musikStall from './genererat/musik-stall.mp3';
 import musikTitel from './genererat/musik-titel.mp3';
@@ -78,6 +86,7 @@ export const ASSET_GROUPS = {
       'ljud-kop': ljudKop,
       'ljud-nekad': ljudNekad,
       'ljud-dod': ljudDod,
+      'ljud-plask': ljudPlask,
       'ljud-seger': ljudSeger,
     },
   },
@@ -85,6 +94,16 @@ export const ASSET_GROUPS = {
     images: { 'bana1-mark': bana1Mark, 'bana1-kant': bana1Kant, 'bana1-krontak': bana1Krontak },
     audio: { 'musik-bana1': musikBana1, 'musik-boss': musikBoss },
     atlases: { bana1: { image: bana1, data: bana1Data } },
+  },
+  bana2: {
+    images: {
+      'bana2-mark': bana2Mark,
+      'bana2-kant': bana2Kant,
+      'bana2-krontak': bana2Krontak,
+      'bana2-dimma': bana2Dimma,
+    },
+    audio: { 'musik-bana2': musikBana2 },
+    atlases: { bana2: { image: bana2, data: bana2Data } },
   },
 } satisfies Record<string, AssetGroup>;
 

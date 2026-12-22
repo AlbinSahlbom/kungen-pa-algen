@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../../src/config/items';
-import { builtLevel } from '../../src/config/levels';
+import { LEVELS, builtLevel } from '../../src/config/levels';
 import { heroFrame } from '../../src/scenes/hjalte/HjalteVy';
 import { HERO_FRAMES } from '../../src/scenes/hjalte/lager';
 import { bossFrame, enemyFrame, obstacleFrame } from '../../src/scenes/spel/rutor';
@@ -16,22 +16,25 @@ function framesIn(name: string): string[] {
   return Object.keys(data.frames);
 }
 
-const known = new Set([...framesIn('grund'), ...framesIn('bana1')]);
+const levels = LEVELS.flatMap(({ id }) => builtLevel(id) ?? []);
 
 describe('bilderna i en hel runda', () => {
-  it('finns för allt som kan visas, från start till efter bossens alla attacker', () => {
-    const level = builtLevel(1);
+  it.each(levels)('finns för allt som kan visas i $name, även när bossen är arg', (level) => {
+    // Banor får bara använda sitt eget ark och det gemensamma.
+    const known = new Set([...framesIn('grund'), ...framesIn(level.content.assets)]);
     const world = new World(undefined, 5, level);
     const missing = new Set<string>();
     const check = (name: string): void => {
       if (!known.has(name)) missing.add(name);
     };
     const attacks = new Set<string>();
-    for (let t = 0; t < 205; t += 1 / 30) {
+    for (let t = 0; t < 215; t += 1 / 30) {
       world.player.health = 100;
       world.update(1 / 30, { ...IDLE, horn: Math.floor(t * 30) % 200 === 0 });
       world.enemies.each((enemy) => check(enemyFrame(enemy)));
       world.obstacles.each((obstacle) => check(obstacleFrame(obstacle)));
+      world.mud.each((mud) => check(`gyttja/${mud.size}`));
+      world.splashes.each((splash) => check(splash.sprite));
       world.enemyShots.each((shot) => check(shot.sprite));
       if (world.boss) {
         check(bossFrame(world.boss));

@@ -4,8 +4,10 @@ import type { EnemyId, ProjectileDef } from '../config/enemies';
 import { COIN, ITEM_EFFECT, ITEM_IDS, ITEMS, type ItemId } from '../config/items';
 import { builtLevel, type BuiltLevel } from '../config/levels';
 import type { ObstacleId } from '../config/obstacles';
+import { FOG, MUD } from '../config/swamp';
 import {
   createBoss,
+  isAngry,
   isVulnerable,
   updateBoss,
   type Boss,
@@ -13,12 +15,14 @@ import {
 } from '../entities/boss';
 import {
   createEnemyPool,
+  isHidden,
   spawnEnemy,
   updateEnemies,
   type Enemy,
   type EnemySurroundings,
 } from '../entities/enemies';
 import { tryHorn, updateHorn } from '../entities/horn';
+import { createMudPool, isInMud, moveMud, spawnMud } from '../entities/mud';
 import {
   createObstaclePool,
   moveObstacles,
@@ -35,6 +39,7 @@ import {
 } from '../entities/pickups';
 import { addDrag, createPlayer, movePlayer, type PlayerControl } from '../entities/player';
 import { createProjectilePool, moveProjectiles, throwSpiror } from '../entities/projectiles';
+import { createSplashPool, moveSplashes } from '../entities/splashes';
 import { distanceTo, overlaps, type Box } from './collision';
 import type { GameEvent, GameEventType } from './events';
 import { Random } from './random';
@@ -57,10 +62,14 @@ export class World {
   readonly enemyShots = createProjectilePool();
   readonly enemies = createEnemyPool();
   readonly obstacles = createObstaclePool();
+  readonly mud = createMudPool();
+  readonly splashes = createSplashPool();
   readonly coins = createCoinPool();
   readonly items = createItemPool();
   /** Guld som samlats i rundan. Kan ha decimaler på grund av bonusar. */
   gold = 0;
+  /** Hur tät dimman är just nu, från 0 till 1. */
+  fog = 0;
   /** Banans guldbonus. */
   goldFactor = 1;
   /** Hur långt marken har rullat, i pixlar. */
@@ -104,13 +113,21 @@ export class World {
       target: this.player,
       random: this.random,
       enemiesLeft: () => this.enemies.activeCount > 0,
+      throwSplash: ({ flight, radius, sprite }, from, x, y): void => {
+        // Markeringen rullar med marken och är framme på rätt plats när grytan landar.
+        const startY = y - this.scrollSpeed * flight;
+        const { x: fromX, y: fromY } = from;
+        const splash = { fromX, fromY, x, y: startY, radius, sprite, flight, left: flight };
+        Object.assign(this.splashes.take(), splash);
+      },
       addObstacle: (id: ObstacleId, x: number, rollSpeed: number): void => {
         this.addObstacle(id, x, rollSpeed);
       },
       warn: (from: { x: number; y: number }): void => this.emit('varning', from.x, from.y),
       shoot: (def: ProjectileDef, x: number, y: number, vx: number, vy: number): void => {
-        const { sprite, halfW, halfH } = def;
-        Object.assign(this.enemyShots.take(), { x, y, vx, vy, sprite, halfW, halfH });
+        const { sprite, halfW, halfH, upright = false } = def;
+        const shot = { x, y, vx, vy, sprite, halfW, halfH, upright };
+        Object.assign(this.enemyShots.take(), shot);
         this.emit('skott', x, y);
       },
     };
@@ -140,7 +157,8 @@ export class World {
     if (this.stage === 'bana') {
       for (const spawn of this.spawner.until(this.stageTime)) {
         if (spawn.kind === 'fiende') this.addEnemy(spawn.id, spawn.x);
-        else this.addObstacle(spawn.id, spawn.x);
+        else if (spawn.kind === 'hinder') this.addObstacle(spawn.id, spawn.x);
+        else spawnMud(this.mud, spawn.id, spawn.x);
       }
       if (this.stageTime < content.seconds) return;
       this.setStage('bossvarning');
@@ -181,6 +199,7 @@ export class World {
     this.enemyShots.clear();
     this.enemies.clear();
     this.obstacles.clear();
+    this.splashes.clear();
     this.emit('bossDöd', boss.x, boss.y, { sprite: boss.def.sprite });
     dropCoins(this.coins, boss.x, boss.y, boss.def.gold, this.random);
   }
@@ -223,6 +242,7 @@ export class World {
     }
     this.scrolled += this.scrollSpeed * dt;
     this.advanceLevel(dt);
+    this.updateGround(dt);
     this.updatePlayer(dt, control);
     this.throwWhenReady(dt);
     moveProjectiles(this.shots, dt);
@@ -235,6 +255,34 @@ export class World {
     moveCoins(this.coins, this.player, this.scrollSpeed, dt);
     moveItems(this.items, this.scrollSpeed, dt);
     this.collect();
+  }
+
+  /** Gyttja, dimma och grytor som landar. */
+  private updateGround(dt: number): void {
+    const { player } = this;
+    moveMud(this.mud, this.scrollSpeed, dt);
+    const stuck = isInMud(this.mud, player.x, player.y + MUD.hoofOffsetY);
+    if (stuck && player.grip === 1) this.emit('gyttja', player.x, player.y + MUD.hoofOffsetY);
+    player.grip = stuck ? MUD.speedFactor : 1;
+
+    const step = FOG.changePerSecond * dt;
+    this.fog += Math.min(step, Math.max(-step, this.wantedFog() - this.fog));
+
+    for (const { x, y, radius } of moveSplashes(this.splashes, this.scrollSpeed, dt)) {
+      this.emit('plask', x, y);
+      spawnMud(this.mud, 'liten', x, y);
+      if (distanceTo(this.playerBox, x, y) < radius) this.hurtPlayer(START.enemyDamage);
+    }
+  }
+
+  private wantedFog(): number {
+    const mechanic = this.level?.content.mechanic;
+    if (mechanic?.type !== 'myr' || this.stage === 'klar') return 0;
+    if (this.stage !== 'bana') return mechanic.bossFog[this.boss && isAngry(this.boss) ? 1 : 0];
+    const bank = mechanic.fog.find(({ from, to }) => {
+      return from <= this.stageTime && this.stageTime < to;
+    });
+    return bank?.density ?? 0;
   }
 
   private collect(): void {
@@ -278,7 +326,7 @@ export class World {
   private hitPlayer(): void {
     const box = this.playerBox;
     this.enemies.each((enemy) => {
-      if (overlaps(box, enemy)) this.hurtPlayer(START.enemyDamage);
+      if (!isHidden(enemy) && overlaps(box, enemy)) this.hurtPlayer(START.enemyDamage);
     });
     if (this.boss && overlaps(box, this.boss)) this.hurtPlayer(START.enemyDamage);
     this.enemyShots.each((shot) => {
@@ -336,7 +384,7 @@ export class World {
   private hitEnemies(): void {
     this.shots.each((shot) => {
       this.enemies.each((enemy) => {
-        if (!shot.active || enemy.y < 0 || !overlaps(shot, enemy)) return;
+        if (!shot.active || enemy.y < 0 || isHidden(enemy) || !overlaps(shot, enemy)) return;
         shot.active = false;
         this.damageEnemy(enemy, shot.damage);
       });
@@ -355,7 +403,8 @@ export class World {
       if (overlaps(horns, obstacle)) this.crush(obstacle);
     });
     this.enemies.each((enemy) => {
-      if (enemy.hornCount === player.hornCount || !overlaps(horns, enemy)) return;
+      if (enemy.hornCount === player.hornCount || isHidden(enemy)) return;
+      if (!overlaps(horns, enemy)) return;
       enemy.hornCount = player.hornCount;
       this.damageEnemy(enemy, stats.hornDamage);
     });

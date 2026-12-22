@@ -6,7 +6,7 @@ import type { World } from '../../systems/world';
 import { show } from '../sprites';
 import { PoolView } from './PoolView';
 
-type Kind = 'damm' | 'rok' | 'gnista' | 'flisa';
+type Kind = 'damm' | 'rok' | 'gnista' | 'flisa' | 'stank';
 
 interface Particle extends Pooled {
   kind: Kind;
@@ -76,6 +76,13 @@ export class Effekter {
         break;
       case 'hornstöt':
         this.burst('damm', x, y + 24, 8, 70);
+        break;
+      case 'gyttja':
+        this.burst('stank', x, y, 8, 70);
+        break;
+      case 'plask':
+        this.burst('stank', x, y, 16, 120);
+        this.shake('light');
         break;
       case 'mynt':
         this.burst('gnista', x, y, 2, 30);

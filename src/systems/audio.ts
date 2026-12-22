@@ -17,6 +17,8 @@ export const EVENT_SOUNDS: Partial<Record<GameEventType, SoundId>> = {
   mynt: 'mynt',
   föremål: 'foremal',
   bossKommer: 'varning',
+  gyttja: 'plask',
+  plask: 'plask',
   bossDöd: 'seger',
 };
 

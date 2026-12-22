@@ -14,7 +14,9 @@ export type GameEventType =
   | 'bossKommer'
   | 'bossTräff'
   | 'bossDöd'
-  | 'nyBana';
+  | 'nyBana'
+  | 'gyttja'
+  | 'plask';
 
 export interface GameEvent {
   type: GameEventType;

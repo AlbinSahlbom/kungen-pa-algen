@@ -16,6 +16,8 @@ export interface Player {
   /** Återstående väg till fingret. */
   lag: Point;
   speed: number;
+  /** Lägre än 1 när något bromsar, till exempel gyttja. */
+  grip: number;
   health: number;
   /** Tid kvar som figuren blinkar efter en träff. */
   hurtTime: number;
@@ -40,6 +42,7 @@ export function createPlayer(stats: Stats = startStats()): Player {
     vx: 0,
     lag: { x: 0, y: 0 },
     speed: stats.speed,
+    grip: 1,
     health: stats.maxHealth,
     hurtTime: 0,
     throwIn: stats.throwInterval,
@@ -69,7 +72,7 @@ export function addDrag(player: Player, drag: Point): void {
 
 /** Flyttar älgen, aldrig fortare än dess fart, vare sig med tangenter eller finger. */
 export function movePlayer(player: Player, move: Point, dt: number): void {
-  const reach = player.speed * dt;
+  const reach = player.speed * player.grip * dt;
   const before = player.x;
   if (move.x !== 0 || move.y !== 0) {
     player.x += move.x * reach;

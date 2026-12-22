@@ -2,6 +2,7 @@ import { PLAYER, START } from '../config/balance';
 import { BOSSES, type BossDef } from '../config/bosses';
 import { DISPLAY } from '../config/display';
 import { ENEMIES, type EnemyDef } from '../config/enemies';
+import { MUD } from '../config/swamp';
 import type { BuiltLevel, LevelContent } from '../config/levels';
 import { OBSTACLES, type ObstacleDef } from '../config/obstacles';
 import { buildTimeline } from './spawn';
@@ -18,7 +19,8 @@ export function hasSafePath(content: LevelContent, speedPart = 0.6): boolean {
   const cell = 2;
   const cells = Math.floor((right - left) / cell) + 1;
   let reachable = Array<boolean>(cells).fill(true);
-  const rows = buildTimeline(content)
+  const timeline = buildTimeline(content);
+  const rows = timeline
     .filter((spawn) => spawn.kind === 'hinder')
     .map(({ at, x, id }) => {
       const def: ObstacleDef = OBSTACLES[id];
@@ -31,12 +33,32 @@ export function hasSafePath(content: LevelContent, speedPart = 0.6): boolean {
         half: def.halfW + PLAYER.hit.halfW,
       };
     });
+  const puddles = timeline
+    .filter((spawn) => spawn.kind === 'gyttja')
+    .map(({ at, x, id }) => {
+      const { halfW, halfH } = MUD.sizes[id];
+      const arrive = PLAYER.startY + MUD.hoofOffsetY + halfH + 2;
+      return {
+        from: at + (arrive - halfH) / content.scrollSpeed,
+        to: at + (arrive + halfH) / content.scrollSpeed,
+        x,
+        half: halfW,
+      };
+    });
+  const everyOther = Math.round(1 / MUD.speedFactor);
+  let steps = 0;
   const dt = cell / (START.speed * speedPart);
   for (let time = 0; time < content.seconds + 10; time += dt) {
-    const blocking = rows.filter((row) => row.from <= time && time <= row.to);
+    const now = ({ from, to }: { from: number; to: number }): boolean => from <= time && time <= to;
+    const blocking = rows.filter(now);
+    const wet = puddles.filter(now);
+    // I gyttja hinner älgen bara flytta sig vissa steg.
+    const slowStep = steps++ % everyOther !== 0;
     reachable = reachable.map((_, i) => {
       const x = left + i * cell;
       if (blocking.some((row) => Math.abs(row.x - x) < row.half)) return false;
+      if (slowStep && wet.some((mud) => Math.abs(mud.x - x) < mud.half))
+        return Boolean(reachable[i]);
       return Boolean(reachable[i - 1] || reachable[i] || reachable[i + 1]);
     });
     if (!reachable.includes(true)) return false;
@@ -71,6 +93,15 @@ export function levelProblems(level: BuiltLevel): string[] {
     expect(OBSTACLES[obstacles.type] !== undefined, `okänt hinder ${obstacles.type}`);
     expect(obstacles.at >= 0 && obstacles.at < content.seconds, `hinder vid ${obstacles.at} s`);
     expect(obstacles.x.every(inside), `hinder utanför skärmen vid ${obstacles.at} s`);
+  }
+  if (content.mechanic.type === 'myr') {
+    for (const { at, x } of content.mechanic.mud) {
+      expect(at >= 0 && at < content.seconds && inside(x), `gyttja vid ${at} s`);
+    }
+    for (const { from, to, density } of content.mechanic.fog) {
+      expect(from < to && to <= content.seconds, `dimma vid ${from} s`);
+      expect(density > 0 && density <= 1, `orimlig dimma vid ${from} s`);
+    }
   }
   expect(hasSafePath(content), 'ingen säker väg genom hindren');
 

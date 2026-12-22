@@ -66,23 +66,36 @@ describe('banmotorn', () => {
     expect(world.boss?.def.name).toBe('Rövarhövdingen');
   });
 
-  it('avslutar rundan med seger när nästa bana inte är byggd', () => {
+  /** Hoppar till bossen och låter kungen besegra den direkt. */
+  function beatBoss(world: World): void {
+    Object.assign(world, { stage: 'bossvarning' });
+    const id = world.level?.id;
+    for (let t = 0; t < 40 && world.phase === 'spelar' && world.level?.id === id; t += 1 / 30) {
+      if (world.boss) {
+        world.boss.health = 1;
+        world.player.x = world.boss.x;
+      }
+      if (world.stage !== 'klar') world.player.health = START.health * 0.5;
+      world.update(1 / 30, IDLE);
+    }
+  }
+
+  it('fortsätter till nästa byggda bana och fyller på 30 % hälsa', () => {
     const world = new World(undefined, 1, first());
-    world.stage = 'bossvarning';
-    for (let t = 0; t < BOSS_FIGHT.introTime + 4; t += 1 / 30) {
-      world.player.health = START.health;
-      world.update(1 / 30, IDLE);
-    }
-    const { boss } = world;
-    expect(boss).not.toBeNull();
-    if (boss) boss.health = 1;
-    for (let t = 0; t < 12 && world.phase === 'spelar'; t += 1 / 30) {
-      if (world.boss) world.player.x = world.boss.x;
-      world.player.health = START.health;
-      world.update(1 / 30, IDLE);
-    }
+    beatBoss(world);
+    expect(world.level?.id).toBe(2);
+    expect(world.stage).toBe('bana');
+    expect(world.goldFactor).toBe(1.25);
+    expect(world.player.health).toBeCloseTo(START.health * 0.8);
+    expect(world.gold).toBeGreaterThan(50);
+  });
+
+  it('avslutar rundan med seger efter den sista byggda banan', () => {
+    const last = built.at(-1);
+    if (!last) throw new Error('Inga banor är byggda.');
+    const world = new World(undefined, 1, last);
+    beatBoss(world);
     expect(world.takeEvents().map((event) => event.type)).toContain('bossDöd');
     expect(world.won).toBe(true);
-    expect(world.gold).toBeGreaterThan(50);
   });
 });

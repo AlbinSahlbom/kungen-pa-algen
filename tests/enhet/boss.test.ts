@@ -10,8 +10,8 @@ import { World } from '../../src/systems/world';
 const IDLE = { move: { x: 0, y: 0 }, drag: { x: 0, y: 0 }, horn: false };
 const bosses: BossDef[] = Object.values(BOSSES);
 
-function atBoss(): World {
-  const world = new World(undefined, 3, builtLevel(1));
+function atBoss(levelId = 1): World {
+  const world = new World(undefined, 3, builtLevel(levelId));
   world.player.throwIn = 10000;
   world.stage = 'bossvarning';
   world.stageTime = BOSS_FIGHT.introTime;
@@ -109,7 +109,7 @@ describe('bossar', () => {
   });
 
   it('lämnar plats för älgen mellan knivarna och tid mellan omgångarna', () => {
-    const distance = PLAYER.startY - 60 - BOSSES.rovarhovdingen.homeY;
+    const distance = PLAYER.startY - 60 - 84;
     for (const { attacks } of bosses) {
       for (const attack of attacks) {
         if (attack.type !== 'solfjäder') continue;
@@ -122,6 +122,45 @@ describe('bossar', () => {
         const passing = (2 * (PLAYER.hit.halfH + projectile.halfH)) / projectile.speed;
         const sidestep = Math.max(0, needed - between / 2);
         expect(sidestep / START.speed).toBeLessThan(attack.volleyGap - passing);
+      }
+    }
+  });
+
+  it('Myrkäringens grytor är markerade i minst 0,6 sekunder och lämnar fri mark', () => {
+    const world = atBoss(2);
+    const { boss } = world;
+    if (!boss) throw new Error('Bossen saknas.');
+    boss.health = boss.def.health * 0.3;
+    let most = 0;
+    for (let t = 0; t < 12 && boss.attackIndex < 1; t += 1 / 60) {
+      world.player.health = START.health;
+      world.update(1 / 60, IDLE);
+      const marks = world.splashes.items.filter((splash) => splash.active);
+      most = Math.max(most, marks.length);
+      for (const { flight } of marks) expect(flight).toBeGreaterThanOrEqual(0.6);
+      // Någonstans nära älgen ska det alltid finnas en plats utan markering.
+      const free = [-50, -25, 0, 25, 50].some((dx) =>
+        marks.every(({ x, y, radius }) => {
+          const nearX = Math.max(0, Math.abs(x - world.player.x - dx) - PLAYER.hit.halfW);
+          const nearY = Math.max(0, Math.abs(y - world.player.y) - PLAYER.hit.halfH);
+          return Math.hypot(nearX, nearY) > radius;
+        }),
+      );
+      expect(free).toBe(true);
+    }
+    expect(most).toBeGreaterThanOrEqual(3);
+    expect(world.mud.activeCount).toBeGreaterThan(0);
+  });
+
+  it('virveln har luckor som älgen får plats i', () => {
+    for (const { attacks, homeY } of bosses) {
+      for (const attack of attacks) {
+        if (attack.type !== 'virvel') continue;
+        const { projectile, turn, every } = attack;
+        const distance = PLAYER.startY - 60 - homeY;
+        const sideways = distance * ((turn * every * Math.PI) / 180);
+        const between = Math.hypot(sideways, projectile.speed * every);
+        expect(between).toBeGreaterThan(2 * (PLAYER.hit.halfW + projectile.halfW) + 10);
       }
     }
   });

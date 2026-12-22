@@ -6,7 +6,7 @@ import { brus, Duk } from './rita.ts';
 const TAU = Math.PI * 2;
 
 /** Mjukt brus som går jämnt ut i höjdled, så att bakgrunden kan upprepas. */
-function mjuktBrus(x: number, y: number, ruta: number, hojd: number, seed: number): number {
+export function mjuktBrus(x: number, y: number, ruta: number, hojd: number, seed: number): number {
   const rader = Math.round(hojd / ruta);
   const gx = Math.floor(x / ruta);
   const gy = Math.floor(y / ruta);
@@ -122,14 +122,14 @@ function kant(): Duk {
 }
 
 /** Skuggor från trädkronor ovanför. Visas nästan genomskinligt i spelet. */
-function krontak(): Duk {
+export function skuggor(farg: Farg, seed: number, troskel: number): Duk {
   const w = 240;
   const h = 480;
   const d = new Duk(w, h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const n = mjuktBrus(x, y, 60, h, 50) * 0.75 + mjuktBrus(x, y, 12, h, 51) * 0.25;
-      if (n > 0.6) d.punkt(x, y, 'n');
+      const n = mjuktBrus(x, y, 60, h, seed) * 0.75 + mjuktBrus(x, y, 12, h, seed + 1) * 0.25;
+      if (n > troskel) d.punkt(x, y, farg);
     }
   }
   return d;
@@ -352,6 +352,6 @@ export function granskogenBakgrund(): Map<string, Bild> {
   return new Map<string, Bild>([
     ['mark', mark()],
     ['kant', kant()],
-    ['krontak', krontak()],
+    ['krontak', skuggor('n', 50, 0.6)],
   ]);
 }

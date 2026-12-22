@@ -78,6 +78,11 @@ const EFFEKTER: Record<string, Effekt> = {
     { start: 0, langd: 0.07, fran: 740, vag: 'puls', bredd: 0.25, styrka: 0.2 },
     { start: 0.09, langd: 0.08, fran: 740, vag: 'puls', bredd: 0.25, styrka: 0.2 },
   ],
+  plask: [
+    0.32,
+    { start: 0, langd: 0.3, fran: 1500, till: 260, vag: 'brus', styrka: 0.42, avklang: 0.1 },
+    { start: 0.02, langd: 0.2, fran: 210, till: 95, vag: 'triangel', styrka: 0.4, avklang: 0.09 },
+  ],
   foremal: [
     0.42,
     ...[523, 659, 784, 1047].map((fran, i): Ton => ({

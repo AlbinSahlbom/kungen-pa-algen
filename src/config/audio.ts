@@ -5,6 +5,7 @@ export const MUSIC = {
   titel: { seconds: seconds.titel, volume: 0.4 },
   stall: { seconds: seconds.stall, volume: 0.36 },
   bana1: { seconds: seconds.bana1, volume: 0.38 },
+  bana2: { seconds: seconds.bana2, volume: 0.38 },
   boss: { seconds: seconds.boss, volume: 0.4 },
 } as const;
 
@@ -20,6 +21,7 @@ export const SOUNDS = {
   kross: { volume: 0.55, gap: 0.05 },
   skada: { volume: 0.7, gap: 0 },
   varning: { volume: 0.4, gap: 0.12 },
+  plask: { volume: 0.4, gap: 0.12 },
   foremal: { volume: 0.55, gap: 0 },
   kop: { volume: 0.6, gap: 0 },
   nekad: { volume: 0.5, gap: 0 },

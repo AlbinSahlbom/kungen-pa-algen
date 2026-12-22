@@ -11,8 +11,8 @@ describe('ljudfilerna', () => {
     expect(file.length / BYTES_PER_SECOND).toBeGreaterThan(seconds + AUDIO.loopStart);
   });
 
-  it('har musik för titel, stall, bana 1 och boss', () => {
-    expect(LATAR.map((lat) => lat.namn).sort()).toEqual(['bana1', 'boss', 'stall', 'titel']);
+  it('har musik för titel, stall, alla byggda banor och boss', () => {
+    expect(LATAR.map((lat) => lat.namn).sort()).toEqual(Object.keys(MUSIC).sort());
   });
 
   it.each(Object.keys(SOUNDS))('ljudet %s finns och är inte tyst', (id) => {

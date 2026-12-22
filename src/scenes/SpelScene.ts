@@ -20,6 +20,8 @@ import { show } from './sprites';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
 import { flashWhenHit } from './spel/blink';
+import { DimVy } from './spel/DimVy';
+import { GrytVy } from './spel/GrytVy';
 import { BossVy } from './spel/BossVy';
 import { Effekter } from './spel/Effekter';
 import { Skylt } from './spel/Skylt';
@@ -37,6 +39,8 @@ export class SpelScene extends Phaser.Scene {
   private background!: Bakgrund;
   private hero!: HjalteVy;
   private bossView!: BossVy;
+  private splashView!: GrytVy;
+  private fogView!: DimVy;
   private effects!: Effekter;
   private banner!: Skylt;
   private hud!: Hud;
@@ -74,10 +78,13 @@ export class SpelScene extends Phaser.Scene {
       new PoolView(this, this.world.enemyShots, 44, (image, shot) => {
         show(image, shot.sprite)
           .setPosition(shot.x, shot.y)
-          .setRotation(Math.atan2(shot.vx, -shot.vy));
+          .setRotation(shot.upright ? 0 : Math.atan2(shot.vx, -shot.vy));
       }),
       new PoolView(this, this.world.obstacles, 20, (image, obstacle) => {
         show(image, obstacleFrame(obstacle)).setPosition(obstacle.x, Math.round(obstacle.y));
+      }),
+      new PoolView(this, this.world.mud, 5, (image, mud) => {
+        show(image, `gyttja/${mud.size}`).setPosition(mud.x, Math.round(mud.y));
       }),
       new PoolView(this, this.world.coins, 25, (image, coin) => {
         show(image, `mynt/${Math.floor(coin.age * 8) % 4}`)
@@ -99,6 +106,8 @@ export class SpelScene extends Phaser.Scene {
       }),
     ];
     this.bossView = new BossVy(this);
+    this.splashView = new GrytVy(this, this.world.splashes);
+    this.fogView = new DimVy(this);
     this.effects = new Effekter(this, () => app().save.data.settings.shake);
     this.banner = new Skylt(this);
     this.hud = new Hud(this);
@@ -131,6 +140,8 @@ export class SpelScene extends Phaser.Scene {
     this.background.update(this.world.scrolled);
     this.hero.update(this.world);
     this.bossView.update(this.world.boss);
+    this.splashView.update();
+    this.fogView.update(this.world);
     this.hud.update(this.world);
     if (this.world.phase === 'slut') this.endRound();
     if (this.world.waitingFor) this.waitFor(this.world.waitingFor.content.assets);

@@ -12,6 +12,7 @@ export interface Projectile extends Pooled {
   halfH: number;
   damage: number;
   sprite: string;
+  upright: boolean;
 }
 
 export function createProjectilePool(): Pool<Projectile> {
@@ -25,6 +26,7 @@ export function createProjectilePool(): Pool<Projectile> {
     halfH: 0,
     damage: 0,
     sprite: '',
+    upright: false,
   }));
 }
 
@@ -47,6 +49,7 @@ export function throwSpiror(
     shot.halfH = SHOT.halfH;
     shot.damage = damage;
     shot.sprite = 'spira';
+    shot.upright = false;
   }
 }
 

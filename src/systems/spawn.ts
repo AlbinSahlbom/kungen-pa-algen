@@ -2,6 +2,7 @@ import { DISPLAY } from '../config/display';
 import type { EnemyId } from '../config/enemies';
 import type { LevelContent, WaveDef } from '../config/levels';
 import type { ObstacleId } from '../config/obstacles';
+import type { MudSize } from '../config/swamp';
 
 /** Avstånd i sidled mellan fiender i samma formation, och tid mellan dem som kommer efter varandra. */
 const SPACING = 44;
@@ -10,7 +11,9 @@ const V_DELAY = 0.35;
 export const SPAWN_EDGE = 34;
 
 export type Spawn = { at: number; x: number } & (
-  { kind: 'fiende'; id: EnemyId } | { kind: 'hinder'; id: ObstacleId }
+  | { kind: 'fiende'; id: EnemyId }
+  | { kind: 'hinder'; id: ObstacleId }
+  | { kind: 'gyttja'; id: MudSize }
 );
 
 /** Räknar ut var och när varje fiende i en våg kommer. */
@@ -40,7 +43,12 @@ export function buildTimeline(content: LevelContent): Spawn[] {
   const obstacles = content.obstacles.flatMap(({ at, type, x }) =>
     x.map((value): Spawn => ({ kind: 'hinder', id: type, at, x: value })),
   );
-  return [...enemies, ...obstacles].sort((a, b) => a.at - b.at);
+  const { mechanic } = content;
+  const mud =
+    mechanic.type === 'myr'
+      ? mechanic.mud.map(({ at, x, size }): Spawn => ({ kind: 'gyttja', id: size, at, x }))
+      : [];
+  return [...enemies, ...obstacles, ...mud].sort((a, b) => a.at - b.at);
 }
 
 export class Spawner {

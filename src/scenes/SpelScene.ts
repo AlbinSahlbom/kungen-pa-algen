@@ -12,6 +12,7 @@ export class SpelScene extends Phaser.Scene {
   private background!: Bakgrund;
   private hero!: Phaser.GameObjects.Image;
   private horn!: HornKnapp;
+  private nextSpawn = 1;
   private views: { update(): void }[] = [];
 
   constructor() {
@@ -30,6 +31,19 @@ export class SpelScene extends Phaser.Scene {
           .setPosition(shot.x, shot.y)
           .setRotation(Math.atan2(shot.vx, -shot.vy));
       }),
+      new PoolView(this, this.world.enemyShots, 44, (image, shot) => {
+        image
+          .setTexture(shot.sprite)
+          .setPosition(shot.x, shot.y)
+          .setRotation(Math.atan2(shot.vx, -shot.vy));
+      }),
+      new PoolView(this, this.world.obstacles, 20, (image, obstacle) => {
+        image.setTexture(obstacle.def.sprite).setPosition(obstacle.x, Math.round(obstacle.y));
+      }),
+      new PoolView(this, this.world.enemies, 30, (image, enemy) => {
+        const shake = enemy.state === 'varnar' ? Math.sin(enemy.timer * 60) : 0;
+        image.setTexture(enemy.def.sprite).setPosition(enemy.x + shake, enemy.y);
+      }),
     ];
     const { input, save } = app();
     this.horn = new HornKnapp(this, save.data.settings.hornSide);
@@ -44,6 +58,18 @@ export class SpelScene extends Phaser.Scene {
     this.background.update(this.world.scrolled);
     this.hero.setPosition(Math.round(this.world.player.x), Math.round(this.world.player.y));
     this.horn.update(this.world.hornCharge);
+    this.world.takeEvents();
+    this.spawnForNow(delta / 1000);
     for (const view of this.views) view.update();
+  }
+
+  /** Enkel påfyllning av fiender tills banmotorn tar över i B-08. */
+  private spawnForNow(dt: number): void {
+    this.nextSpawn -= dt;
+    if (this.nextSpawn > 0) return;
+    this.nextSpawn = 1.5;
+    const x = 40 + Math.random() * 160;
+    if (Math.random() < 0.3) this.world.addObstacle('stock', x);
+    else this.world.addEnemy(Math.random() < 0.6 ? 'varg' : 'rovare', x);
   }
 }

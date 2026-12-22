@@ -216,7 +216,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Automatiska kast med object pooling.
 - [x] **B-04 Hornstöt** (beror på B-02)
   - Rusning, skada, osårbarhet, återladdning och mätare.
-- [ ] **B-05 Fiender och hinder** (beror på B-03, B-04)
+- [x] **B-05 Fiender och hinder** (beror på B-03, B-04)
   - Datadrivna definitioner. En ny fiende med befintligt beteende kan läggas till enbart i konfigurationen.
 - [ ] **B-06 Hälsa, skada och död** (beror på B-05)
   - Träffområdet är något mindre än figuren. Osårbarhet syns som blinkning.

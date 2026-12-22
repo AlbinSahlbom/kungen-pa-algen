@@ -49,6 +49,8 @@ test('en besegrad boss låser upp nästa bana och rundan fortsätter där', asyn
 });
 
 test('Dimmiga myren går att spela från kartan till segern över Myrkäringen', async ({ page }) => {
+  // Bossen går igenom alla sina attacker i vanlig fart.
+  test.slow();
   await sparaForst(page, { version: 1, unlockedLevel: 2 });
   await page.goto('./?testlage-sekunder=8&testlage-halsa=100000');
   await skarm(page, 'Titel');
@@ -73,8 +75,13 @@ test('Dimmiga myren går att spela från kartan till segern över Myrkäringen',
     { timeout: 50_000, polling: 50 },
   );
   await page.evaluate(() => {
-    const boss = window.testlageVarld?.boss;
-    if (boss) boss.health = 1;
+    const world = window.testlageVarld;
+    if (!world?.boss) return;
+    world.boss.health = 1;
+    // Följ bossen i sidled, så att nästa spira träffar.
+    window.setInterval(() => {
+      if (world.boss) world.player.x = world.boss.x;
+    }, 16);
   });
   await expect(page.locator('#spel')).toHaveAttribute('aria-label', /Resultat/, {
     timeout: 50_000,

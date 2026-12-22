@@ -10,12 +10,15 @@ export interface ProjectileDef {
 /** Springer nedåt, stannar till som varning och kastar sig mot platsen där spelaren var. */
 export interface ChargeBehaviour {
   type: 'anfall';
+  /** Farten in på skärmen. Fienden kan inte träffas av spiror förrän den är framme. */
   speed: number;
   /** Hur långt djuret svajar i sidled. */
   sway: number;
   /** Anfaller någonstans mellan de här höjderna på skärmen. */
   attackY: readonly [number, number];
   windup: number;
+  /** Fart i sidled undan spelarens spiror medan fienden varnar. */
+  dodge: number;
   lungeSpeed: number;
 }
 
@@ -27,6 +30,7 @@ export interface ShooterBehaviour {
   strafeSpeed: number;
   pause: number;
   windup: number;
+  dodge: number;
   shots: number;
   projectile: ProjectileDef;
 }
@@ -38,6 +42,7 @@ export interface ChaseBehaviour {
   sway: number;
   attackY: readonly [number, number];
   windup: number;
+  dodge: number;
   chaseSpeed: number;
   /** Hur snabbt riktningen kan ändras, i pixlar per sekund i kvadrat. */
   turn: number;
@@ -80,14 +85,15 @@ export const ENEMIES = {
     health: 14,
     halfW: 7,
     halfH: 11,
-    gold: 6,
+    gold: 18,
     behaviour: {
       type: 'anfall',
-      speed: 75,
-      sway: 10,
-      attackY: [70, 150],
-      windup: 0.75,
-      lungeSpeed: 175,
+      speed: 190,
+      sway: 5,
+      attackY: [45, 105],
+      windup: 0.85,
+      dodge: 48,
+      lungeSpeed: 160,
     },
   },
   rovare: {
@@ -96,25 +102,26 @@ export const ENEMIES = {
     health: 24,
     halfW: 8,
     halfH: 11,
-    gold: 7,
+    gold: 21,
     behaviour: {
       type: 'skytt',
-      speed: 60,
-      stopY: [50, 105],
-      strafeSpeed: 22,
-      pause: 1,
-      windup: 0.75,
-      shots: 3,
-      projectile: { sprite: 'kniv', speed: 120, halfW: 3, halfH: 4 },
+      speed: 170,
+      stopY: [42, 95],
+      strafeSpeed: 46,
+      pause: 1.1,
+      windup: 0.85,
+      dodge: 40,
+      shots: 2,
+      projectile: { sprite: 'kniv', speed: 110, halfW: 3, halfH: 4 },
     },
   },
   nacken: {
     name: 'Näcken',
     sprite: 'nacken',
-    health: 165,
+    health: 175,
     halfW: 9,
     halfH: 11,
-    gold: 10,
+    gold: 20,
     behaviour: {
       type: 'dyker',
       riseY: [58, 118],
@@ -123,24 +130,25 @@ export const ENEMIES = {
       exposed: 1.1,
       dives: 3,
       reach: 55,
-      count: 3,
-      spread: 40,
+      count: 4,
+      spread: 54,
       projectile: { sprite: 'not', speed: 105, halfW: 3, halfH: 4, upright: true },
     },
   },
   irrbloss: {
     name: 'Irrbloss',
     sprite: 'irrbloss',
-    health: 82,
+    health: 78,
     halfW: 6,
     halfH: 6,
-    gold: 6,
+    gold: 13,
     behaviour: {
       type: 'förföljer',
-      speed: 55,
-      sway: 26,
-      attackY: [70, 130],
+      speed: 150,
+      sway: 10,
+      attackY: [45, 110],
       windup: 0.7,
+      dodge: 55,
       chaseSpeed: 98,
       turn: 125,
       seconds: 6,

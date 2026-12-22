@@ -274,6 +274,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 - 2026-12-22: Ägaren provspelade. Älgen kändes lite långsam, bossen klarades på andra försöket, ljudet är okej. Farten höjdes från 110 till 132 px/s och Rövarhövdingen blev tåligare och attackerar oftare.
 - 2026-12-22: Farten är bra. Ägaren klarade bana 1 på första försöket utan uppgraderingar, så banans andra halva och Rövarhövdingen gjordes svårare.
 - 2026-12-22: Klarade bana 1 på andra försöket. Flerkast var alldeles för starkt för priset, så grundpriset höjdes från 100 till 300.
+- 2026-12-22: Fiender gick att skjuta innan de hade börjat agera. I mätning dog 50–70 % av fienderna på bana 1 så. Nu rusar de in, kan inte träffas av spiror på vägen in, varnar direkt och väjer undan.
 
 ### Etapp E: PWA
 
@@ -363,10 +364,12 @@ Notera egna val här: datum, val och skäl.
 | 2026-12-22 | Rövarhövdingen har 1100 i hälsa och kortare pauser | Ägaren klarade honom på andra försöket, och målet är 3–5 rundor. |
 | 2026-12-22 | Appen heter "Älgkungen" under ikonen på hemskärmen | Hela namnet får inte plats. |
 | 2026-12-22 | En ny version tas i bruk först när spelaren trycker på "Ny version finns" eller startar om spelet | Då avbryts aldrig en runda. |
-| 2026-12-22 | Rövarhövdingen har 2600 i hälsa. Under 70 % blir han arg: tre knivomgångar, tre rusningar och fem stockrader. | Ägaren klarade honom utan uppgraderingar. En simulerad expert gör nu det i högst 15 % av försöken, och det kontrolleras i ett test. |
+| 2026-12-22 | Rövarhövdingen har 2800 i hälsa. Under 70 % blir han arg: tre knivomgångar, tre rusningar och fem stockrader. | Ägaren klarade honom utan uppgraderingar. En simulerad expert gör nu det i högst 15 % av försöken, och det kontrolleras i ett test. |
 | 2026-12-22 | Bossen attackerar inte medan andra fiender är kvar på skärmen | Annars kan älgen bli instängd utan säker väg. |
 | 2026-12-22 | Balansmålet på 3–5 rundor gäller en nybörjare som köper klokt | Med dyrare flerkast behöver den som köper på måfå någon runda till. |
 | 2026-12-22 | Näcken dyker upp ur vattnet, spelar en solfjäder av noter och dyker igen. Irrblossen följer efter älgen en stund. | Två fiender som rör sig på helt olika sätt och samspelar med gyttjan. |
 | 2026-12-22 | Dimman har ett klart område runt älgen, och varningar syns alltid ovanpå | Sikten begränsas utan att attacker blir orättvisa. |
 | 2026-12-22 | Hornstöten bromsas inte av gyttja | Ger spelaren ett sätt att ta sig loss. |
 | 2026-12-22 | Alla bossar delar bossmusik, men varje bana har egen musik | Enklaste lösningen. Bossarna kan få egen musik senare om ägaren vill. |
+| 2026-12-22 | Spiror träffar inte fiender som är på väg in på skärmen (under en sekund). Hornstöten gör det. | Alla fiender ska hinna agera, även när spelaren är stark. |
+| 2026-12-22 | Bossen kommer in först när alla andra fiender är borta | Annars stod den still och gick att skjuta gratis. |

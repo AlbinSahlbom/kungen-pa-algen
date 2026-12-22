@@ -117,6 +117,19 @@ export function aim(
   return { vx: ((to.x - from.x) / length) * speed, vy: ((to.y - from.y) / length) * speed };
 }
 
+/** På väg in på skärmen. Då kan spiror inte träffa, så att fienden alltid hinner agera. */
+export function isEntering({ state }: Enemy): boolean {
+  return state === 'framåt';
+}
+
+/** Hastighet i sidled bort från platsen rakt framför spelaren, där spirorna kommer. */
+function away(enemy: Enemy, around: EnemySurroundings, speed: number): number {
+  const edge = 44;
+  if (enemy.x < edge) return speed;
+  if (enemy.x > DISPLAY.width - edge) return -speed;
+  return enemy.x < around.target.x ? -speed : speed;
+}
+
 function charge(enemy: Enemy, act: ChargeBehaviour, around: EnemySurroundings): void {
   if (enemy.state === 'framåt') {
     enemy.vy = act.speed;
@@ -124,9 +137,9 @@ function charge(enemy: Enemy, act: ChargeBehaviour, around: EnemySurroundings): 
     if (enemy.y < enemy.targetY) return;
     enemy.state = 'varnar';
     enemy.timer = act.windup;
-    enemy.vx = 0;
+    enemy.vx = away(enemy, around, act.dodge);
     enemy.vy = 0;
-    // Riktningen låses redan nu, så att spelaren hinner flytta sig.
+    // Målet låses redan nu, så att spelaren hinner flytta sig.
     enemy.homeX = around.target.x;
     enemy.targetY = Math.max(around.target.y, enemy.y + 60);
     around.warn(enemy);
@@ -140,13 +153,12 @@ function shooter(enemy: Enemy, act: ShooterBehaviour, around: EnemySurroundings)
   if (enemy.state === 'framåt') {
     if (enemy.y < enemy.targetY) return;
     enemy.state = 'väntar';
-    enemy.timer = act.pause * 0.5;
+    enemy.timer = 0;
     enemy.vy = 0;
-    enemy.vx = act.strafeSpeed * (enemy.x < DISPLAY.width / 2 ? 1 : -1);
   } else if (enemy.state === 'väntar' && enemy.timer <= 0) {
     enemy.state = 'varnar';
     enemy.timer = act.windup;
-    enemy.vx = 0;
+    enemy.vx = away(enemy, around, act.dodge);
     around.warn(enemy);
   } else if (enemy.state === 'varnar' && enemy.timer <= 0) {
     const { vx, vy } = aim(enemy, around.target, act.projectile.speed);
@@ -155,7 +167,7 @@ function shooter(enemy: Enemy, act: ShooterBehaviour, around: EnemySurroundings)
     if (enemy.shotsLeft > 0) {
       enemy.state = 'väntar';
       enemy.timer = act.pause;
-      enemy.vx = act.strafeSpeed * (around.random.chance(0.5) ? 1 : -1);
+      enemy.vx = away(enemy, around, act.strafeSpeed);
     } else {
       enemy.state = 'lämnar';
       enemy.vx = act.speed * (enemy.x < DISPLAY.width / 2 ? -1 : 1);
@@ -171,7 +183,7 @@ function chase(enemy: Enemy, act: ChaseBehaviour, around: EnemySurroundings, dt:
     if (enemy.y < enemy.targetY) return;
     enemy.state = 'varnar';
     enemy.timer = act.windup;
-    enemy.vx = 0;
+    enemy.vx = away(enemy, around, act.dodge);
     enemy.vy = 0;
     around.warn(enemy);
   } else if (enemy.state === 'varnar' && enemy.timer <= 0) {

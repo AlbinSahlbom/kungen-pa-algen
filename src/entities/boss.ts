@@ -236,7 +236,6 @@ function walkIn(boss: Boss, dt: number): boolean {
 }
 
 export function updateBoss(boss: Boss, around: BossSurroundings, dt: number): void {
-  const { def } = boss;
   const attack = currentAttack(boss);
   boss.timer -= dt;
   boss.sinceHit += dt;
@@ -244,7 +243,7 @@ export function updateBoss(boss: Boss, around: BossSurroundings, dt: number): vo
     case 'kommer':
       if (!walkIn(boss, dt)) return;
       boss.state = 'väntar';
-      boss.timer = def.pause;
+      boss.timer = BOSS_FIGHT.firstPause;
       return;
     case 'återvänder':
       if (walkIn(boss, dt)) rest(boss);

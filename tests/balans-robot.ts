@@ -87,8 +87,8 @@ function threatsIn(world: World): Threat[] {
       threats.push({
         x,
         y,
-        vx: ((homeX - x) / length) * 175,
-        vy: ((targetY - y) / length) * 175,
+        vx: ((homeX - x) / length) * 160,
+        vy: ((targetY - y) / length) * 160,
         halfW,
         halfH,
       });

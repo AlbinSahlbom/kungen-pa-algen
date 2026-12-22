@@ -15,6 +15,7 @@ import {
 } from '../entities/boss';
 import {
   createEnemyPool,
+  isEntering,
   isHidden,
   spawnEnemy,
   updateEnemies,
@@ -164,7 +165,8 @@ export class World {
       this.setStage('bossvarning');
       this.emit('bossKommer', this.player.x, this.player.y);
     } else if (this.stage === 'bossvarning') {
-      if (this.stageTime < BOSS_FIGHT.introTime) return;
+      // Bossen kommer först när fältet är tomt, annars skulle den få stå och vänta.
+      if (this.stageTime < BOSS_FIGHT.introTime || this.enemies.activeCount > 0) return;
       this.boss = createBoss(content.boss);
       this.setStage('boss');
     } else if (this.stage === 'boss' && this.boss) {
@@ -384,7 +386,8 @@ export class World {
   private hitEnemies(): void {
     this.shots.each((shot) => {
       this.enemies.each((enemy) => {
-        if (!shot.active || enemy.y < 0 || isHidden(enemy) || !overlaps(shot, enemy)) return;
+        if (!shot.active || isEntering(enemy) || isHidden(enemy)) return;
+        if (!overlaps(shot, enemy)) return;
         shot.active = false;
         this.damageEnemy(enemy, shot.damage);
       });

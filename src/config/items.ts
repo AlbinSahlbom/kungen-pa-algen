@@ -22,7 +22,7 @@ export const ITEM_EFFECT = {
   kantarellThrowFactor: 2,
   guldappleGoldFactor: 2,
   /** Chansen att en besegrad fiende tappar ett föremål. */
-  dropChance: 0.1,
+  dropChance: 0.13,
   halfSize: 8,
 } as const;
 

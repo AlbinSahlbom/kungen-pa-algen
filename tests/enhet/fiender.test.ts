@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { START } from '../../src/config/balance';
 import { ENEMIES, type EnemyDef, type EnemyId } from '../../src/config/enemies';
+import { startStats } from '../../src/systems/stats';
 import { World } from '../../src/systems/world';
 
 const IDLE = { move: { x: 0, y: 0 }, drag: { x: 0, y: 0 }, horn: false };
@@ -31,10 +32,36 @@ describe('fiender', () => {
 
   it('dör av spiror och räknas', () => {
     const world = new World();
-    world.addEnemy('varg', world.player.x);
-    run(world, 4);
+    const enemy = world.addEnemy('varg', world.player.x);
+    run(world, 4, () => (world.player.x = enemy.x));
     expect(world.kills).toBe(1);
     expect(world.takeEvents().map((event) => event.type)).toContain('fiendeDöd');
+  });
+
+  it.each(ids)('%s kan inte skjutas innan den har börjat agera', (id) => {
+    const world = new World({ ...startStats(), spiraDamage: 1, throwInterval: 0.02 });
+    const enemy = world.addEnemy(id, world.player.x);
+    let entering = 0;
+    while (enemy.active && ['framåt', 'gömd'].includes(enemy.state)) {
+      expect(enemy.health).toBe(ENEMIES[id].health);
+      world.player.x = enemy.x;
+      world.update(1 / 60, IDLE);
+      entering += 1 / 60;
+    }
+    expect(enemy.active).toBe(true);
+    expect(enemy.state).not.toBe('lämnar');
+    // Den ska inte heller vara otillgänglig länge.
+    expect(entering).toBeLessThan(1.1);
+  });
+
+  it.each(['varg', 'rovare', 'irrbloss'] as const)('%s väjer undan från spelaren', (id) => {
+    const world = new World();
+    world.player.throwIn = 1000;
+    const enemy = world.addEnemy(id, 110);
+    while (enemy.state !== 'varnar') world.update(1 / 60, IDLE);
+    const before = Math.abs(enemy.x - world.player.x);
+    run(world, 0.4);
+    expect(Math.abs(enemy.x - world.player.x)).toBeGreaterThan(before + 8);
   });
 
   it('skadas högst en gång per hornstöt', () => {

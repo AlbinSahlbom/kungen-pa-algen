@@ -1,6 +1,5 @@
 import { DISPLAY } from '../config/display';
 import { app } from '../platform/app';
-import { loadGroup } from '../platform/loader';
 import { MenyScene } from './MenyScene';
 import { addButton } from './ui/knapp';
 import { addText } from './ui/text';
@@ -15,7 +14,6 @@ export class TitelScene extends MenyScene {
   protected build(): string {
     addText(this, CENTER, 70, 'Kungen', { size: 3, color: 'guld', align: 0.5 });
     addText(this, CENTER, 106, 'på älgen', { size: 2, color: 'guld', align: 0.5 });
-    void loadGroup(this, 'grund');
     this.menu.set([
       addButton(
         this,

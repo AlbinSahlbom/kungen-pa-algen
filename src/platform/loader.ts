@@ -26,6 +26,9 @@ export function loadGroup(
   for (const [key, { image, data }] of Object.entries(group.atlases ?? {})) {
     if (!textures.exists(key)) load.atlas(key, image, data);
   }
+  for (const [key, { image, data }] of Object.entries(group.fonts ?? {})) {
+    if (!cache.bitmapFont.exists(key)) load.bitmapFont(key, image, data);
+  }
   for (const [key, url] of Object.entries(group.audio ?? {})) {
     if (!cache.audio.exists(key)) load.audio(key, url);
   }

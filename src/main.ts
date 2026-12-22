@@ -4,6 +4,7 @@ import { startApp } from './platform/app';
 import { keepScaled } from './platform/scaling';
 import { InstallningarScene } from './scenes/InstallningarScene';
 import { KartaScene } from './scenes/KartaScene';
+import { LaddningScene } from './scenes/LaddningScene';
 import { PausScene } from './scenes/PausScene';
 import { ResultatScene } from './scenes/ResultatScene';
 import { SpelScene } from './scenes/SpelScene';
@@ -25,6 +26,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE },
   input: { mouse: false, touch: false, keyboard: false, gamepad: false },
   scene: [
+    LaddningScene,
     TitelScene,
     SpelScene,
     PausScene,

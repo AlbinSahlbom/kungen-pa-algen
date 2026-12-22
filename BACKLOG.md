@@ -249,7 +249,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 
 ### Etapp D: Bana 1 helt färdig
 
-- [ ] **D-01 Grafikverktyg** (beror på A-03)
+- [x] **D-01 Grafikverktyg** (beror på A-03)
   - Skript som skapar sprite-atlaser och typsnitt med å, ä och ö.
 - [ ] **D-02 Kungen och älgen** (beror på D-01)
   - Animationer för ritt, kast, hornstöt, träff och död.

@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { Rect } from '../../systems/input';
+import { addSprite } from '../sprites';
 import type { World } from '../../systems/world';
 import { DISPLAY } from '../../config/display';
 import { ITEM_IDS, ITEMS, type ItemId } from '../../config/items';
@@ -18,7 +19,7 @@ export class Hud {
     this.bars = scene.add.graphics().setDepth(100);
     this.icons = ITEM_IDS.map((id) => ({
       id,
-      image: scene.add.image(0, 0, ITEMS[id].sprite).setDepth(101).setVisible(false),
+      image: addSprite(scene, 0, 0, ITEMS[id].sprite).setDepth(101).setVisible(false),
     }));
   }
 

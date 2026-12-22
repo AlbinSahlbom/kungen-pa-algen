@@ -2,13 +2,7 @@ import type Phaser from 'phaser';
 
 export type TextColor = 'vit' | 'guld' | 'rod' | 'gra' | 'gron';
 
-export const TEXT_COLORS: Record<TextColor, string> = {
-  vit: '#f4ead0',
-  guld: '#f2c14e',
-  rod: '#ff7a68',
-  gra: '#9fb0a2',
-  gron: '#9be07a',
-};
+const FONT_SIZE = 13;
 
 export interface TextOptions {
   color?: TextColor;
@@ -20,7 +14,7 @@ export interface TextOptions {
 }
 
 export interface Label {
-  readonly object: Phaser.GameObjects.Text;
+  readonly object: Phaser.GameObjects.BitmapText;
   set(text: string, color?: TextColor): void;
 }
 
@@ -33,14 +27,17 @@ export function addText(
   { color = 'vit', size = 1, align = 0, depth = 10 }: TextOptions = {},
 ): Label {
   const object = scene.add
-    .text(x, y, text, { fontFamily: 'monospace', fontSize: 10 * size, color: TEXT_COLORS[color] })
-    .setOrigin(align, 0)
+    .bitmapText(x, y, `typsnitt-${color}`, '', FONT_SIZE * size)
     .setDepth(depth);
-  return {
+  const label: Label = {
     object,
     set: (next, nextColor) => {
+      if (nextColor) object.setFont(`typsnitt-${nextColor}`, FONT_SIZE * size);
       object.setText(next);
-      if (nextColor) object.setColor(TEXT_COLORS[nextColor]);
+      // Hela pixlar, annars blir bokstäverna ojämna.
+      object.setX(Math.round(x - object.width * align));
     },
   };
+  label.set(text);
+  return label;
 }

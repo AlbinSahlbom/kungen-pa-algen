@@ -55,11 +55,6 @@ const ART: Record<string, { w: number; h: number; draw: Draw }> = {
       g.fillStyle(0xd8b27a).fillEllipse(4, 7, 8, 14);
     },
   },
-  mynt: { w: 8, h: 8, draw: (g) => g.fillStyle(0xf2c14e).fillCircle(4, 4, 4) },
-  hjarta: { w: 16, h: 16, draw: (g) => g.fillStyle(0xd8464f).fillCircle(8, 8, 7) },
-  kantarell: { w: 16, h: 16, draw: (g) => g.fillStyle(0xf0a030).fillTriangle(0, 2, 16, 2, 8, 16) },
-  mjodhorn: { w: 16, h: 16, draw: (g) => g.fillStyle(0xe6d2a8).fillTriangle(1, 1, 15, 4, 4, 15) },
-  guldapple: { w: 16, h: 16, draw: (g) => g.fillStyle(0xffe070).fillCircle(8, 9, 7) },
   stubbe: { w: 20, h: 18, draw: (g) => g.fillStyle(0xb98a55).fillEllipse(10, 9, 20, 18) },
   mark: {
     w: 240,

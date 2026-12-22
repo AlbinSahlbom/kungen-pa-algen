@@ -18,7 +18,7 @@ export function addButton(
   { label, activate, depth = 10 }: ButtonOptions,
 ): MenuItem {
   const panel = scene.add.graphics().setDepth(depth);
-  const textY = rect.y + Math.floor((rect.h - 12) / 2);
+  const textY = rect.y + Math.floor((rect.h - 13) / 2);
   const middle = addText(scene, rect.x + rect.w / 2, textY, '', { align: 0.5, depth: depth + 1 });
   const left = addText(scene, rect.x + 7, textY, '>', { color: 'guld', depth: depth + 1 });
   const right = addText(scene, rect.x + rect.w - 7, textY, '<', {

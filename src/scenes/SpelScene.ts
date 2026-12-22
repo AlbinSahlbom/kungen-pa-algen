@@ -10,6 +10,7 @@ import { unlockAfter } from '../systems/progress';
 import { statsFor } from '../systems/upgrades';
 import { World } from '../systems/world';
 import type { ResultatData } from './ResultatScene';
+import { show } from './sprites';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
 import { Hud, PAUSE_ZONE } from './spel/Hud';
@@ -50,32 +51,29 @@ export class SpelScene extends Phaser.Scene {
     this.hero = this.add.image(0, 0, 'alg').setDepth(40);
     this.views = [
       new PoolView(this, this.world.shots, 42, (image, shot) => {
-        image
-          .setTexture(shot.sprite)
+        show(image, shot.sprite)
           .setPosition(shot.x, shot.y)
           .setRotation(Math.atan2(shot.vx, -shot.vy));
       }),
       new PoolView(this, this.world.enemyShots, 44, (image, shot) => {
-        image
-          .setTexture(shot.sprite)
+        show(image, shot.sprite)
           .setPosition(shot.x, shot.y)
           .setRotation(Math.atan2(shot.vx, -shot.vy));
       }),
       new PoolView(this, this.world.obstacles, 20, (image, obstacle) => {
-        image.setTexture(obstacle.def.sprite).setPosition(obstacle.x, Math.round(obstacle.y));
+        show(image, obstacle.def.sprite).setPosition(obstacle.x, Math.round(obstacle.y));
       }),
       new PoolView(this, this.world.coins, 25, (image, coin) => {
-        image
-          .setTexture('mynt')
+        show(image, `mynt/${Math.floor(coin.age * 8) % 4}`)
           .setPosition(coin.x, coin.y)
           .setScale(coin.value > 1 ? 1.5 : 1);
       }),
       new PoolView(this, this.world.items, 26, (image, item) => {
-        image.setTexture(ITEMS[item.id].sprite).setPosition(item.x, item.y);
+        show(image, ITEMS[item.id].sprite).setPosition(item.x, item.y);
       }),
       new PoolView(this, this.world.enemies, 30, (image, enemy) => {
         const shake = enemy.state === 'varnar' ? Math.sin(enemy.timer * 60) : 0;
-        image.setTexture(enemy.def.sprite).setPosition(enemy.x + shake, enemy.y);
+        show(image, enemy.def.sprite).setPosition(enemy.x + shake, enemy.y);
       }),
     ];
     this.bossImage = this.add.image(0, 0, '__DEFAULT').setDepth(35).setVisible(false);
@@ -147,7 +145,7 @@ export class SpelScene extends Phaser.Scene {
   private updateBossImage(): void {
     const { boss } = this.world;
     this.bossImage.setVisible(boss !== null);
-    if (boss) this.bossImage.setTexture(boss.def.sprite).setPosition(boss.x, boss.y);
+    if (boss) show(this.bossImage, boss.def.sprite).setPosition(boss.x, boss.y);
   }
 
   private updateHero(): void {

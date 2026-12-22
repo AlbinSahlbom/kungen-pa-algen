@@ -251,7 +251,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 
 - [x] **D-01 Grafikverktyg** (beror på A-03)
   - Skript som skapar sprite-atlaser och typsnitt med å, ä och ö.
-- [ ] **D-02 Kungen och älgen** (beror på D-01)
+- [x] **D-02 Kungen och älgen** (beror på D-01)
   - Animationer för ritt, kast, hornstöt, träff och död.
 - [ ] **D-03 Synliga uppgraderingar** (beror på D-02, C-04)
   - Alla tio uppgraderingar syns på figurerna, i spelet och i stallet.

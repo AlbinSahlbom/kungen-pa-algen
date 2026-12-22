@@ -12,8 +12,18 @@ export function brus(x: number, y: number, seed = 0): number {
 
 /** En bild med ritverktyg för pixelgrafik. Ljuset kommer alltid uppifrån vänster. */
 export class Duk extends Bild {
+  /** Flyttar allt som ritas, så att en figur kan få mer plats runt sig. */
+  ox = 0;
+  oy = 0;
+
+  origo(x: number, y: number): this {
+    this.ox = x;
+    this.oy = y;
+    return this;
+  }
+
   punkt(x: number, y: number, farg: Farg): this {
-    this.set(Math.round(x), Math.round(y), PALETT[farg]);
+    this.set(Math.round(x) + this.ox, Math.round(y) + this.oy, PALETT[farg]);
     return this;
   }
 
@@ -106,7 +116,7 @@ export class Duk extends Bild {
         if (nara) runt.push([x, y]);
       }
     }
-    for (const [x, y] of runt) this.punkt(x, y, farg);
+    for (const [x, y] of runt) this.set(x, y, PALETT[farg]);
     return this;
   }
 

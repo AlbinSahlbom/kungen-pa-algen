@@ -4,23 +4,6 @@ type Draw = (g: Phaser.GameObjects.Graphics) => void;
 
 /** Enkel tillfällig grafik för kärnspelet. Ersätts av riktig grafik i etapp D. */
 const ART: Record<string, { w: number; h: number; draw: Draw }> = {
-  alg: {
-    w: 40,
-    h: 56,
-    draw: (g) => {
-      g.fillStyle(0x8a5a34).fillEllipse(20, 32, 20, 44);
-      g.fillStyle(0xe0c89a).fillTriangle(0, 4, 18, 14, 4, 18).fillTriangle(40, 4, 22, 14, 36, 18);
-      g.fillStyle(0xc8373f).fillRect(12, 28, 16, 22);
-      g.fillStyle(0xf2c14e).fillRect(14, 22, 12, 6);
-    },
-  },
-  spira: {
-    w: 7,
-    h: 18,
-    draw: (g) => {
-      g.fillStyle(0xf2c14e).fillRect(3, 4, 1, 14).fillCircle(3.5, 3.5, 3);
-    },
-  },
   varg: {
     w: 20,
     h: 28,

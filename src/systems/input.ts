@@ -78,7 +78,8 @@ export class InputSystem {
   private readonly downAt = new Map<number, Point>();
   private dragPointer: number | null = null;
   private lastDrag: Point = { x: 0, y: 0 };
-  private tap: Point | null = null;
+  /** Tryck som väntar på att hanteras, ett per bildruta. */
+  private taps: Point[] = [];
   private padBefore: PadSnapshot = { axes: [], buttons: [] };
   private readonly toGame: InputOptions['toGame'];
   private readonly readPad: () => PadSnapshot | null;
@@ -138,10 +139,9 @@ export class InputSystem {
         x: Math.sign(pressed('right') - pressed('left') + axisStep(0, map.left, map.right)),
         y: Math.sign(pressed('down') - pressed('up') + axisStep(1, map.up, map.down)),
       },
-      tap: this.tap,
+      tap: this.taps.shift() ?? null,
     };
     this.pressed.clear();
-    this.tap = null;
     this.drag.x = 0;
     this.drag.y = 0;
     return frame;
@@ -152,6 +152,7 @@ export class InputSystem {
     this.held.clear();
     this.downAt.clear();
     this.dragPointer = null;
+    this.taps = [];
     this.poll();
   }
 
@@ -206,6 +207,7 @@ export class InputSystem {
     if (event.pointerId === this.dragPointer) this.dragPointer = null;
     if (!start || !finished) return;
     const end = this.toGame(event.clientX, event.clientY);
-    if (Math.hypot(end.x - start.x, end.y - start.y) <= CONTROLS.touch.tapSlop) this.tap = start;
+    if (Math.hypot(end.x - start.x, end.y - start.y) <= CONTROLS.touch.tapSlop)
+      this.taps.push(start);
   }
 }

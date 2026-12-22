@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BLINK_RATE, MAX_FRAME } from '../config/balance';
+import { MAX_FRAME } from '../config/balance';
 import { ITEMS } from '../config/items';
 import { builtLevel } from '../config/levels';
 import { app } from '../platform/app';
@@ -10,6 +10,7 @@ import { unlockAfter } from '../systems/progress';
 import { statsFor } from '../systems/upgrades';
 import { World } from '../systems/world';
 import type { ResultatData } from './ResultatScene';
+import { HjalteVy } from './hjalte/HjalteVy';
 import { show } from './sprites';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
@@ -25,7 +26,7 @@ export class SpelScene extends Phaser.Scene {
   private startLevel = 1;
   private world!: World;
   private background!: Bakgrund;
-  private hero!: Phaser.GameObjects.Image;
+  private hero!: HjalteVy;
   private bossImage!: Phaser.GameObjects.Image;
   private hud!: Hud;
   private horn!: HornKnapp;
@@ -48,10 +49,11 @@ export class SpelScene extends Phaser.Scene {
       builtLevel(this.startLevel),
     );
     this.background = new Bakgrund(this);
-    this.hero = this.add.image(0, 0, 'alg').setDepth(40);
+    const { upgrades } = app().save.data;
+    this.hero = new HjalteVy(this, upgrades, 40);
     this.views = [
       new PoolView(this, this.world.shots, 42, (image, shot) => {
-        show(image, shot.sprite)
+        show(image, `kastspira/${upgrades.spira}`)
           .setPosition(shot.x, shot.y)
           .setRotation(Math.atan2(shot.vx, -shot.vy));
       }),
@@ -105,7 +107,7 @@ export class SpelScene extends Phaser.Scene {
     }
     this.world.update(Math.min(delta / 1000, MAX_FRAME), input);
     this.background.update(this.world.scrolled);
-    this.updateHero();
+    this.hero.update(this.world);
     this.updateBossImage();
     this.hud.update(this.world);
     if (this.world.phase === 'slut') this.endRound();
@@ -146,14 +148,5 @@ export class SpelScene extends Phaser.Scene {
     const { boss } = this.world;
     this.bossImage.setVisible(boss !== null);
     if (boss) show(this.bossImage, boss.def.sprite).setPosition(boss.x, boss.y);
-  }
-
-  private updateHero(): void {
-    const { player, phase } = this.world;
-    const hidden = player.hurtTime > 0 && (player.hurtTime * BLINK_RATE) % 1 > 0.5;
-    this.hero
-      .setPosition(Math.round(player.x), Math.round(player.y))
-      .setAlpha(hidden && phase === 'spelar' ? 0.25 : 1)
-      .setAngle(phase === 'spelar' ? 0 : 90);
   }
 }

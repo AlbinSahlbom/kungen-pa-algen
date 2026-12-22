@@ -43,6 +43,8 @@ export async function tryck(page: Page, x: number, y: number): Promise<void> {
   const box = await page.locator('canvas').boundingBox();
   if (!box) throw new Error('Spelytan syns inte.');
   await page.mouse.click(box.x + (x / 240) * box.width, box.y + (y / 400) * box.height);
+  // Ge spelet några bildrutor att reagera.
+  await page.waitForTimeout(120);
 }
 
 const NYCKEL = 'kungen-pa-algen:sparning';

@@ -15,6 +15,9 @@ export interface Player {
   /** Återstående väg till fingret. */
   lag: Point;
   speed: number;
+  health: number;
+  /** Tid kvar som figuren blinkar efter en träff. */
+  hurtTime: number;
   /** Tid till nästa kast. */
   throwIn: number;
   /** Tid kvar av pågående hornstöt. */
@@ -34,6 +37,8 @@ export function createPlayer(stats: Stats = startStats()): Player {
     vx: 0,
     lag: { x: 0, y: 0 },
     speed: stats.speed,
+    health: stats.maxHealth,
+    hurtTime: 0,
     throwIn: stats.throwInterval,
     hornTime: 0,
     hornCooldown: 0,

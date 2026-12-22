@@ -41,6 +41,12 @@ export const HORN = {
   buffer: 0.15,
 } as const;
 
+/** Så länge syns dödsanimationen innan rundan är slut. */
+export const DEATH_TIME = 1.6;
+
+/** Blinkningar per sekund när spelaren är osårbar efter en träff. */
+export const BLINK_RATE = 9;
+
 export const SHOT = {
   speed: 330,
   halfW: 4,

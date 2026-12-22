@@ -1,6 +1,14 @@
 /** Det som händer i världen och som scenen kan visa eller låta. */
 export type GameEventType =
-  'kast' | 'hornstöt' | 'varning' | 'skott' | 'fiendeträff' | 'fiendeDöd' | 'kross';
+  | 'kast'
+  | 'hornstöt'
+  | 'varning'
+  | 'skott'
+  | 'fiendeträff'
+  | 'fiendeDöd'
+  | 'kross'
+  | 'spelareTräff'
+  | 'spelareDöd';
 
 export interface GameEvent {
   type: GameEventType;

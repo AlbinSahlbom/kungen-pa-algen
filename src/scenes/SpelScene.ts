@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { MAX_FRAME } from '../config/balance';
+import { BLINK_RATE, MAX_FRAME } from '../config/balance';
 import { app } from '../platform/app';
 import { World } from '../systems/world';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
+import { Hud } from './spel/Hud';
 import { PoolView } from './spel/PoolView';
 import { createTempArt } from './spel/tempArt';
 
@@ -11,6 +12,7 @@ export class SpelScene extends Phaser.Scene {
   private world!: World;
   private background!: Bakgrund;
   private hero!: Phaser.GameObjects.Image;
+  private hud!: Hud;
   private horn!: HornKnapp;
   private nextSpawn = 1;
   private views: { update(): void }[] = [];
@@ -45,6 +47,7 @@ export class SpelScene extends Phaser.Scene {
         image.setTexture(enemy.def.sprite).setPosition(enemy.x + shake, enemy.y);
       }),
     ];
+    this.hud = new Hud(this);
     const { input, save } = app();
     this.horn = new HornKnapp(this, save.data.settings.hornSide);
     input.hornZone = this.horn.zone;
@@ -56,11 +59,22 @@ export class SpelScene extends Phaser.Scene {
     const input = app().input.poll();
     this.world.update(Math.min(delta / 1000, MAX_FRAME), input);
     this.background.update(this.world.scrolled);
-    this.hero.setPosition(Math.round(this.world.player.x), Math.round(this.world.player.y));
+    this.updateHero();
+    this.hud.update(this.world);
+    if (this.world.phase === 'slut') this.scene.start('Titel');
     this.horn.update(this.world.hornCharge);
     this.world.takeEvents();
     this.spawnForNow(delta / 1000);
     for (const view of this.views) view.update();
+  }
+
+  private updateHero(): void {
+    const { player, phase } = this.world;
+    const hidden = player.hurtTime > 0 && (player.hurtTime * BLINK_RATE) % 1 > 0.5;
+    this.hero
+      .setPosition(Math.round(player.x), Math.round(player.y))
+      .setAlpha(hidden && phase === 'spelar' ? 0.25 : 1)
+      .setAngle(phase === 'spelar' ? 0 : 90);
   }
 
   /** Enkel påfyllning av fiender tills banmotorn tar över i B-08. */

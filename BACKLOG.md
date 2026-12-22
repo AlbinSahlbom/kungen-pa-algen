@@ -218,7 +218,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Rusning, skada, osårbarhet, återladdning och mätare.
 - [x] **B-05 Fiender och hinder** (beror på B-03, B-04)
   - Datadrivna definitioner. En ny fiende med befintligt beteende kan läggas till enbart i konfigurationen.
-- [ ] **B-06 Hälsa, skada och död** (beror på B-05)
+- [x] **B-06 Hälsa, skada och död** (beror på B-05)
   - Träffområdet är något mindre än figuren. Osårbarhet syns som blinkning.
 - [ ] **B-07 Mynt och föremål** (beror på B-05)
   - Mynt dras till spelaren inom räckvidden. Alla fyra föremål fungerar.

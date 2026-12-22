@@ -1,4 +1,4 @@
-import { HORN, MAX_STEP, PLAYER } from '../config/balance';
+import { DEATH_TIME, HORN, MAX_STEP, PLAYER, START } from '../config/balance';
 import type { EnemyId } from '../config/enemies';
 import type { ObstacleId } from '../config/obstacles';
 import { createEnemyPool, spawnEnemy, updateEnemies, type Enemy } from '../entities/enemies';
@@ -36,6 +36,9 @@ export class World {
   scrolled = 0;
   scrollSpeed = 60;
   kills = 0;
+  phase: 'spelar' | 'dör' | 'slut' = 'spelar';
+  /** Tid i nuvarande fas. */
+  phaseTime = 0;
   private events: GameEvent[] = [];
   /** Tid kvar då ett tidigt tryck på hornstöt fortfarande räknas. */
   private hornBuffer = 0;
@@ -74,6 +77,14 @@ export class World {
   }
 
   private step(dt: number, control: WorldControl): void {
+    if (this.phase === 'slut') return;
+    this.phaseTime += dt;
+    if (this.phase === 'dör') {
+      moveProjectiles(this.shots, dt);
+      moveProjectiles(this.enemyShots, dt);
+      if (this.phaseTime >= DEATH_TIME) this.setPhase('slut');
+      return;
+    }
     this.scrolled += this.scrollSpeed * dt;
     this.updatePlayer(dt, control);
     this.throwWhenReady(dt);
@@ -96,12 +107,49 @@ export class World {
     );
     this.hitEnemies();
     if (this.player.hornTime > 0) this.ramWithHorns();
+    this.hitPlayer();
+  }
+
+  private setPhase(phase: World['phase']): void {
+    this.phase = phase;
+    this.phaseTime = 0;
+  }
+
+  private hitPlayer(): void {
+    const box = this.playerBox;
+    this.enemies.each((enemy) => {
+      if (overlaps(box, enemy)) this.hurtPlayer(START.enemyDamage);
+    });
+    this.enemyShots.each((shot) => {
+      if (!overlaps(box, shot)) return;
+      shot.active = false;
+      this.hurtPlayer(START.enemyDamage);
+    });
+    this.obstacles.each((obstacle) => {
+      if (!overlaps(box, obstacle)) return;
+      this.hurtPlayer(START.obstacleDamage * this.stats.obstacleDamageFactor);
+    });
+  }
+
+  hurtPlayer(damage: number): void {
+    const { player } = this;
+    if (player.invulnerable > 0 || this.phase !== 'spelar') return;
+    player.health = Math.max(0, player.health - damage);
+    if (player.health <= 0) {
+      this.setPhase('dör');
+      this.emit('spelareDöd', player.x, player.y);
+      return;
+    }
+    player.invulnerable = START.invulnerableAfterHit;
+    player.hurtTime = START.invulnerableAfterHit;
+    this.emit('spelareTräff', player.x, player.y);
   }
 
   private updatePlayer(dt: number, control: WorldControl): void {
     const { player } = this;
     movePlayer(player, control.move, dt);
     player.invulnerable = Math.max(0, player.invulnerable - dt);
+    player.hurtTime = Math.max(0, player.hurtTime - dt);
     updateHorn(player, dt);
     if (this.hornBuffer <= 0) return;
     if (tryHorn(player, this.stats.hornCooldown)) {

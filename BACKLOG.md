@@ -189,7 +189,7 @@ Siffrorna ovan är startvärden. De får justeras för att nå målen.
   - En tom Phaser-scen i 240x400 visas och skalas rätt på dator och mobil.
 - [x] **A-02 Bygge för GitHub Pages** (beror på A-01)
   - `npm run build` skapar en statisk sida i `dist/` som fungerar under `/kungen-pa-algen/`.
-- [ ] **A-03 Resursladdare** (beror på A-02)
+- [x] **A-03 Resursladdare** (beror på A-02)
   - Laddar bilder, atlaser och ljud i grupper, en per bana, med Phasers inbyggda laddare.
   - En testbild och ett testljud fungerar i den byggda versionen.
 - [ ] **A-04 Sparning** (beror på A-01)

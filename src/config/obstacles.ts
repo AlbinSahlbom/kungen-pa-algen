@@ -14,6 +14,8 @@ export const OBSTACLES = {
   rotvalta: { name: 'Rotvälta', sprite: 'rotvalta', halfW: 11, halfH: 9, gold: 4 },
   forssten: { name: 'Sten i forsen', sprite: 'forssten', halfW: 14, halfH: 9, gold: 6 },
   flotte: { name: 'Timmerflotte', sprite: 'flotte', halfW: 27, halfH: 8, gold: 9 },
+  isblock: { name: 'Isblock', sprite: 'isblock', halfW: 14, halfH: 10, gold: 7 },
+  frusenstock: { name: 'Frusen stock', sprite: 'frusenstock', halfW: 27, halfH: 7, gold: 9 },
 } satisfies Record<string, ObstacleDef>;
 
 export type ObstacleId = keyof typeof OBSTACLES;

@@ -43,6 +43,26 @@ export interface SweepAttack {
   sprite: string;
 }
 
+/**
+ * En stråle rakt nedåt som börjar där spelaren står och sedan glider åt den sida där det finns
+ * mest plats. Den stannar innan kanten, så att det alltid finns en säker remsa kvar.
+ */
+export interface BeamAttack {
+  type: 'stråle';
+  pose: string;
+  windup: number;
+  beams: readonly [calm: number, angry: number];
+  halfW: number;
+  /** Farten i sidled. Alltid lägre än älgens. */
+  speed: readonly [calm: number, angry: number];
+  /**
+   * Bredden på den säkra remsan vid den bortre kanten. Den är bredare när spelaren står så långt
+   * ut åt sidan att det inte finns plats att ställa sig bakom strålen.
+   */
+  safe: { wide: number; narrow: number };
+  sprite: string;
+}
+
 /** Skickar ut projektiler i armar som vrider sig, med luckor att rida igenom. */
 export interface SpiralAttack {
   type: 'virvel';
@@ -82,7 +102,7 @@ export interface RollAttack {
 }
 
 export type BossAttack =
-  FanAttack | RushAttack | RollAttack | SplashAttack | SpiralAttack | SweepAttack;
+  FanAttack | RushAttack | RollAttack | SplashAttack | SpiralAttack | SweepAttack | BeamAttack;
 
 export interface BossDef {
   name: string;
@@ -223,6 +243,51 @@ export const BOSSES = {
         projectile: { sprite: 'vattenklot', speed: 150, halfW: 4, halfH: 4 },
       },
       { type: 'rusning', pose: 'laddar', windup: 0.85, speed: 380, rushes: [2, 4] },
+    ],
+  },
+  isdraken: {
+    name: 'Isdraken',
+    sprite: 'isdrake',
+    idle: ['sta0', 'sta1'],
+    walk: ['sta0', 'sta1'],
+    health: 15500,
+    halfW: 18,
+    halfH: 19,
+    gold: 115,
+    homeY: 82,
+    sway: { width: 64, speed: 0.9 },
+    pause: 0.75,
+    pauseWhenAngry: 0.35,
+    attacks: [
+      {
+        type: 'stråle',
+        pose: 'blaser',
+        windup: 1.05,
+        beams: [2, 3],
+        halfW: 12,
+        speed: [66, 84],
+        safe: { wide: 60, narrow: 30 },
+        sprite: 'froststrale',
+      },
+      {
+        type: 'grytkast',
+        pose: 'ryter',
+        windup: 0.8,
+        rounds: [3, 4],
+        spots: [3, 4],
+        interval: 0.8,
+        splash: { sprite: 'istapp', flight: 0.95, radius: 22, leaves: 'vak' },
+      },
+      {
+        type: 'solfjäder',
+        pose: 'spottar',
+        windup: 0.85,
+        count: [6, 7],
+        spread: 92,
+        volleys: [2, 3],
+        volleyGap: 0.65,
+        projectile: { sprite: 'isskarva', speed: 142, halfW: 3, halfH: 4 },
+      },
     ],
   },
 } satisfies Record<string, BossDef>;

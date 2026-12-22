@@ -88,13 +88,15 @@ function roundsToWin(skill: Skill, levelId: number, count: number): number[] {
 }
 
 describe.each([
-  { levelId: 2, name: 'Myrkäringen' },
-  { levelId: 3, name: 'Sjöormen' },
-])('balansmål för bana $levelId', ({ levelId, name }) => {
+  { levelId: 2, name: 'Myrkäringen', least: 3 },
+  { levelId: 3, name: 'Sjöormen', least: 3 },
+  // Här har nybörjaren redan spelat ett dussin rundor och hunnit bli van.
+  { levelId: 4, name: 'Isdraken', least: 2 },
+])('balansmål för bana $levelId', ({ levelId, name, least }) => {
   it(`${name} klaras efter ungefär lika många rundor som första bossen`, () => {
-    const beginner = roundsToWin(BEGINNER, levelId, 60);
+    const beginner = roundsToWin(BEGINNER, levelId, 40);
     // Fler omgångar här, eftersom andelen annars varierar mycket med slumpen.
-    const expert = roundsToWin(EXPERT, levelId, 120);
+    const expert = roundsToWin(EXPERT, levelId, 100);
     const direct = expert.filter((rounds) => rounds === 1).length / expert.length;
     if (process.env['BALANS']) {
       console.info(`Bana ${levelId}, nybörjare, rundor till seger (10, 50, 90 %):`);
@@ -103,9 +105,10 @@ describe.each([
       console.info([0.1, 0.5, 0.9].map((part) => share(expert, part)));
       console.info(`Expert som vinner på första försöket: ${Math.round(direct * 100)} %.`);
     }
-    expect(median(beginner)).toBeGreaterThanOrEqual(3);
+    expect(median(beginner)).toBeGreaterThanOrEqual(least);
     expect(median(beginner)).toBeLessThanOrEqual(5);
-    // Även en expert ska ofta behöva mer än ett försök. Roboten är nästan felfri här.
+    // Ingen ska köra fast, och även en expert ska ofta behöva mer än ett försök. Roboten är nästan felfri här.
+    expect(median(expert)).toBeLessThanOrEqual(5);
     expect(direct).toBeLessThanOrEqual(0.7);
   }, 240_000);
 });

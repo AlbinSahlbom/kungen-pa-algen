@@ -1,5 +1,6 @@
 import { PLAYER } from '../src/config/balance';
 import { builtLevel } from '../src/config/levels';
+import { HOLE } from '../src/config/ice';
 import { FOG } from '../src/config/swamp';
 import { THROW_PATTERNS } from '../src/config/throwing';
 import {
@@ -8,7 +9,8 @@ import {
   type UpgradeId,
   type UpgradeLevels,
 } from '../src/config/upgrades';
-import { currentAttack, dangerZones, warningZones } from '../src/entities/boss';
+import { currentAttack, dangerZones, isAngry, warningZones } from '../src/entities/boss';
+import { pathAhead } from '../src/entities/enemies';
 import { Random } from '../src/systems/random';
 import { damagePerSpira } from '../src/systems/stats';
 import { nextPrice, statsFor } from '../src/systems/upgrades';
@@ -75,12 +77,22 @@ interface Threat {
   halfH: number;
   /** Hinder syns länge i förväg och är lättare att lägga märke till. */
   slow?: boolean;
+  /** Krokig väg, som spelaren ser utprickad på isen. */
+  at?: (seconds: number) => { x: number; y: number };
 }
 
 function threatsIn(world: World): Threat[] {
   const threats: Threat[] = [];
-  world.enemies.each(({ x, y, vx, vy, halfW, halfH, state, homeX, targetY, def }) => {
+  world.enemies.each((enemy) => {
+    const { x, y, vx, vy, halfW, halfH, state, homeX, targetY, def } = enemy;
     if (state === 'gömd') return;
+    if (pathAhead(enemy, 0)) {
+      const copy = { ...enemy };
+      const wait = state === 'varnar' ? enemy.timer : 0;
+      const at = (seconds: number) => pathAhead(copy, Math.max(0, seconds - wait)) ?? copy;
+      threats.push({ x, y, vx, vy, halfW, halfH, at });
+      return;
+    }
     const lunges = def.behaviour.type === 'anfall' || def.behaviour.type === 'hoppar';
     const speed = def.behaviour.type === 'hoppar' ? def.behaviour.leapSpeed : 160;
     if (state === 'varnar' && targetY > y && lunges) {
@@ -106,6 +118,13 @@ function threatsIn(world: World): Threat[] {
     const half = radius * 0.8;
     threats.push({ x, y, vx: 0, vy: world.scrollSpeed, halfW: half, halfH: half, slow: true });
   });
+  world.holes.each(({ x, y, size }) => {
+    // Bara hovarna kan trampa i, så ytan flyttas upp till älgens mitt.
+    const { halfW, halfH } = HOLE.sizes[size];
+    const box = { halfW: halfW - PLAYER.hit.halfW, halfH: halfH + 2 - PLAYER.hit.halfH };
+    const middle = y - HOLE.hoofOffsetY;
+    threats.push({ x, y: middle, vx: 0, vy: world.scrollSpeed, ...box, slow: true });
+  });
   const { boss } = world;
   if (boss) {
     const rushing = currentAttack(boss).type === 'rusning' && boss.state !== 'väntar';
@@ -121,8 +140,23 @@ function threatsIn(world: World): Threat[] {
   }
   if (world.boss) {
     const { boss: owner } = world;
+    const attack = currentAttack(owner);
     for (const { x, y, halfW, halfH } of [...warningZones(owner), ...dangerZones(owner)]) {
-      threats.push({ x, y, vx: 0, vy: 0, halfW, halfH, slow: true });
+      const box = { x, y, vx: 0, vy: 0, halfW, halfH, slow: true };
+      if (attack.type !== 'stråle') {
+        threats.push(box);
+        continue;
+      }
+      // Pilarna visar åt vilket håll strålen glider och hur långt.
+      const pace = attack.speed[isAngry(owner) ? 1 : 0];
+      const wait = owner.state === 'varnar' ? owner.timer : 0;
+      const length = Math.abs(owner.laneEnd - x);
+      const { direction } = owner;
+      const at = (seconds: number) => ({
+        x: x + direction * Math.min(length, Math.max(0, seconds - wait) * pace),
+        y,
+      });
+      threats.push({ ...box, at });
     }
   }
   if (world.fog < 0.5) return threats;
@@ -156,8 +190,9 @@ class Robot {
       this.decide(world);
     }
     const { player } = world;
-    const dx = this.goal.x - player.x;
-    const dy = this.goal.y - player.y;
+    // På hal is bromsar spelaren i tid genom att räkna med att älgen glider vidare.
+    const dx = this.goal.x - player.x - player.slide.x * 0.2;
+    const dy = this.goal.y - player.y - player.slide.y * 0.2;
     const length = Math.hypot(dx, dy);
     const move = length < 3 ? { x: 0, y: 0 } : { x: dx / length, y: dy / length };
     return { move, drag: { x: 0, y: 0 }, horn: this.horn };
@@ -185,8 +220,12 @@ class Robot {
         const py = player.y + (y - player.y) * part;
         for (const threat of threats) {
           if (step > 1 && !threat.slow) continue;
-          const gapX = Math.abs(threat.x + threat.vx * step - px) - threat.halfW - hit.halfW;
-          const gapY = Math.abs(threat.y + threat.vy * step - py) - threat.halfH - hit.halfH;
+          const there = threat.at?.(step) ?? {
+            x: threat.x + threat.vx * step,
+            y: threat.y + threat.vy * step,
+          };
+          const gapX = Math.abs(there.x - px) - threat.halfW - hit.halfW;
+          const gapY = Math.abs(there.y - py) - threat.halfH - hit.halfH;
           if (gapX < 0 && gapY < 0) sum += 100;
           else if (gapX < 10 && gapY < 10) sum += 15;
         }

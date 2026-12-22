@@ -83,6 +83,13 @@ const EFFEKTER: Record<string, Effekt> = {
     { start: 0, langd: 0.3, fran: 1500, till: 260, vag: 'brus', styrka: 0.42, avklang: 0.1 },
     { start: 0.02, langd: 0.2, fran: 210, till: 95, vag: 'triangel', styrka: 0.4, avklang: 0.09 },
   ],
+  isbrott: [
+    0.34,
+    { start: 0, langd: 0.05, fran: 7000, till: 3000, vag: 'brus', styrka: 0.45, avklang: 0.015 },
+    { start: 0.07, langd: 0.05, fran: 6000, till: 2500, vag: 'brus', styrka: 0.35, avklang: 0.015 },
+    { start: 0.12, langd: 0.2, fran: 1900, till: 420, vag: 'brus', styrka: 0.35, avklang: 0.07 },
+    { start: 0.0, langd: 0.12, fran: 1250, till: 480, vag: 'triangel', styrka: 0.3, avklang: 0.04 },
+  ],
   foremal: [
     0.42,
     ...[523, 659, 784, 1047].map((fran, i): Ton => ({

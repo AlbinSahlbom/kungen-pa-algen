@@ -7,10 +7,10 @@ import type { World } from '../../systems/world';
 import { show } from '../sprites';
 import { PoolView } from './PoolView';
 
-type Kind = 'damm' | 'rok' | 'gnista' | 'flisa' | 'stank' | 'droppe';
+type Kind = 'damm' | 'rok' | 'gnista' | 'flisa' | 'stank' | 'droppe' | 'sno' | 'isflisa';
 
 /** Det som yr upp från olika underlag. */
-const SPRAY: Record<Ground, Kind> = { mark: 'damm', vatten: 'droppe' };
+const SPRAY: Record<Ground, Kind> = { mark: 'damm', vatten: 'droppe', is: 'sno' };
 
 interface Particle extends Pooled {
   kind: Kind;
@@ -53,7 +53,9 @@ export class Effekter {
     this.view = new PoolView(scene, this.pool, 46, (image, particle) => {
       const frame = Math.min(FRAMES - 1, Math.floor((particle.age / particle.life) * FRAMES));
       // Flisor snurrar genom sina rutor, resten krymper bort.
-      const shown = particle.kind === 'flisa' ? Math.floor(particle.age * 14) % FRAMES : frame;
+      const shown = particle.kind.endsWith('flisa')
+        ? Math.floor(particle.age * 14) % FRAMES
+        : frame;
       show(image, `${particle.kind}/${shown}`).setPosition(
         Math.round(particle.x),
         Math.round(particle.y),
@@ -75,7 +77,7 @@ export class Effekter {
         this.shake('light');
         break;
       case 'kross':
-        this.burst('flisa', x, y, 12, 130);
+        this.burst(this.spray === 'sno' ? 'isflisa' : 'flisa', x, y, 12, 130);
         this.burst(this.spray, x, y, 6, 60);
         this.shake('light');
         break;
@@ -88,6 +90,10 @@ export class Effekter {
       case 'plask':
         this.burst(sprite === 'stank' ? 'stank' : this.spray, x, y, 16, 120);
         this.shake('light');
+        break;
+      case 'isbrott':
+        this.burst('isflisa', x, y, 6, 70);
+        this.burst('sno', x, y, 6, 60);
         break;
       case 'mynt':
         this.burst('gnista', x, y, 2, 30);

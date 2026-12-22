@@ -18,9 +18,15 @@ import bana3Krontak from './genererat/bana3-krontak.png';
 import bana3Skum from './genererat/bana3-skum.png';
 import bana3Data from './genererat/bana3.json?url';
 import bana3 from './genererat/bana3.png';
+import bana4Mark from './genererat/bana4-mark.png';
+import bana4Kant from './genererat/bana4-kant.png';
+import bana4Krontak from './genererat/bana4-krontak.png';
+import bana4Data from './genererat/bana4.json?url';
+import bana4 from './genererat/bana4.png';
 import grundData from './genererat/grund.json?url';
 import grund from './genererat/grund.png';
 import logotyp from './genererat/logotyp.png';
+import ljudIsbrott from './genererat/ljud-isbrott.wav';
 import ljudKast from './genererat/ljud-kast.wav';
 import ljudTraff from './genererat/ljud-traff.wav';
 import ljudBesegrad from './genererat/ljud-besegrad.wav';
@@ -38,6 +44,7 @@ import ljudSeger from './genererat/ljud-seger.wav';
 import musikBana1 from './genererat/musik-bana1.mp3';
 import musikBana2 from './genererat/musik-bana2.mp3';
 import musikBana3 from './genererat/musik-bana3.mp3';
+import musikBana4 from './genererat/musik-bana4.mp3';
 import musikBoss from './genererat/musik-boss.mp3';
 import musikStall from './genererat/musik-stall.mp3';
 import musikTitel from './genererat/musik-titel.mp3';
@@ -94,6 +101,7 @@ export const ASSET_GROUPS = {
       'ljud-nekad': ljudNekad,
       'ljud-dod': ljudDod,
       'ljud-plask': ljudPlask,
+      'ljud-isbrott': ljudIsbrott,
       'ljud-seger': ljudSeger,
     },
   },
@@ -121,6 +129,15 @@ export const ASSET_GROUPS = {
     },
     audio: { 'musik-bana3': musikBana3 },
     atlases: { bana3: { image: bana3, data: bana3Data } },
+  },
+  bana4: {
+    images: {
+      'bana4-mark': bana4Mark,
+      'bana4-kant': bana4Kant,
+      'bana4-krontak': bana4Krontak,
+    },
+    audio: { 'musik-bana4': musikBana4 },
+    atlases: { bana4: { image: bana4, data: bana4Data } },
   },
 } satisfies Record<string, AssetGroup>;
 

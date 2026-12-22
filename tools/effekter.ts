@@ -32,6 +32,9 @@ export function effekter(): Map<string, Bild> {
     bilder.set(`stank/${i}`, new Duk(7, 7).oval(3, 3, r, r, ['K', 'a', 'b', 'c']));
     bilder.set(`droppe/${i}`, new Duk(7, 7).oval(3, 3, r, r, ['O', 'N', 'M', 'w']));
   });
+  [2, 1.6, 1.2, 0.7].forEach((r, i) => {
+    bilder.set(`sno/${i}`, new Duk(6, 6).oval(2.5, 2.5, r, r, ['N', 'M', 'w', 'w']));
+  });
   [
     ['..Y..', '.YwY.', 'YwwwY', '.YwY.', '..Y..'],
     ['..y..', '..Y..', 'yYwYy', '..Y..', '..y..'],
@@ -43,7 +46,11 @@ export function effekter(): Map<string, Bild> {
     ['..f..', '..d..', '..c..', '..b..'],
     ['...ff', '..dd.', '.cc..', 'bb...'],
     ['.....', 'fdcb.', '.....', '.....'],
-  ].forEach((rader, i) => bilder.set(`flisa/${i}`, new Duk(5, 4).text(rader)));
+  ].forEach((rader, i) => {
+    bilder.set(`flisa/${i}`, new Duk(5, 4).text(rader));
+    const is = { f: 'w', d: 'M', c: 'z', b: 'O' } as const;
+    bilder.set(`isflisa/${i}`, new Duk(5, 4).text(rader, 0, 0, is));
+  });
   bilder.set('hornikon', new Duk(18, 13).text(HORNIKON, 1, 1).kontur());
   return bilder;
 }

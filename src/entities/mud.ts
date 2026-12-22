@@ -1,5 +1,6 @@
 import { DISPLAY } from '../config/display';
 import { MUD, type MudSize } from '../config/swamp';
+import { insideOval } from '../systems/collision';
 import { Pool, type Pooled } from '../systems/pool';
 
 export interface Mud extends Pooled {
@@ -26,8 +27,6 @@ export function moveMud(pool: Pool<Mud>, scrollSpeed: number, dt: number): void 
 /** Sant om punkten ligger i någon gyttjepöl. Pölarna är ovala. */
 export function isInMud(pool: Pool<Mud>, x: number, y: number): boolean {
   return pool.items.some((mud) => {
-    if (!mud.active) return false;
-    const { halfW, halfH } = MUD.sizes[mud.size];
-    return ((x - mud.x) / halfW) ** 2 + ((y - mud.y) / halfH) ** 2 < 1;
+    return mud.active && insideOval({ ...mud, ...MUD.sizes[mud.size] }, x, y);
   });
 }

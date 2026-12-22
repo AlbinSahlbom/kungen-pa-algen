@@ -4,7 +4,7 @@ import { ITEMS } from '../../src/config/items';
 import { LEVELS, builtLevel } from '../../src/config/levels';
 import { heroFrame } from '../../src/scenes/hjalte/HjalteVy';
 import { HERO_FRAMES } from '../../src/scenes/hjalte/lager';
-import { bossFrame, enemyFrame, obstacleFrame } from '../../src/scenes/spel/rutor';
+import { bossFrame, enemyFrame, holeFrame, obstacleFrame } from '../../src/scenes/spel/rutor';
 import { World } from '../../src/systems/world';
 
 const IDLE = { move: { x: 0, y: 0 }, drag: { x: 0, y: 0 }, horn: false };
@@ -34,10 +34,15 @@ describe('bilderna i en hel runda', () => {
       world.enemies.each((enemy) => check(enemyFrame(enemy)));
       world.obstacles.each((obstacle) => check(obstacleFrame(obstacle)));
       world.mud.each((mud) => check(`gyttja/${mud.size}`));
+      world.holes.each((hole) => check(holeFrame(hole)));
       world.splashes.each((splash) => check(splash.sprite));
       world.enemyShots.each((shot) => check(shot.sprite));
       if (world.boss) {
         check(bossFrame(world.boss));
+        for (const attack of world.boss.def.attacks) {
+          if (attack.type === 'svep') check(attack.sprite);
+          if (attack.type === 'stråle') [0, 1].forEach((i) => check(`${attack.sprite}/${i}`));
+        }
         // Lugn första varvet genom attackerna och arg därefter.
         const angry = world.boss.attackIndex >= 3;
         world.boss.health = world.boss.def.health * (angry ? 0.4 : 1);

@@ -1,5 +1,6 @@
 import type { ItemId } from '../config/items';
 import { PLAYER } from '../config/balance';
+import { ICE } from '../config/ice';
 import type { Point } from '../systems/input';
 import { startStats, type Stats } from '../systems/stats';
 
@@ -16,6 +17,8 @@ export interface Player {
   /** Återstående väg till fingret. */
   lag: Point;
   speed: number;
+  /** Farten på hal is, i pixlar per sekund. */
+  slide: Point;
   /** Lägre än 1 när något bromsar, till exempel gyttja. */
   grip: number;
   health: number;
@@ -42,6 +45,7 @@ export function createPlayer(stats: Stats = startStats()): Player {
     vx: 0,
     lag: { x: 0, y: 0 },
     speed: stats.speed,
+    slide: { x: 0, y: 0 },
     grip: 1,
     health: stats.maxHealth,
     hurtTime: 0,
@@ -70,6 +74,41 @@ export function addDrag(player: Player, drag: Point): void {
   }
 }
 
+/** Farten som spelaren vill ha, med tangenter eller finger. */
+function wantedSpeed({ lag, speed }: Player, move: Point): Point {
+  if (move.x !== 0 || move.y !== 0) return { x: move.x * speed, y: move.y * speed };
+  const left = Math.hypot(lag.x, lag.y);
+  if (left === 0) return { x: 0, y: 0 };
+  const pace = Math.min(speed, left * ICE.dragPull);
+  return { x: (lag.x / left) * pace, y: (lag.y / left) * pace };
+}
+
+/** Rörelse på hal is. Farten ändras bara gradvis, så att älgen glider vidare. */
+export function glidePlayer(player: Player, move: Point, dt: number): void {
+  const { slide, lag } = player;
+  const wanted = wantedSpeed(player, move);
+  const change = Math.hypot(wanted.x - slide.x, wanted.y - slide.y);
+  const most = (player.speed / ICE.secondsToFullSpeed) * dt;
+  const part = change > most ? most / change : 1;
+  slide.x += (wanted.x - slide.x) * part;
+  slide.y += (wanted.y - slide.y) * part;
+  const before = { x: player.x, y: player.y };
+  player.x += slide.x * dt;
+  player.y += slide.y * dt;
+  const free = { x: player.x, y: player.y };
+  clampToArea(player);
+  const steered = move.x !== 0 || move.y !== 0;
+  for (const axis of ['x', 'y'] as const) {
+    const stopped = player[axis] !== free[axis];
+    if (stopped) slide[axis] = 0;
+    const left = lag[axis] - (player[axis] - before[axis]);
+    // Den som glider förbi målet glider vidare och dras inte tillbaka.
+    const passed = Math.sign(left) !== Math.sign(lag[axis]);
+    lag[axis] = steered || stopped || passed ? 0 : left;
+  }
+  player.vx = slide.x;
+}
+
 /**
  * Flyttar älgen, aldrig fortare än dess fart, vare sig med tangenter eller finger.
  * Strömmen drar dessutom älgen i sidled.
@@ -95,4 +134,6 @@ export function movePlayer(player: Player, move: Point, dt: number, flow = 0): v
   player.x += flow * dt;
   clampToArea(player);
   player.vx = dt > 0 ? (player.x - before) / dt : 0;
+  player.slide.x = 0;
+  player.slide.y = 0;
 }

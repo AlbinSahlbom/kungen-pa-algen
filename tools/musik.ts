@@ -156,6 +156,35 @@ export const LATAR: readonly Lat[] = [
     },
   },
   {
+    namn: 'bana4',
+    tempo: 132,
+    takt: 6,
+    trummor: 'vals',
+    klang: { melodi: 0.5, stamma: 0.125 },
+    form: [
+      { del: 'a', stamma: false },
+      { del: 'b', stamma: false },
+      { del: 'a', stamma: true, oktav: 1 },
+      { del: 'b', stamma: true },
+    ],
+    delar: {
+      a: {
+        melodi:
+          'A4:1 E5:1 C5:1 E5:1 B4:1 E5:1 | A4:1 E5:1 G4:1 E5:1 F4:2 | ' +
+          'F4:1 C5:1 A4:1 C5:1 G4:1 C5:1 | E4:3 G#4:1 B4:2 | ' +
+          'A4:1 E5:1 C5:1 E5:1 B4:1 E5:1 | A5:2 G5:1 E5:3 | ' +
+          'F5:1 E5:1 D5:1 C5:1 B4:1 G#4:1 | A4:5 -:1',
+        ackord: 'Am Am F E Am C Dm Am',
+      },
+      b: {
+        melodi:
+          'C5:2 D5:1 E5:3 | G5:2 E5:1 D5:3 | C5:2 B4:1 A4:2 C5:1 | B4:4 E4:2 | ' +
+          'F5:2 E5:1 D5:2 F5:1 | E5:2 D5:1 C5:3 | B4:1 C5:1 D5:1 F5:1 E5:1 G#4:1 | A4:6',
+        ackord: 'C G Am Em Dm Am E Am',
+      },
+    },
+  },
+  {
     namn: 'boss',
     tempo: 166,
     takt: 8,

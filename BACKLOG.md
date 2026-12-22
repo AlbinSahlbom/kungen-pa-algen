@@ -295,7 +295,7 @@ Varje bana kräver egen grafik, egen musik, två fiendetyper, sin unika mekanik,
 
 - [x] **F-01 Dimmiga myren och Myrkäringen** (beror på D-09)
 - [x] **F-02 Vilda forsen och Sjöormen** (beror på F-01)
-- [ ] **F-03 Frusna sjön och Isdraken** (beror på F-02)
+- [x] **F-03 Frusna sjön och Isdraken** (beror på F-02)
 
 **STOPP 2:** Ägaren provspelar bana 1–4.
 
@@ -376,3 +376,8 @@ Notera egna val här: datum, val och skäl.
 | 2026-12-22 | Strömmen är alltid högst halva älgens startfart, och pilar och skum visar åt vilket håll den drar | Spelaren ska kunna stå emot och förstå vad som händer. |
 | 2026-12-22 | Sjöormens stjärt sveper tvärs över skärmen på markerade höjder | Första attacken som kräver att man flyttar sig uppåt eller nedåt. |
 | 2026-12-22 | Fiender på senare banor ger mindre guld var för sig än på bana 1 | Annars är alla uppgraderingar köpta redan på bana 3 av 8. Banans guldbonus gäller fortfarande. |
+| 2026-12-22 | På isen tar det 0,4 sekunder att få upp fart eller stanna. Bättre hovar ger även snabbare acceleration. | Halt nog att märkas men fortfarande styrbart, även med fingret. |
+| 2026-12-22 | Vakar syns som sprickor och öppnas alltid ovanför området där älgen kan vara | Isen brister aldrig under spelaren utan förvarning. |
+| 2026-12-22 | Svanens och istrollets väg prickas ut medan de varnar | De rör sig i bågar och studsar, och deras väg gick annars inte att förutse. |
+| 2026-12-22 | Isdrakens stråle är långsammare än älgen och lämnar alltid en säker remsa | Det ska finnas en väg undan även för den som står i ett hörn. |
+| 2026-12-22 | Fiendernas och bossarnas värden på bana 2–4 är satta med simulering. På bana 4 räcker två rundor för en nybörjare. | Mer hälsa gjorde striden mot Isdraken lång utan att bli roligare. |

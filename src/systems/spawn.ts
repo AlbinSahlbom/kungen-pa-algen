@@ -1,5 +1,6 @@
 import { DISPLAY } from '../config/display';
 import type { EnemyId } from '../config/enemies';
+import type { HoleSize } from '../config/ice';
 import type { LevelContent, WaveDef } from '../config/levels';
 import type { ObstacleId } from '../config/obstacles';
 import type { MudSize } from '../config/swamp';
@@ -14,6 +15,7 @@ export type Spawn = { at: number; x: number } & (
   | { kind: 'fiende'; id: EnemyId }
   | { kind: 'hinder'; id: ObstacleId }
   | { kind: 'gyttja'; id: MudSize }
+  | { kind: 'vak'; id: HoleSize }
 );
 
 /** Räknar ut var och när varje fiende i en våg kommer. */
@@ -48,7 +50,11 @@ export function buildTimeline(content: LevelContent): Spawn[] {
     mechanic.type === 'myr'
       ? mechanic.mud.map(({ at, x, size }): Spawn => ({ kind: 'gyttja', id: size, at, x }))
       : [];
-  return [...enemies, ...obstacles, ...mud].sort((a, b) => a.at - b.at);
+  const holes =
+    mechanic.type === 'is'
+      ? mechanic.holes.map(({ at, x, size }): Spawn => ({ kind: 'vak', id: size, at, x }))
+      : [];
+  return [...enemies, ...obstacles, ...mud, ...holes].sort((a, b) => a.at - b.at);
 }
 
 export class Spawner {

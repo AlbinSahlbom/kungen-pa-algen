@@ -4,6 +4,7 @@ import type { EnemyId, ProjectileDef, SplashDef } from '../config/enemies';
 import { COIN, ITEM_EFFECT, ITEM_IDS, ITEMS, type ItemId } from '../config/items';
 import { builtLevel, type BuiltLevel } from '../config/levels';
 import type { ObstacleId } from '../config/obstacles';
+import { HOLE } from '../config/ice';
 import { FLOW } from '../config/river';
 import { FOG, MUD } from '../config/swamp';
 import {
@@ -24,6 +25,7 @@ import {
   type Enemy,
   type EnemySurroundings,
 } from '../entities/enemies';
+import { createHolePool, isInHole, moveHoles, spawnCrack, spawnHole } from '../entities/holes';
 import { tryHorn, updateHorn } from '../entities/horn';
 import { createMudPool, isInMud, moveMud, spawnMud } from '../entities/mud';
 import {
@@ -40,7 +42,13 @@ import {
   moveItems,
   pickItem,
 } from '../entities/pickups';
-import { addDrag, createPlayer, movePlayer, type PlayerControl } from '../entities/player';
+import {
+  addDrag,
+  createPlayer,
+  glidePlayer,
+  movePlayer,
+  type PlayerControl,
+} from '../entities/player';
 import { createProjectilePool, moveProjectiles, throwSpiror } from '../entities/projectiles';
 import { createSplashPool, moveSplashes } from '../entities/splashes';
 import { distanceTo, overlaps, type Box } from './collision';
@@ -66,6 +74,7 @@ export class World {
   readonly enemies = createEnemyPool();
   readonly obstacles = createObstaclePool();
   readonly mud = createMudPool();
+  readonly holes = createHolePool();
   readonly splashes = createSplashPool();
   readonly coins = createCoinPool();
   readonly items = createItemPool();
@@ -171,6 +180,7 @@ export class World {
       for (const spawn of this.spawner.until(this.stageTime)) {
         if (spawn.kind === 'fiende') this.addEnemy(spawn.id, spawn.x);
         else if (spawn.kind === 'hinder') this.addObstacle(spawn.id, spawn.x);
+        else if (spawn.kind === 'vak') spawnCrack(this.holes, spawn.id, spawn.x);
         else spawnMud(this.mud, spawn.id, spawn.x);
       }
       if (this.stageTime < content.seconds) return;
@@ -271,13 +281,18 @@ export class World {
     this.collect();
   }
 
-  /** Gyttja, dimma och grytor som landar. */
+  /** Gyttja, vakar, ström, dimma och sådant som landar på marken. */
   private updateGround(dt: number): void {
     const { player } = this;
     moveMud(this.mud, this.scrollSpeed, dt);
     const stuck = isInMud(this.mud, player.x, player.y + MUD.hoofOffsetY);
     if (stuck && player.grip === 1) this.emit('gyttja', player.x, player.y + MUD.hoofOffsetY);
     player.grip = stuck ? MUD.speedFactor : 1;
+
+    for (const { x, y } of moveHoles(this.holes, this.scrollSpeed, dt)) this.emit('isbrott', x, y);
+    if (isInHole(this.holes, player.x, player.y + HOLE.hoofOffsetY)) {
+      this.hurtPlayer(START.obstacleDamage * this.stats.obstacleDamageFactor);
+    }
 
     const turn = FLOW.changePerSecond * dt;
     this.flow += Math.min(turn, Math.max(-turn, this.wantedFlow() - this.flow));
@@ -287,6 +302,7 @@ export class World {
     for (const { x, y, radius, leaves } of moveSplashes(this.splashes, this.scrollSpeed, dt)) {
       this.emit('plask', x, y, { sprite: leaves === 'gyttja' ? 'stank' : 'skvätt' });
       if (leaves === 'gyttja') spawnMud(this.mud, 'liten', x, y);
+      if (leaves === 'vak') spawnHole(this.holes, 'liten', x, y);
       if (distanceTo(this.playerBox, x, y) < radius) this.hurtPlayer(START.enemyDamage);
     }
   }
@@ -390,7 +406,8 @@ export class World {
 
   private updatePlayer(dt: number, control: WorldControl): void {
     const { player } = this;
-    movePlayer(player, control.move, dt, this.flow);
+    if (this.level?.content.ground === 'is') glidePlayer(player, control.move, dt);
+    else movePlayer(player, control.move, dt, this.flow);
     player.invulnerable = Math.max(0, player.invulnerable - dt);
     player.hurtTime = Math.max(0, player.hurtTime - dt);
     for (const id of ITEM_IDS) player.effects[id] = Math.max(0, player.effects[id] - dt);

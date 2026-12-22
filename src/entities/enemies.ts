@@ -2,6 +2,7 @@ import { DISPLAY } from '../config/display';
 import {
   ENEMIES,
   type Behaviour,
+  type BounceBehaviour,
   type ChargeBehaviour,
   type ChaseBehaviour,
   type DiverBehaviour,
@@ -12,9 +13,15 @@ import {
   type ProjectileDef,
   type ShooterBehaviour,
   type SplashDef,
+  type SwoopBehaviour,
 } from '../config/enemies';
 import { Pool, type Pooled } from '../systems/pool';
+import type { Point } from '../systems/input';
 import type { Random } from '../systems/random';
+
+/** Avstånd från skärmens kant där glidande fiender studsar, och där en störtdykning slutar. */
+const BOUNCE_EDGE = 26;
+const SWOOP_EDGE = 46;
 
 export type EnemyState = 'framåt' | 'väntar' | 'varnar' | 'anfaller' | 'lämnar' | 'gömd';
 
@@ -36,6 +43,9 @@ export interface Enemy extends Pooled {
   homeX: number;
   targetY: number;
   shotsLeft: number;
+  /** Där den pågående dykningen började. */
+  fromX: number;
+  fromY: number;
   /** Vilken hornstöt som senast träffade. */
   hornCount: number;
   /** Tid sedan senaste träff, för träffblinkning. */
@@ -69,6 +79,8 @@ export function createEnemyPool(): Pool<Enemy> {
     homeX: 0,
     targetY: 0,
     shotsLeft: 0,
+    fromX: 0,
+    fromY: 0,
     hornCount: 0,
     sinceHit: 0,
   }));
@@ -83,6 +95,8 @@ function stopRange(behaviour: Behaviour): readonly [number, number] {
   switch (behaviour.type) {
     case 'skytt':
     case 'kastare':
+    case 'studsar':
+    case 'störtdyker':
       return behaviour.stopY;
     case 'dyker':
     case 'hoppar':
@@ -103,6 +117,8 @@ function attacksIn(behaviour: Behaviour): number {
       return behaviour.dives;
     case 'hoppar':
       return behaviour.leaps;
+    case 'störtdyker':
+      return behaviour.swoops;
     default:
       return 1;
   }
@@ -299,11 +315,113 @@ function leap(enemy: Enemy, act: LeapBehaviour, around: EnemySurroundings): void
   }
 }
 
+/** Farten när ett istroll börjar glida mot platsen där spelaren var. */
+function slideSpeed({ x, y, homeX, targetY }: Enemy, act: BounceBehaviour) {
+  const { vx } = aim({ x, y }, { x: homeX, y: targetY }, act.slideSpeed);
+  const side = vx === 0 ? 1 : Math.sign(vx);
+  const sideways = side * Math.max(act.minSideSpeed, Math.abs(vx));
+  return { vx: sideways, vy: Math.sqrt(act.slideSpeed ** 2 - sideways ** 2) };
+}
+
+function bounce(enemy: Enemy, act: BounceBehaviour, around: EnemySurroundings): void {
+  if (enemy.state === 'framåt') {
+    if (enemy.y < enemy.targetY) return;
+    enemy.state = 'varnar';
+    enemy.timer = act.windup;
+    enemy.vx = away(enemy, around, act.dodge);
+    enemy.vy = 0;
+    enemy.homeX = around.target.x;
+    enemy.targetY = Math.max(around.target.y, enemy.y + 60);
+    around.warn(enemy);
+  } else if (enemy.state === 'varnar' && enemy.timer <= 0) {
+    enemy.state = 'anfaller';
+    Object.assign(enemy, slideSpeed(enemy, act));
+  } else if (enemy.state === 'anfaller') {
+    if (enemy.x < BOUNCE_EDGE) enemy.vx = Math.abs(enemy.vx);
+    if (enemy.x > DISPLAY.width - BOUNCE_EDGE) enemy.vx = -Math.abs(enemy.vx);
+  }
+}
+
+/** Platsen i en båge som går genom målet halvvägs. `part` går från 0 till 1. */
+function onArc(from: number, through: number, to: number, part: number): number {
+  const control = 2 * through - (from + to) / 2;
+  const rest = 1 - part;
+  return rest * rest * from + 2 * rest * part * control + part * part * to;
+}
+
+/** Var i sin dykning en svan är. Den slutar på andra sidan, på samma höjd som den började. */
+function swoopPoint({ fromX, fromY, homeX, targetY }: Enemy, part: number): Point {
+  const endX = fromX < DISPLAY.width / 2 ? DISPLAY.width - SWOOP_EDGE : SWOOP_EDGE;
+  return { x: onArc(fromX, homeX, endX, part), y: onArc(fromY, targetY, fromY, part) };
+}
+
+/**
+ * Var en fiende med krokig väg är om en stund, räknat från att anfallet börjar eller från nu
+ * om det redan pågår. Null för andra fiender.
+ */
+export function pathAhead(enemy: Enemy, seconds: number): Point | null {
+  const { behaviour: act } = enemy.def;
+  const { state, x, y } = enemy;
+  if (state !== 'varnar' && state !== 'anfaller') return null;
+  if (act.type === 'störtdyker') {
+    if (state === 'varnar') {
+      return swoopPoint({ ...enemy, fromX: x, fromY: y }, Math.min(1, seconds / act.seconds));
+    }
+    return swoopPoint(enemy, Math.min(1, 1 - (enemy.timer - seconds) / act.seconds));
+  }
+  if (act.type === 'studsar') {
+    const { vx, vy } = state === 'varnar' ? slideSpeed(enemy, act) : enemy;
+    // Studsarna fås genom att vika den raka vägen fram och tillbaka mellan kanterna.
+    const width = DISPLAY.width - BOUNCE_EDGE * 2;
+    const straight = (x - BOUNCE_EDGE + vx * seconds) / (width * 2);
+    const folded = (straight - Math.floor(straight)) * width * 2;
+    return { x: BOUNCE_EDGE + (folded > width ? width * 2 - folded : folded), y: y + vy * seconds };
+  }
+  return null;
+}
+
+function swoop(enemy: Enemy, act: SwoopBehaviour, around: EnemySurroundings, dt: number): void {
+  if (enemy.state === 'framåt' && enemy.y < enemy.targetY) return;
+  if (enemy.state === 'anfaller') {
+    const part = Math.min(1, 1 - enemy.timer / act.seconds);
+    const { x, y } = swoopPoint(enemy, part);
+    enemy.vx = (x - enemy.x) / dt;
+    enemy.vy = (y - enemy.y) / dt;
+    if (part < 1) return;
+    enemy.shotsLeft -= 1;
+    if (enemy.shotsLeft <= 0) {
+      enemy.state = 'lämnar';
+      enemy.vx = 0;
+      enemy.vy = -act.speed;
+      return;
+    }
+  }
+  if (enemy.state === 'varnar') {
+    if (enemy.timer > 0) return;
+    enemy.state = 'anfaller';
+    enemy.timer = act.seconds;
+    enemy.fromX = enemy.x;
+    enemy.fromY = enemy.y;
+    return;
+  }
+  if (enemy.state === 'lämnar') return;
+  enemy.state = 'varnar';
+  enemy.timer = act.windup;
+  enemy.vx = away(enemy, around, act.dodge);
+  enemy.vy = 0;
+  // Målet låses redan nu, så att spelaren hinner flytta sig.
+  enemy.homeX = around.target.x;
+  enemy.targetY = around.target.y;
+  around.warn(enemy);
+}
+
 function think(enemy: Enemy, act: Behaviour, around: EnemySurroundings, dt: number): void {
   if (act.type === 'anfall') charge(enemy, act, around);
   else if (act.type === 'skytt' || act.type === 'kastare') shooter(enemy, act, around);
   else if (act.type === 'förföljer') chase(enemy, act, around, dt);
   else if (act.type === 'hoppar') leap(enemy, act, around);
+  else if (act.type === 'studsar') bounce(enemy, act, around);
+  else if (act.type === 'störtdyker') swoop(enemy, act, around, dt);
   else dive(enemy, act, around);
 }
 

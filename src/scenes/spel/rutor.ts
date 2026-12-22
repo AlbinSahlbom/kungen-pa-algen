@@ -1,5 +1,7 @@
 import type { Enemy } from '../../entities/enemies';
 import { currentAttack, type Boss } from '../../entities/boss';
+import { HOLE } from '../../config/ice';
+import type { Hole } from '../../entities/holes';
 import type { Obstacle } from '../../entities/obstacles';
 
 const STEPS_PER_SECOND = 9;
@@ -23,6 +25,12 @@ export function obstacleFrame({ def, rollSpeed, y }: Obstacle): string {
   return `${def.sprite}/${rollSpeed > 0 ? Math.floor(Math.abs(y) / 8) % 2 : 0}`;
 }
 
+/** Sprickorna växer strax innan isen brister. */
+export function holeFrame({ size, open, y }: Hole): string {
+  if (open) return `vak/${size}/oppen`;
+  return `vak/${size}/spricka${y > HOLE.openY - HOLE.growBefore ? 1 : 0}`;
+}
+
 export function bossFrame(boss: Boss): string {
   const { sprite, idle, walk } = boss.def;
   const attack = currentAttack(boss);
@@ -33,8 +41,10 @@ export function bossFrame(boss: Boss): string {
   return `${sprite}/${walk[Math.floor(Math.abs(boss.y) / 14) % 2] ?? walk[0]}`;
 }
 
-/** Hoppande fiender vrids i riktningen de hoppar. Bilden är ritad med nosen nedåt. */
+const TURNING: readonly string[] = ['hoppar', 'studsar', 'störtdyker'];
+
+/** Fiender som hoppar, glider eller dyker vrids i färdriktningen. Bilden är ritad med nosen nedåt. */
 export function enemyRotation({ def, state, vx, vy }: Enemy): number {
-  if (def.behaviour.type !== 'hoppar' || state !== 'anfaller') return 0;
+  if (!TURNING.includes(def.behaviour.type) || state !== 'anfaller') return 0;
   return Math.atan2(-vx, vy);
 }

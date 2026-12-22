@@ -13,7 +13,7 @@ export interface SplashDef {
   flight: number;
   radius: number;
   /** Vad som blir kvar på marken. */
-  leaves?: 'gyttja';
+  leaves?: 'gyttja' | 'vak';
 }
 
 /** Springer nedåt, stannar till som varning och kastar sig mot platsen där spelaren var. */
@@ -98,13 +98,39 @@ export interface LobberBehaviour {
   splash: SplashDef;
 }
 
+/** Kastar sig på magen och glider snett över isen. Studsar mot kanterna tills den är förbi. */
+export interface BounceBehaviour {
+  type: 'studsar';
+  speed: number;
+  stopY: readonly [number, number];
+  windup: number;
+  dodge: number;
+  slideSpeed: number;
+  /** Farten i sidled är aldrig lägre än så här, så att den alltid hinner studsa. */
+  minSideSpeed: number;
+}
+
+/** Störtdyker i en båge genom platsen där spelaren var, och upp på andra sidan. */
+export interface SwoopBehaviour {
+  type: 'störtdyker';
+  speed: number;
+  stopY: readonly [number, number];
+  windup: number;
+  dodge: number;
+  /** Tid för en hel dykning, från höjden ner till spelaren och upp igen. */
+  seconds: number;
+  swoops: number;
+}
+
 export type Behaviour =
   | ChargeBehaviour
   | ShooterBehaviour
   | ChaseBehaviour
   | DiverBehaviour
   | LeapBehaviour
-  | LobberBehaviour;
+  | LobberBehaviour
+  | BounceBehaviour
+  | SwoopBehaviour;
 
 export interface EnemyDef {
   name: string;
@@ -227,6 +253,40 @@ export const ENEMIES = {
       dodge: 26,
       throws: 3,
       splash: { sprite: 'stenblock', flight: 0.95, radius: 25 },
+    },
+  },
+  istroll: {
+    name: 'Istroll',
+    sprite: 'istroll',
+    health: 200,
+    halfW: 10,
+    halfH: 11,
+    gold: 12,
+    behaviour: {
+      type: 'studsar',
+      speed: 140,
+      stopY: [50, 105],
+      windup: 0.8,
+      dodge: 30,
+      slideSpeed: 205,
+      minSideSpeed: 85,
+    },
+  },
+  svan: {
+    name: 'Arg svan',
+    sprite: 'svan',
+    health: 155,
+    halfW: 8,
+    halfH: 8,
+    gold: 10,
+    behaviour: {
+      type: 'störtdyker',
+      speed: 150,
+      stopY: [44, 78],
+      windup: 0.75,
+      dodge: 22,
+      seconds: 2,
+      swoops: 2,
     },
   },
 } satisfies Record<string, EnemyDef>;

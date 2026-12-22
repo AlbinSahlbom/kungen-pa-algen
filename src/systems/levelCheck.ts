@@ -2,6 +2,7 @@ import { PLAYER, START } from '../config/balance';
 import { BOSSES, type BossDef } from '../config/bosses';
 import { DISPLAY } from '../config/display';
 import { ENEMIES, type EnemyDef } from '../config/enemies';
+import { HOLE } from '../config/ice';
 import { FLOW } from '../config/river';
 import { MUD } from '../config/swamp';
 import type { BuiltLevel, LevelContent } from '../config/levels';
@@ -11,11 +12,16 @@ import { buildTimeline } from './spawn';
 /** Farliga attacker ska synas minst så här länge i förväg. */
 export const MIN_WARNING = 0.6;
 
+/** På hal is går en del av tiden åt till att få upp fart och stanna. */
+function speedPartOn({ ground }: LevelContent): number {
+  return ground === 'is' ? 0.45 : 0.6;
+}
+
 /**
  * Kontrollerar att en älg med startfart kan ta sig förbi alla hinder utan hornstöt.
  * Bara en del av farten räknas, så att det finns marginal för reaktionstid.
  */
-export function hasSafePath(content: LevelContent, speedPart = 0.6): boolean {
+export function hasSafePath(content: LevelContent, speedPart = speedPartOn(content)): boolean {
   const { left, right } = PLAYER.area;
   const cell = 2;
   const cells = Math.floor((right - left) / cell) + 1;
@@ -34,18 +40,23 @@ export function hasSafePath(content: LevelContent, speedPart = 0.6): boolean {
         half: def.halfW + PLAYER.hit.halfW,
       };
     });
+  /** När en fläck på marken passerar under älgens hovar. */
+  const underHooves = (at: number, x: number, size: { halfW: number; halfH: number }) => {
+    const { halfW, halfH } = size;
+    const arrive = PLAYER.startY + MUD.hoofOffsetY + halfH + 2;
+    return {
+      from: at + (arrive - halfH) / content.scrollSpeed,
+      to: at + (arrive + halfH) / content.scrollSpeed,
+      x,
+      half: halfW,
+    };
+  };
   const puddles = timeline
     .filter((spawn) => spawn.kind === 'gyttja')
-    .map(({ at, x, id }) => {
-      const { halfW, halfH } = MUD.sizes[id];
-      const arrive = PLAYER.startY + MUD.hoofOffsetY + halfH + 2;
-      return {
-        from: at + (arrive - halfH) / content.scrollSpeed,
-        to: at + (arrive + halfH) / content.scrollSpeed,
-        x,
-        half: halfW,
-      };
-    });
+    .map(({ at, x, id }) => underHooves(at, x, MUD.sizes[id]));
+  const holes = timeline
+    .filter((spawn) => spawn.kind === 'vak')
+    .map(({ at, x, id }) => underHooves(at, x, HOLE.sizes[id]));
   const { mechanic } = content;
   const strong =
     mechanic.type === 'fors'
@@ -56,7 +67,7 @@ export function hasSafePath(content: LevelContent, speedPart = 0.6): boolean {
   const dt = cell / (START.speed * speedPart);
   for (let time = 0; time < content.seconds + 10; time += dt) {
     const now = ({ from, to }: { from: number; to: number }): boolean => from <= time && time <= to;
-    const blocking = rows.filter(now);
+    const blocking = [...rows, ...holes].filter(now);
     const wet = puddles.filter(now);
     // I gyttja hinner älgen bara flytta sig vissa steg.
     const slowStep = steps++ % everyOther !== 0;
@@ -115,6 +126,11 @@ export function levelProblems(level: BuiltLevel): string[] {
     for (const { from, to, push } of content.mechanic.currents) {
       expect(from < to && to <= content.seconds, `ström vid ${from} s`);
       expect(Math.abs(push) <= START.speed * 0.5, `för stark ström vid ${from} s`);
+    }
+  }
+  if (content.mechanic.type === 'is') {
+    for (const { at, x } of content.mechanic.holes) {
+      expect(at >= 0 && at < content.seconds && inside(x), `vak vid ${at} s`);
     }
   }
   expect(hasSafePath(content), 'ingen säker väg genom hindren');

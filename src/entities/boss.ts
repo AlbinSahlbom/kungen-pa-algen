@@ -1,6 +1,7 @@
 import {
   BOSS_FIGHT,
   BOSSES,
+  type BeamAttack,
   type BossAttack,
   type BossDef,
   type BossId,
@@ -39,6 +40,9 @@ export interface Boss {
   spin: number;
   /** Höjderna som svepet gäller. */
   bands: number[];
+  /** Var strålen stannar, och hållet som den glider åt. */
+  laneEnd: number;
+  direction: 1 | -1;
   hornCount: number;
   sinceHit: number;
 }
@@ -71,6 +75,8 @@ export function createBoss(id: BossId): Boss {
     repeatsLeft: 0,
     spin: 0,
     bands: [],
+    laneEnd: 0,
+    direction: 1,
     hornCount: 0,
     sinceHit: 10,
   };
@@ -187,9 +193,24 @@ export function warningZones(boss: Boss): Box[] {
 
 function zones(boss: Boss): Box[] {
   const attack = currentAttack(boss);
+  if (attack.type === 'stråle') {
+    const top = boss.y + boss.halfH;
+    const halfH = (DISPLAY.height - top) / 2;
+    return [{ x: boss.laneX, y: top + halfH, halfW: attack.halfW, halfH }];
+  }
   if (attack.type !== 'svep') return [];
   const halfW = DISPLAY.width / 2;
   return boss.bands.map((y) => ({ x: halfW, y, halfW, halfH: attack.halfH }));
+}
+
+/** Strålen börjar vid spelaren och glider åt den sida där det finns mest plats. */
+function aimBeam(boss: Boss, { halfW, safe }: BeamAttack, around: BossSurroundings): void {
+  const { left, right } = PLAYER.area;
+  boss.laneX = Math.min(right, Math.max(left, around.target.x));
+  boss.direction = boss.laneX < (left + right) / 2 ? 1 : -1;
+  const behind = boss.direction === 1 ? boss.laneX - left : right - boss.laneX;
+  const strip = halfW + (behind < safe.wide ? safe.wide : safe.narrow);
+  boss.laneEnd = boss.direction === 1 ? right - strip : left + strip;
 }
 
 /** Låser attackens mål redan när varningen börjar, så att spelaren hinner undan. */
@@ -199,6 +220,7 @@ function startWarning(boss: Boss, around: BossSurroundings): void {
   boss.timer = attack.windup;
   const { edge } = BOSS_FIGHT;
   boss.laneX = Math.min(DISPLAY.width - edge, Math.max(edge, around.target.x));
+  if (attack.type === 'stråle') aimBeam(boss, attack, around);
   if (attack.type === 'svep') boss.bands = chooseBands(boss, attack, around);
   around.warn(boss);
 }
@@ -219,6 +241,8 @@ function repeats(boss: Boss, attack: BossAttack): number {
       return attack.ticks[mood];
     case 'svep':
       return attack.sweeps[mood];
+    case 'stråle':
+      return attack.beams[mood];
   }
 }
 
@@ -240,6 +264,15 @@ function continueAttack(
     boss.x = DISPLAY.width / 2;
     boss.age = 0;
     boss.state = 'återvänder';
+    return;
+  }
+  if (attack.type === 'stråle') {
+    boss.laneX += attack.speed[isAngry(boss) ? 1 : 0] * boss.direction * dt;
+    boss.x = boss.laneX;
+    if ((boss.laneEnd - boss.laneX) * boss.direction > 0) return;
+    boss.repeatsLeft -= 1;
+    if (boss.repeatsLeft > 0) startWarning(boss, around);
+    else rest(boss);
     return;
   }
   if (boss.timer > 0) return;
@@ -301,7 +334,7 @@ export function updateBoss(boss: Boss, around: BossSurroundings, dt: number): vo
       startWarning(boss, around);
       return;
     case 'varnar':
-      if (attack.type === 'rusning') {
+      if (attack.type === 'rusning' || attack.type === 'stråle') {
         // Ställer sig i filen som markeras på marken.
         boss.x += (boss.laneX - boss.x) * Math.min(1, dt * 7);
       }

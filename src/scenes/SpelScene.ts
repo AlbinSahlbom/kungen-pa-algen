@@ -26,7 +26,8 @@ import { GrytVy } from './spel/GrytVy';
 import { BossVy } from './spel/BossVy';
 import { Effekter } from './spel/Effekter';
 import { Skylt } from './spel/Skylt';
-import { enemyFrame, enemyRotation, obstacleFrame } from './spel/rutor';
+import { enemyFrame, enemyRotation, holeFrame, obstacleFrame } from './spel/rutor';
+import { VagVy } from './spel/VagVy';
 import { Hud, PAUSE_ZONE } from './spel/Hud';
 import { PoolView } from './spel/PoolView';
 
@@ -88,6 +89,9 @@ export class SpelScene extends Phaser.Scene {
       new PoolView(this, this.world.mud, 5, (image, mud) => {
         show(image, `gyttja/${mud.size}`).setPosition(mud.x, Math.round(mud.y));
       }),
+      new PoolView(this, this.world.holes, 6, (image, hole) => {
+        show(image, holeFrame(hole)).setPosition(hole.x, Math.round(hole.y));
+      }),
       new PoolView(this, this.world.coins, 25, (image, coin) => {
         show(image, `mynt/${Math.floor(coin.age * 8) % 4}`)
           .setPosition(coin.x, coin.y)
@@ -111,6 +115,7 @@ export class SpelScene extends Phaser.Scene {
     ];
     this.bossView = new BossVy(this);
     this.splashView = new GrytVy(this, this.world.splashes);
+    this.views.push(new VagVy(this, this.world.enemies));
     this.fogView = new DimVy(this);
     this.flowView = new StromVy(this);
     this.effects = new Effekter(this, () => app().save.data.settings.shake);

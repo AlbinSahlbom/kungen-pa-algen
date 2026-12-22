@@ -2,6 +2,7 @@ import type { AssetGroupId } from '../assets/manifest';
 import type { MusicId } from './audio';
 import type { BossId } from './bosses';
 import type { EnemyId } from './enemies';
+import type { HoleSize } from './ice';
 import type { ObstacleId } from './obstacles';
 import type { MudSize } from './swamp';
 
@@ -48,6 +49,12 @@ export interface Current {
   push: number;
 }
 
+export interface HolePatch {
+  at: number;
+  x: number;
+  size: HoleSize;
+}
+
 export type Mechanic =
   | { type: 'stockar' }
   | {
@@ -62,10 +69,11 @@ export type Mechanic =
       currents: readonly Current[];
       /** Under bossen växlar strömmen håll så här ofta, i sekunder, med den här styrkan. */
       bossCurrent: { every: number; push: number };
-    };
+    }
+  | { type: 'is'; holes: readonly HolePatch[] };
 
 /** Vad älgen rör sig på. Styr hur den ser ut och vad som stänker om den. */
-export type Ground = 'mark' | 'vatten';
+export type Ground = 'mark' | 'vatten' | 'is';
 
 export interface LevelContent {
   assets: AssetGroupId;
@@ -308,11 +316,94 @@ const VILDA_FORSEN: LevelContent = {
   ],
 };
 
+const hole = (at: number, x: number, size: HoleSize = 'stor'): HolePatch => ({ at, x, size });
+
+const FRUSNA_SJON: LevelContent = {
+  assets: 'bana4',
+  music: 'bana4',
+  ground: 'is',
+  seconds: 120,
+  scrollSpeed: 66,
+  mechanic: {
+    type: 'is',
+    holes: [
+      hole(4, 80),
+      hole(11, 170),
+      hole(16, 60, 'liten'),
+      hole(20, 120),
+      hole(27, 190),
+      hole(28, 75, 'liten'),
+      hole(35, 100),
+      hole(40, 175, 'liten'),
+      hole(45, 60),
+      hole(46, 150, 'liten'),
+      hole(53, 185),
+      hole(58, 110),
+      hole(64, 60),
+      hole(65, 180, 'liten'),
+      hole(71, 135),
+      hole(76, 70, 'liten'),
+      hole(81, 185),
+      hole(82, 100, 'liten'),
+      hole(88, 60),
+      hole(93, 150),
+      hole(98, 85, 'liten'),
+      hole(99, 190),
+      hole(105, 120),
+      hole(110, 55),
+      hole(111, 175, 'liten'),
+      hole(116, 115),
+    ],
+  },
+  boss: 'isdraken',
+  waves: [
+    wave(1.5, 'svan', 1, 'rad', 70),
+    wave(6, 'istroll', 1, 'rad'),
+    wave(12, 'svan', 2, 'sidor'),
+    wave(19, 'istroll', 2, 'rad'),
+    wave(26, 'svan', 2, 'rad'),
+    wave(33, 'istroll', 2, 'kolumn', 160),
+    wave(40, 'svan', 3, 'sidor'),
+    wave(47, 'istroll', 2, 'rad'),
+    wave(54, 'svan', 2, 'kolumn', 70),
+    wave(58, 'istroll', 1, 'rad', 170),
+    wave(64, 'istroll', 3, 'v'),
+    wave(71, 'svan', 3, 'rad'),
+    wave(78, 'istroll', 2, 'sidor'),
+    wave(82, 'svan', 2, 'sidor'),
+    wave(89, 'istroll', 3, 'rad'),
+    wave(96, 'svan', 4, 'sidor'),
+    wave(103, 'istroll', 3, 'kolumn', 120),
+    wave(108, 'svan', 2, 'rad'),
+    wave(113, 'istroll', 3, 'v'),
+  ],
+  obstacles: [
+    row(8, 'isblock', 60, 110),
+    row(14, 'frusenstock', 185),
+    row(23, 'isblock', 170),
+    row(31, 'frusenstock', 55),
+    row(38, 'isblock', 60, 175),
+    row(43, 'frusenstock', 120),
+    row(49, 'isblock', 90, 190),
+    row(55, 'frusenstock', 55),
+    row(61, 'isblock', 160),
+    row(68, 'frusenstock', 185),
+    row(73, 'isblock', 55),
+    row(79, 'frusenstock', 120),
+    row(85, 'isblock', 55, 165),
+    row(91, 'frusenstock', 185),
+    row(96, 'isblock', 120),
+    row(102, 'frusenstock', 55),
+    row(107, 'isblock', 190),
+    row(113, 'frusenstock', 120),
+  ],
+};
+
 export const LEVELS: readonly LevelDef[] = [
   { id: 1, name: 'Granskogen', goldFactor: 1, content: GRANSKOGEN },
   { id: 2, name: 'Dimmiga myren', goldFactor: 1.25, content: DIMMIGA_MYREN },
   { id: 3, name: 'Vilda forsen', goldFactor: 1.5, content: VILDA_FORSEN },
-  { id: 4, name: 'Frusna sjön', goldFactor: 1.75, content: null },
+  { id: 4, name: 'Frusna sjön', goldFactor: 1.75, content: FRUSNA_SJON },
   { id: 5, name: 'Övergivna gruvan', goldFactor: 2, content: null },
   { id: 6, name: 'Norrskensfjället', goldFactor: 2.25, content: null },
   { id: 7, name: 'Trollberget', goldFactor: 2.5, content: null },

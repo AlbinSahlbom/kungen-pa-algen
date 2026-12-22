@@ -91,6 +91,8 @@ export const BOSS_FIGHT = {
   /** Tid för varningen innan bossen kommer in. */
   introTime: 2,
   enterSpeed: 70,
+  /** Kortaste tid mellan träffblinkningar, så att bossen inte blinkar oavbrutet. */
+  flashGap: 0.35,
   /** Så långt från kanterna hålls bossen under en rusning. */
   edge: 34,
   /** Tid att plocka guld efter segern. */

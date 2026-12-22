@@ -17,10 +17,10 @@ export const START = {
 export const PLAYER = {
   startX: DISPLAY.width / 2,
   startY: 320,
-  /** Spelaren rör sig i de nedre två tredjedelarna av skärmen. */
+  /** Spelaren rör sig i de nedre två tredjedelarna av skärmen, mellan träden i kanterna. */
   area: {
-    left: 16,
-    right: DISPLAY.width - 16,
+    left: 30,
+    right: DISPLAY.width - 30,
     top: Math.ceil(DISPLAY.height / 3) + 20,
     bottom: DISPLAY.height - 30,
   },

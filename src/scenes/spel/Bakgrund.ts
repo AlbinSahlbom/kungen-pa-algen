@@ -20,7 +20,7 @@ export class Bakgrund {
   constructor(scene: Phaser.Scene, assets: AssetGroupId) {
     this.scene = scene;
     this.add(`${assets}-mark`, SCROLL.layers.ground, 0);
-    this.add(`${assets}-kant`, SCROLL.layers.edge, 50);
+    this.add(`${assets}-kant`, SCROLL.layers.edge, 12);
     this.add(`${assets}-krontak`, SCROLL.layers.canopy, 90, CANOPY_ALPHA);
   }
 

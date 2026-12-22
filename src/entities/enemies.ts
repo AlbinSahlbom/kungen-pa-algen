@@ -156,7 +156,7 @@ function think(enemy: Enemy, act: Behaviour, around: EnemySurroundings): void {
 }
 
 export function updateEnemies(pool: Pool<Enemy>, around: EnemySurroundings, dt: number): void {
-  const edge = 26;
+  const edge = 32;
   pool.each((enemy) => {
     enemy.age += dt;
     enemy.timer -= dt;

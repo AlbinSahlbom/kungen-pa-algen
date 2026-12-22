@@ -85,7 +85,7 @@ export function moveCoins(
   scrollSpeed: number,
   dt: number,
 ): void {
-  const edge = 24;
+  const edge = 34;
   pool.each((coin) => {
     coin.age += dt;
     if (coin.pulled) {

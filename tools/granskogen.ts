@@ -111,7 +111,7 @@ function kant(): Duk {
     const bredd = 34 + Math.floor(brus(i, 1, 40) * 14);
     const bild = gran(bredd, Math.round(bredd * 1.55), i);
     const ut = brus(i, 2, 40) * 12;
-    const x = vanster ? -bredd * 0.5 - ut + 12 : w - bredd * 0.5 + ut - 14;
+    const x = vanster ? -bredd * 0.5 - ut + 7 : w - bredd * 0.5 + ut - 9;
     trad.push({ x: Math.round(x), y: Math.round((i / 18) * h + brus(i, 3, 40) * 10), bild });
   }
   // Träd längre ner på skärmen står framför dem ovanför.

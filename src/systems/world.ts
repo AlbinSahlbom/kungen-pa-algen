@@ -157,7 +157,7 @@ export class World {
   private damageBoss(boss: Boss, damage: number): void {
     if (!isVulnerable(boss)) return;
     boss.health = Math.max(0, boss.health - damage);
-    boss.sinceHit = 0;
+    if (boss.sinceHit > BOSS_FIGHT.flashGap) boss.sinceHit = 0;
     if (boss.health > 0) {
       this.emit('bossTräff', boss.x, boss.y);
       return;

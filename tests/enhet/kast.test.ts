@@ -4,7 +4,7 @@ import { THROW_PATTERNS } from '../../src/config/throwing';
 import { startStats } from '../../src/systems/stats';
 import { World } from '../../src/systems/world';
 
-const IDLE = { move: { x: 0, y: 0 }, drag: { x: 0, y: 0 } };
+const IDLE = { move: { x: 0, y: 0 }, drag: { x: 0, y: 0 }, horn: false };
 
 function thrown(world: World, seconds: number): number {
   let count = 0;

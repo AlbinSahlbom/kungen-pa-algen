@@ -214,7 +214,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Sömlös bakgrund i flera lager. Spelaren stannar inom sitt område.
 - [x] **B-03 Kast och projektiler** (beror på B-02)
   - Automatiska kast med object pooling.
-- [ ] **B-04 Hornstöt** (beror på B-02)
+- [x] **B-04 Hornstöt** (beror på B-02)
   - Rusning, skada, osårbarhet, återladdning och mätare.
 - [ ] **B-05 Fiender och hinder** (beror på B-03, B-04)
   - Datadrivna definitioner. En ny fiende med befintligt beteende kan läggas till enbart i konfigurationen.

@@ -10,7 +10,7 @@ describe('rörelse', () => {
     const run = (fps: number): number => {
       const world = new World();
       for (let i = 0; i < fps / 2; i++) {
-        world.update(1 / fps, { move: { x: 1, y: 0 }, drag: STILL });
+        world.update(1 / fps, { move: { x: 1, y: 0 }, drag: STILL, horn: false });
       }
       return world.player.x;
     };

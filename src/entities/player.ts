@@ -17,6 +17,14 @@ export interface Player {
   speed: number;
   /** Tid till nästa kast. */
   throwIn: number;
+  /** Tid kvar av pågående hornstöt. */
+  hornTime: number;
+  /** Tid tills hornstöten är laddad igen. */
+  hornCooldown: number;
+  /** Löpnummer, så att varje hornstöt skadar en fiende högst en gång. */
+  hornCount: number;
+  /** Tid kvar som osårbar. */
+  invulnerable: number;
 }
 
 export function createPlayer(stats: Stats = startStats()): Player {
@@ -27,6 +35,10 @@ export function createPlayer(stats: Stats = startStats()): Player {
     lag: { x: 0, y: 0 },
     speed: stats.speed,
     throwIn: stats.throwInterval,
+    hornTime: 0,
+    hornCooldown: 0,
+    hornCount: 0,
+    invulnerable: 0,
   };
 }
 

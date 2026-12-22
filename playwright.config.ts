@@ -15,7 +15,7 @@ export default defineConfig({
     launchOptions: process.env['PW_CHROMIUM'] ? { executablePath: process.env['PW_CHROMIUM'] } : {},
   },
   webServer: {
-    command: `npm run preview -- --port ${PORT} --strictPort`,
+    command: `node node_modules/vite/bin/vite.js preview --port ${PORT} --strictPort`,
     port: PORT,
     reuseExistingServer: false,
   },

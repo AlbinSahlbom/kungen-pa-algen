@@ -196,7 +196,7 @@ Siffrorna ovan är startvärden. De får justeras för att nå målen.
   - Sparar guld, uppgraderingar, upplåsta banor, rekord och inställningar.
   - Datan har versionsnummer och kan migreras. Trasig data får inte krascha spelet.
   - Enhetstester för normal data, trasig data och saknad lagring.
-- [ ] **A-05 Webbläsartester** (beror på A-03)
+- [x] **A-05 Webbläsartester** (beror på A-03)
   - Playwright startar den byggda versionen under `/kungen-pa-algen/`.
   - Testet misslyckas vid konsolfel, saknade filer eller anrop till externa adresser.
 - [ ] **A-06 Automatisk publicering** (beror på A-05)

@@ -275,7 +275,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 
 ### Etapp E: PWA
 
-- [ ] **E-01 Installerbar** (beror på A-06)
+- [x] **E-01 Installerbar** (beror på A-06)
   - Manifest, ikoner, helskärm och stående läge.
 - [ ] **E-02 Offline** (beror på E-01)
   - Service worker sparar hela spelet.

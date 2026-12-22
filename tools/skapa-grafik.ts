@@ -4,6 +4,7 @@ import { effekter } from './effekter.ts';
 import { foremal } from './foremal.ts';
 import { granskogenBakgrund, granskogenFigurer } from './granskogen.ts';
 import { hjalte } from './hjalte.ts';
+import { sparaIkoner } from './ikoner.ts';
 import { portratt } from './portratt.ts';
 import { rovarhovding } from './rovarhovding.ts';
 import { scener } from './scener.ts';
@@ -17,4 +18,6 @@ sparaAtlas(`${UT}/grund`, new Map([...foremal(), ...effekter(), ...hjalte(), ...
 sparaAtlas(`${UT}/bana1`, new Map([...granskogenFigurer(), ...rovarhovding()]), 256);
 for (const [namn, bild] of granskogenBakgrund()) bild.save(`${UT}/bana1-${namn}.png`);
 for (const [namn, bild] of scener()) bild.save(`${UT}/${namn}.png`);
+mkdirSync('public', { recursive: true });
+sparaIkoner('public');
 console.log('Grafiken är skapad.');

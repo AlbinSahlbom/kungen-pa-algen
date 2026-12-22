@@ -54,14 +54,14 @@ export const BOSSES = {
   rovarhovdingen: {
     name: 'Rövarhövdingen',
     sprite: 'rovarhovding',
-    health: 800,
+    health: 1100,
     halfW: 18,
     halfH: 18,
     gold: 60,
     homeY: 84,
     sway: { width: 62, speed: 0.9 },
-    pause: 1.3,
-    pauseWhenAngry: 0.8,
+    pause: 1.1,
+    pauseWhenAngry: 0.6,
     attacks: [
       {
         type: 'solfjäder',

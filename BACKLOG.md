@@ -129,7 +129,7 @@ Hornstötsknappen ska kunna ligga till höger eller vänster.
 | Osårbar efter träff | 1,0 s |
 | Spirans skada | 10 |
 | Tid mellan kast | 450 ms |
-| Älgens fart | 110 px/s |
+| Älgens fart | 132 px/s |
 | Hornstötens skada | 40 |
 | Hornstötens återladdning | 5,0 s |
 | Räckvidd för att plocka mynt | 16 px |
@@ -270,6 +270,8 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Ett testläge får korta rundan, men ska inte finnas i den publicerade versionen.
 
 **STOPP 1:** Publicera. Ägaren provspelar på dator och mobil och ger synpunkter på fart, svårighet och kontroller.
+
+- 2026-12-22: Ägaren provspelade. Älgen kändes lite långsam, bossen klarades på andra försöket, ljudet är okej. Farten höjdes från 110 till 132 px/s och Rövarhövdingen blev tåligare och attackerar oftare.
 
 ### Etapp E: PWA
 

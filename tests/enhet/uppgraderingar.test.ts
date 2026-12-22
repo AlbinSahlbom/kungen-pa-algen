@@ -35,7 +35,7 @@ describe('effekter', () => {
     expect(stats.throwInterval).toBeCloseTo(0.225);
     expect(stats.maxHealth).toBe(200);
     expect(stats.goldFactor).toBeCloseTo(1.75);
-    expect(stats.speed).toBe(160);
+    expect(stats.speed).toBe(START.speed + 50);
     expect(stats.hornDamage).toBe(140);
     expect(stats.hornCooldown).toBeCloseTo(2);
     expect(stats.obstacleDamageFactor).toBeCloseTo(0.4);

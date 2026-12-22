@@ -8,7 +8,7 @@ export const START = {
   invulnerableAfterHit: 1,
   spiraDamage: 10,
   throwInterval: 0.45,
-  speed: 110,
+  speed: 132,
   hornDamage: 40,
   hornCooldown: 5,
   pickupRange: 16,

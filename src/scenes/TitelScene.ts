@@ -12,7 +12,10 @@ export class TitelScene extends Phaser.Scene {
     void loadGroup(this, 'grund').then(() => {
       this.add.image(DISPLAY.width / 2, DISPLAY.height / 2, 'testbild').setScale(4);
       this.events.on('update', () => {
-        if (app().input.poll().tap) this.sound.play('testljud');
+        const { tap, confirm } = app().input.poll();
+        if (!tap && !confirm) return;
+        this.sound.play('testljud');
+        this.scene.start('Spel');
       });
     });
   }

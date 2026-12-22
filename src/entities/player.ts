@@ -1,0 +1,66 @@
+import { PLAYER, START } from '../config/balance';
+import type { Point } from '../systems/input';
+
+export interface PlayerControl {
+  move: Point;
+  drag: Point;
+}
+
+export interface Player {
+  x: number;
+  y: number;
+  /** Senaste rörelsen i sidled, för lutning i grafiken. */
+  vx: number;
+  /** Återstående väg till fingret. */
+  lag: Point;
+  speed: number;
+}
+
+export function createPlayer(): Player {
+  return {
+    x: PLAYER.startX,
+    y: PLAYER.startY,
+    vx: 0,
+    lag: { x: 0, y: 0 },
+    speed: START.speed,
+  };
+}
+
+export function clampToArea(player: Player): void {
+  const { left, right, top, bottom } = PLAYER.area;
+  player.x = Math.min(right, Math.max(left, player.x));
+  player.y = Math.min(bottom, Math.max(top, player.y));
+}
+
+export function addDrag(player: Player, drag: Point): void {
+  player.lag.x += drag.x;
+  player.lag.y += drag.y;
+  const length = Math.hypot(player.lag.x, player.lag.y);
+  if (length > PLAYER.maxDragLag) {
+    player.lag.x *= PLAYER.maxDragLag / length;
+    player.lag.y *= PLAYER.maxDragLag / length;
+  }
+}
+
+/** Flyttar älgen, aldrig fortare än dess fart, vare sig med tangenter eller finger. */
+export function movePlayer(player: Player, move: Point, dt: number): void {
+  const reach = player.speed * dt;
+  const before = player.x;
+  if (move.x !== 0 || move.y !== 0) {
+    player.x += move.x * reach;
+    player.y += move.y * reach;
+    player.lag.x = 0;
+    player.lag.y = 0;
+  } else {
+    const left = Math.hypot(player.lag.x, player.lag.y);
+    if (left > 0) {
+      const part = Math.min(1, reach / left);
+      player.x += player.lag.x * part;
+      player.y += player.lag.y * part;
+      player.lag.x *= 1 - part;
+      player.lag.y *= 1 - part;
+    }
+  }
+  clampToArea(player);
+  player.vx = dt > 0 ? (player.x - before) / dt : 0;
+}

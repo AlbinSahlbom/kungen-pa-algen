@@ -14,10 +14,10 @@ import { HjalteVy } from './hjalte/HjalteVy';
 import { show } from './sprites';
 import { Bakgrund } from './spel/Bakgrund';
 import { HornKnapp } from './spel/HornKnapp';
+import { BossVy } from './spel/BossVy';
 import { enemyFrame, obstacleFrame } from './spel/rutor';
 import { Hud, PAUSE_ZONE } from './spel/Hud';
 import { PoolView } from './spel/PoolView';
-import { createTempArt } from './spel/tempArt';
 
 export interface SpelData {
   level: number;
@@ -28,7 +28,7 @@ export class SpelScene extends Phaser.Scene {
   private world!: World;
   private background!: Bakgrund;
   private hero!: HjalteVy;
-  private bossImage!: Phaser.GameObjects.Image;
+  private bossView!: BossVy;
   private hud!: Hud;
   private horn!: HornKnapp;
   private views: { update(): void }[] = [];
@@ -42,7 +42,6 @@ export class SpelScene extends Phaser.Scene {
   }
 
   create(): void {
-    createTempArt(this);
     app().announce('Runda');
     const level = builtLevel(this.startLevel);
     if (!level) throw new Error(`Bana ${this.startLevel} är inte byggd.`);
@@ -86,7 +85,7 @@ export class SpelScene extends Phaser.Scene {
           .setVisible(enemy.state === 'varnar');
       }),
     ];
-    this.bossImage = this.add.image(0, 0, '__DEFAULT').setDepth(35).setVisible(false);
+    this.bossView = new BossVy(this);
     this.hud = new Hud(this);
     const { input } = app();
     this.horn = new HornKnapp(this);
@@ -116,7 +115,7 @@ export class SpelScene extends Phaser.Scene {
     this.world.update(Math.min(delta / 1000, MAX_FRAME), input);
     this.background.update(this.world.scrolled);
     this.hero.update(this.world);
-    this.updateBossImage();
+    this.bossView.update(this.world.boss);
     this.hud.update(this.world);
     if (this.world.phase === 'slut') this.endRound();
     this.horn.update(this.world.hornCharge);
@@ -150,11 +149,5 @@ export class SpelScene extends Phaser.Scene {
     if (!this.scene.isActive() || this.world.phase !== 'spelar') return;
     this.scene.pause();
     this.scene.launch('Paus');
-  }
-
-  private updateBossImage(): void {
-    const { boss } = this.world;
-    this.bossImage.setVisible(boss !== null);
-    if (boss) show(this.bossImage, boss.def.sprite).setPosition(boss.x, boss.y);
   }
 }

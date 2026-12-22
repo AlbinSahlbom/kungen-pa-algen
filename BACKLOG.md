@@ -257,7 +257,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Alla tio uppgraderingar syns på figurerna, i spelet och i stallet.
 - [x] **D-04 Granskogen** (beror på D-01, B-08)
   - Egen grafik, vargar, rövare och stockar.
-- [ ] **D-05 Rövarhövdingen** (beror på D-04)
+- [x] **D-05 Rövarhövdingen** (beror på D-04)
   - Minst tre attackmönster med tydlig förvarning, samt hälsomätare.
 - [ ] **D-06 Ljud** (beror på A-03)
   - Musik för titel, stall, bana 1 och boss. Ljud för kast, träff, mynt, hornstöt, köp och död.

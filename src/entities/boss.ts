@@ -1,9 +1,19 @@
-import { BOSS_FIGHT, BOSSES, type BossAttack, type BossDef, type BossId } from '../config/bosses';
+import {
+  BOSS_FIGHT,
+  BOSSES,
+  type BossAttack,
+  type BossDef,
+  type BossId,
+  type FanAttack,
+  type RollAttack,
+} from '../config/bosses';
 import { DISPLAY } from '../config/display';
 import type { ProjectileDef } from '../config/enemies';
+import { OBSTACLES } from '../config/obstacles';
+import type { ObstacleId } from '../config/obstacles';
 import type { Random } from '../systems/random';
 
-export type BossState = 'kommer' | 'väntar' | 'varnar';
+export type BossState = 'kommer' | 'väntar' | 'varnar' | 'anfaller' | 'återvänder';
 
 export interface Boss {
   def: BossDef;
@@ -16,6 +26,9 @@ export interface Boss {
   timer: number;
   age: number;
   attackIndex: number;
+  /** Mitten på filen eller luckan som den pågående attacken gäller. */
+  laneX: number;
+  rowsLeft: number;
   hornCount: number;
   sinceHit: number;
 }
@@ -24,6 +37,7 @@ export interface BossSurroundings {
   target: { x: number; y: number };
   random: Random;
   shoot: (def: ProjectileDef, x: number, y: number, vx: number, vy: number) => void;
+  addObstacle: (id: ObstacleId, x: number, rollSpeed: number) => void;
   warn: (boss: Boss) => void;
 }
 
@@ -40,6 +54,8 @@ export function createBoss(id: BossId): Boss {
     timer: 0,
     age: 0,
     attackIndex: 0,
+    laneX: DISPLAY.width / 2,
+    rowsLeft: 0,
     hornCount: 0,
     sinceHit: 10,
   };
@@ -66,7 +82,7 @@ function rest(boss: Boss): void {
   boss.attackIndex += 1;
 }
 
-function perform(boss: Boss, attack: BossAttack, around: BossSurroundings): void {
+function throwFan(boss: Boss, attack: FanAttack, around: BossSurroundings): void {
   const { count, spread, projectile } = attack;
   const toTarget = Math.atan2(around.target.x - boss.x, around.target.y - boss.y);
   for (let i = 0; i < count; i++) {
@@ -75,28 +91,104 @@ function perform(boss: Boss, attack: BossAttack, around: BossSurroundings): void
     const vy = Math.cos(angle) * projectile.speed;
     around.shoot(projectile, boss.x, boss.y + boss.halfH, vx, vy);
   }
-  rest(boss);
+}
+
+/** Var hindren i en rad ska ligga för att lämna en lucka runt `gapX`. */
+export function rowWithGap(gapX: number, gap: number, halfW: number): number[] {
+  const places: number[] = [];
+  for (let x = gapX - gap / 2 - halfW; x > -halfW; x -= halfW * 2) places.push(x);
+  for (let x = gapX + gap / 2 + halfW; x < DISPLAY.width + halfW; x += halfW * 2) places.push(x);
+  return places;
+}
+
+function rollRow(boss: Boss, attack: RollAttack, around: BossSurroundings): void {
+  const edge = attack.gap / 2 + 14;
+  const shift = around.random.between(-attack.maxShift, attack.maxShift);
+  boss.laneX = Math.min(DISPLAY.width - edge, Math.max(edge, boss.laneX + shift));
+  const { halfW } = OBSTACLES[attack.obstacle];
+  for (const x of rowWithGap(boss.laneX, attack.gap, halfW)) {
+    around.addObstacle(attack.obstacle, x, attack.rollSpeed);
+  }
+  boss.rowsLeft -= 1;
+  boss.timer = attack.interval;
+}
+
+/** Låser attackens mål redan när varningen börjar, så att spelaren hinner undan. */
+function startWarning(boss: Boss, around: BossSurroundings): void {
+  const attack = currentAttack(boss);
+  boss.state = 'varnar';
+  boss.timer = attack.windup;
+  const { edge } = BOSS_FIGHT;
+  boss.laneX = Math.min(DISPLAY.width - edge, Math.max(edge, around.target.x));
+  boss.rowsLeft = attack.type === 'stockregn' ? attack.rows : 0;
+  around.warn(boss);
+}
+
+function startAttack(boss: Boss, attack: BossAttack, around: BossSurroundings): void {
+  if (attack.type === 'solfjäder') {
+    throwFan(boss, attack, around);
+    rest(boss);
+    return;
+  }
+  boss.state = 'anfaller';
+  boss.timer = 0;
+}
+
+function continueAttack(
+  boss: Boss,
+  attack: BossAttack,
+  around: BossSurroundings,
+  dt: number,
+): void {
+  if (attack.type === 'rusning') {
+    boss.y += attack.speed * dt;
+    if (boss.y < DISPLAY.height + boss.halfH + 20) return;
+    boss.y = -boss.halfH - 20;
+    boss.x = DISPLAY.width / 2;
+    boss.age = 0;
+    boss.state = 'återvänder';
+  } else if (attack.type === 'stockregn' && boss.timer <= 0) {
+    if (boss.rowsLeft > 0) rollRow(boss, attack, around);
+    else rest(boss);
+  }
+}
+
+function walkIn(boss: Boss, dt: number): boolean {
+  boss.y = Math.min(boss.def.homeY, boss.y + BOSS_FIGHT.enterSpeed * dt);
+  return boss.y >= boss.def.homeY;
 }
 
 export function updateBoss(boss: Boss, around: BossSurroundings, dt: number): void {
   const { def } = boss;
+  const attack = currentAttack(boss);
   boss.timer -= dt;
   boss.sinceHit += dt;
-  if (boss.state === 'kommer') {
-    boss.y = Math.min(def.homeY, boss.y + BOSS_FIGHT.enterSpeed * dt);
-    if (boss.y < def.homeY) return;
-    boss.state = 'väntar';
-    boss.timer = def.pause;
-    return;
+  switch (boss.state) {
+    case 'kommer':
+      if (!walkIn(boss, dt)) return;
+      boss.state = 'väntar';
+      boss.timer = def.pause;
+      return;
+    case 'återvänder':
+      if (walkIn(boss, dt)) rest(boss);
+      return;
+    case 'väntar':
+      boss.age += dt;
+      boss.x = swayX(boss);
+      if (boss.timer <= 0) startWarning(boss, around);
+      return;
+    case 'varnar':
+      if (attack.type === 'rusning') {
+        // Ställer sig i filen som markeras på marken.
+        boss.x += (boss.laneX - boss.x) * Math.min(1, dt * 7);
+      }
+      if (boss.timer <= 0) startAttack(boss, attack, around);
+      return;
+    case 'anfaller':
+      continueAttack(boss, attack, around, dt);
   }
-  if (boss.state === 'väntar') {
-    boss.age += dt;
-    boss.x = DISPLAY.width / 2 + Math.sin(boss.age * def.sway.speed) * def.sway.width;
-    if (boss.timer > 0) return;
-    boss.state = 'varnar';
-    boss.timer = currentAttack(boss).windup;
-    around.warn(boss);
-    return;
-  }
-  if (boss.timer <= 0) perform(boss, currentAttack(boss), around);
+}
+
+function swayX({ age, def }: Boss): number {
+  return DISPLAY.width / 2 + Math.sin(age * def.sway.speed) * def.sway.width;
 }

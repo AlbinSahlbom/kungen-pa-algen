@@ -93,6 +93,9 @@ export class World {
     this.surroundings = {
       target: this.player,
       random: this.random,
+      addObstacle: (id: ObstacleId, x: number, rollSpeed: number): void => {
+        this.addObstacle(id, x, rollSpeed);
+      },
       warn: (from: { x: number; y: number }): void => this.emit('varning', from.x, from.y),
       shoot: (def: ProjectileDef, x: number, y: number, vx: number, vy: number): void => {
         const { sprite, halfW, halfH } = def;

@@ -1,4 +1,5 @@
 import type { Enemy } from '../../entities/enemies';
+import { currentAttack, type Boss } from '../../entities/boss';
 import type { Obstacle } from '../../entities/obstacles';
 
 const STEPS_PER_SECOND = 9;
@@ -18,4 +19,17 @@ export function enemyFrame({ def, state, age, timer }: Enemy): string {
 /** Rullande hinder har två rutor. */
 export function obstacleFrame({ def, rollSpeed, y }: Obstacle): string {
   return `${def.sprite}/${rollSpeed > 0 ? Math.floor(y / 8) % 2 : 0}`;
+}
+
+export function bossFrame(boss: Boss): string {
+  const { sprite } = boss.def;
+  const attack = currentAttack(boss).type;
+  const twoStep = Math.floor(boss.y / 14) % 2 === 0 ? 0 : 1;
+  if (boss.state === 'varnar') {
+    if (attack === 'solfjäder') return `${sprite}/kastar`;
+    return attack === 'rusning' ? `${sprite}/laddar` : `${sprite}/visslar`;
+  }
+  if (boss.state === 'anfaller' && attack === 'stockregn') return `${sprite}/visslar`;
+  if (boss.state === 'väntar') return `${sprite}/sta${Math.floor(boss.age * 3) % 2}`;
+  return `${sprite}/rusar${twoStep}`;
 }

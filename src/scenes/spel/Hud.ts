@@ -1,5 +1,8 @@
 import type Phaser from 'phaser';
 import type { Rect } from '../../systems/input';
+import type { Boss } from '../../entities/boss';
+import { UI } from '../ui/paneler';
+import { addText, type Label } from '../ui/text';
 import { addSprite } from '../sprites';
 import type { World } from '../../systems/world';
 import { DISPLAY } from '../../config/display';
@@ -9,13 +12,17 @@ import { ITEM_IDS, ITEMS, type ItemId } from '../../config/items';
 export const PAUSE_ZONE: Rect = { x: DISPLAY.width - 40, y: 0, w: 40, h: 40 };
 
 const BAR = { x: 8, y: 8, w: 84, h: 8 };
+const BOSS_BAR = { x: 44, y: 38, w: 152, h: 6 };
 
 /** Hälsa och annan information överst på skärmen. */
 export class Hud {
   private readonly bars: Phaser.GameObjects.Graphics;
   private readonly icons: { id: ItemId; image: Phaser.GameObjects.Image }[];
 
+  private readonly bossName: Label;
+
   constructor(scene: Phaser.Scene) {
+    this.bossName = addText(scene, DISPLAY.width / 2, 23, '', { align: 0.5, depth: 101 });
     this.bars = scene.add.graphics().setDepth(100);
     this.icons = ITEM_IDS.map((id) => ({
       id,
@@ -27,35 +34,50 @@ export class Hud {
     const part = world.player.health / world.stats.maxHealth;
     this.bars
       .clear()
-      .fillStyle(0x0d1a17)
+      .fillStyle(UI.dark)
       .fillRect(BAR.x - 2, BAR.y - 2, BAR.w + 4, BAR.h + 4)
       .fillStyle(0x4a2028)
       .fillRect(BAR.x, BAR.y, BAR.w, BAR.h)
       .fillStyle(part > 0.3 ? 0xd8464f : 0xff7a59)
       .fillRect(BAR.x, BAR.y, Math.ceil(BAR.w * part), BAR.h);
     this.bars
-      .fillStyle(0x0d1a17, 0.6)
+      .fillStyle(UI.dark, 0.6)
       .fillRect(DISPLAY.width - 24, 6, 18, 18)
       .fillStyle(0xf4ead0)
       .fillRect(DISPLAY.width - 19, 10, 3, 10)
       .fillRect(DISPLAY.width - 14, 10, 3, 10);
     this.showEffects(world);
+    this.showBoss(world.boss);
   }
 
   /** Aktiva föremål med en mätare för tiden som är kvar. */
   private showEffects(world: World): void {
-    let x = BAR.x + 8;
+    let y = 34;
     for (const { id, image } of this.icons) {
       const left = world.player.effects[id];
       image.setVisible(left > 0);
       if (left <= 0) continue;
-      image.setPosition(x, 32);
+      image.setPosition(16, y);
       this.bars
-        .fillStyle(0x0d1a17)
-        .fillRect(x - 8, 42, 16, 3)
-        .fillStyle(0xf2c14e)
-        .fillRect(x - 8, 42, Math.ceil((16 * left) / ITEMS[id].seconds), 3);
-      x += 20;
+        .fillStyle(UI.dark)
+        .fillRect(8, y + 9, 16, 3)
+        .fillStyle(UI.gold)
+        .fillRect(8, y + 9, Math.ceil((16 * left) / ITEMS[id].seconds), 3);
+      y += 24;
     }
+  }
+
+  private showBoss(boss: Boss | null): void {
+    this.bossName.object.setVisible(boss !== null);
+    if (!boss) return;
+    this.bossName.set(boss.def.name);
+    const part = boss.health / boss.def.health;
+    this.bars
+      .fillStyle(UI.dark)
+      .fillRect(BOSS_BAR.x - 2, BOSS_BAR.y - 2, BOSS_BAR.w + 4, BOSS_BAR.h + 4)
+      .fillStyle(0x4a2028)
+      .fillRect(BOSS_BAR.x, BOSS_BAR.y, BOSS_BAR.w, BOSS_BAR.h)
+      .fillStyle(UI.gold)
+      .fillRect(BOSS_BAR.x, BOSS_BAR.y, Math.ceil(BOSS_BAR.w * part), BOSS_BAR.h);
   }
 }

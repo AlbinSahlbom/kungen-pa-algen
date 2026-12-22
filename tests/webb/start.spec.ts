@@ -48,3 +48,14 @@ test('en avslutad runda ger en resultatskärm och sparas', async ({ page }) => {
   const saved = await page.evaluate(() => localStorage.getItem('kungen-pa-algen:sparning'));
   expect(JSON.parse(saved ?? '{}').records.distance).toBeGreaterThan(0);
 });
+
+test('testläget finns inte i den publicerade versionen', async ({ page, request }) => {
+  await page.goto('./');
+  const scripts = await page
+    .locator('script[src]')
+    .evaluateAll((nodes) => nodes.map((node) => (node as HTMLScriptElement).src));
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const script of scripts) {
+    expect(await (await request.get(script)).text()).not.toMatch(/testlage/i);
+  }
+});

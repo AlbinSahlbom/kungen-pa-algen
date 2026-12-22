@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:test": "vite build --mode testlage",
     "preview": "vite preview",
     "grafik": "node tools/skapa-grafik.ts",
     "ljud": "node tools/skapa-ljud.ts",
@@ -15,7 +16,7 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test",
     "balans": "BALANS=1 vitest run tests/enhet/balans.test.ts --disable-console-intercept",
-    "test:e2e": "playwright test"
+    "test:e2e": "npm run build:test && playwright test"
   },
   "dependencies": {
     "phaser": "^4.3.0"

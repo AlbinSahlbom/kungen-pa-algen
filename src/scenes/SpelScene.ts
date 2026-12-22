@@ -3,6 +3,7 @@ import { MAX_FRAME } from '../config/balance';
 import { BOSSES } from '../config/bosses';
 import { ITEMS } from '../config/items';
 import { builtLevel } from '../config/levels';
+import { prepareWorldForTest, shortenForTest } from '../platform/testlage';
 import { app } from '../platform/app';
 import { applyRound, resultOf } from '../systems/economy';
 import { EVENT_SOUNDS } from '../systems/audio';
@@ -52,11 +53,8 @@ export class SpelScene extends Phaser.Scene {
     app().announce('Runda');
     const level = builtLevel(this.startLevel);
     if (!level) throw new Error(`Bana ${this.startLevel} är inte byggd.`);
-    this.world = new World(
-      statsFor(app().save.data.upgrades),
-      Date.now(),
-      builtLevel(this.startLevel),
-    );
+    this.world = new World(statsFor(app().save.data.upgrades), Date.now(), shortenForTest(level));
+    prepareWorldForTest(this.world);
     this.background = new Bakgrund(this, level.content.assets);
     const { upgrades } = app().save.data;
     this.hero = new HjalteVy(this, upgrades, 40);

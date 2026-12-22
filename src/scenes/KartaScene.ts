@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { LEVELS, type LevelDef } from '../config/levels';
 import { app } from '../platform/app';
 import { statusOf } from '../systems/progress';
+import type { LaddningData } from './LaddningScene';
 import { MenyScene } from './MenyScene';
 import type { SpelData } from './SpelScene';
 import { NyVersion } from './ui/NyVersion';
@@ -156,6 +157,14 @@ export class KartaScene extends MenyScene {
       app().audio.play('nekad');
       return;
     }
-    this.scene.start('Spel', { level: this.selected.id } satisfies SpelData);
+    const data: SpelData = { level: this.selected.id };
+    const assets = this.selected.content?.assets;
+    if (!assets || app().assets.isLoaded(assets)) this.scene.start('Spel', data);
+    else {
+      this.scene.start('Laddning', {
+        groups: [assets],
+        then: { scene: 'Spel', data },
+      } satisfies LaddningData);
+    }
   }
 }

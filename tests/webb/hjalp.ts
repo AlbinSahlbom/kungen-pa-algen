@@ -4,20 +4,23 @@ import type { SaveData } from '../../src/platform/saveData';
 /**
  * Varje test misslyckas vid konsolfel, saknade filer eller anrop till externa adresser.
  */
-export const test = base.extend<{ problems: string[] }>({
+export const test = base.extend<{ allowFailedDownloads: boolean; problems: string[] }>({
+  allowFailedDownloads: [false, { option: true }],
   problems: [
-    async ({ page, baseURL }, use) => {
+    async ({ page, baseURL, allowFailedDownloads }, use) => {
       const problems: string[] = [];
       const origin = new URL(baseURL ?? '').origin;
       page.on('console', (message) => {
-        if (message.type() === 'error') problems.push(`Konsolfel: ${message.text()}`);
+        const expected =
+          allowFailedDownloads && /Failed to load|Failed to process/.test(message.text());
+        if (message.type() === 'error' && !expected) problems.push(`Konsolfel: ${message.text()}`);
       });
       page.on('pageerror', (error) => problems.push(`Fel: ${error.message}`));
       page.on('response', (response) => {
         if (response.status() >= 400) problems.push(`${response.status()}: ${response.url()}`);
       });
       page.on('requestfailed', (request) => {
-        problems.push(`Misslyckat anrop: ${request.url()}`);
+        if (!allowFailedDownloads) problems.push(`Misslyckat anrop: ${request.url()}`);
       });
       page.on('request', (request) => {
         const url = new URL(request.url());

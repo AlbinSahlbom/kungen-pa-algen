@@ -86,7 +86,17 @@ export class World {
   /** Tid kvar då ett tidigt tryck på hornstöt fortfarande räknas. */
   private hornBuffer = 0;
 
-  constructor(stats: Stats = startStats(), seed = 1, level: BuiltLevel | null = null) {
+  /** Banan som ska börja men som inte är laddad än. */
+  waitingFor: BuiltLevel | null = null;
+  private readonly isReady: (level: BuiltLevel) => boolean;
+
+  constructor(
+    stats: Stats = startStats(),
+    seed = 1,
+    level: BuiltLevel | null = null,
+    isReady: (level: BuiltLevel) => boolean = () => true,
+  ) {
+    this.isReady = isReady;
     this.stats = stats;
     this.random = new Random(seed);
     this.player = createPlayer(stats);
@@ -142,6 +152,8 @@ export class World {
       updateBoss(this.boss, this.surroundings, dt);
     } else if (this.stage === 'klar' && this.stageTime >= BOSS_FIGHT.victoryTime) {
       const next = builtLevel(this.level.id + 1);
+      this.waitingFor = next && !this.isReady(next) ? next : null;
+      if (this.waitingFor) return;
       if (next) {
         const { player, stats } = this;
         const healed = player.health + stats.maxHealth * BOSS_FIGHT.healBetweenLevels;

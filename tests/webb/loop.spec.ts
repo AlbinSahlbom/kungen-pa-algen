@@ -47,3 +47,19 @@ test('en besegrad boss låser upp nästa bana och avslutar med seger', async ({ 
   expect(saved.unlockedLevel).toBe(2);
   expect(saved.gold).toBeGreaterThan(30);
 });
+
+test('nästa bana laddas i bakgrunden och tar vid efter bossen', async ({ page }) => {
+  const later: string[] = [];
+  page.on('response', (response) => {
+    if (response.url().endsWith('?testbana')) later.push(response.url());
+  });
+  await page.goto('./?testlage-tva&testlage-sekunder=2&testlage-boss=1&testlage-halsa=100000');
+  await skarm(page, 'Titel');
+  // Bana 2 hämtas först när bana 1 är klar och titeln syns.
+  await expect.poll(() => later.length).toBe(5);
+  await startaRunda(page);
+  await page.waitForFunction(() => window.testlageVarld?.level?.id === 2, null, {
+    timeout: 50_000,
+  });
+  await skarm(page, 'Runda');
+});

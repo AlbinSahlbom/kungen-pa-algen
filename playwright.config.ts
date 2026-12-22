@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 const PUBLISHED = 4173;
 const TEST_MODE = 4174;
+const TEST_MODE_FILES = ['**/loop.spec.ts', '**/laddning.spec.ts'];
 const url = (port: number): string => `http://localhost:${port}/kungen-pa-algen/`;
 const serve = (port: number, folder: string) => ({
   command:
@@ -25,12 +26,12 @@ export default defineConfig({
   projects: [
     {
       name: 'publicerad',
-      testIgnore: '**/loop.spec.ts',
+      testIgnore: TEST_MODE_FILES,
       use: { baseURL: url(PUBLISHED) },
     },
     {
       name: 'testlage',
-      testMatch: '**/loop.spec.ts',
+      testMatch: TEST_MODE_FILES,
       use: { baseURL: url(TEST_MODE) },
     },
   ],

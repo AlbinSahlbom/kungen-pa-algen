@@ -1,6 +1,8 @@
 import type Phaser from 'phaser';
+import { ASSET_GROUPS } from '../assets/manifest';
 
-const ATLASES = ['grund', 'bana1'] as const;
+/** Varje grupp har ett ark med samma namn som gruppen. */
+const ATLASES = Object.keys(ASSET_GROUPS);
 const found = new Map<string, string>();
 
 /** Vilket ark en bild ligger i. */

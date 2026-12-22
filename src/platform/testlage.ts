@@ -1,4 +1,5 @@
-import type { BuiltLevel } from '../config/levels';
+import { ASSET_GROUPS, type AssetGroup, type AssetGroupId } from '../assets/manifest';
+import { LEVELS, type BuiltLevel } from '../config/levels';
 import type { World } from '../systems/world';
 
 /**
@@ -45,11 +46,31 @@ export function prepareWorldForTest(world: World): void {
   if (!__TESTLAGE__) return;
   const { health, bossHealth } = readOptions();
   if (health !== null) world.player.health = health;
-  (window as unknown as { testlageVarld: World }).testlageVarld = world;
+  window.testlageVarld = world;
   if (bossHealth === null) return;
   const timer = window.setInterval(() => {
     if (!world.boss) return;
     world.boss.health = Math.min(world.boss.health, bossHealth);
     window.clearInterval(timer);
   }, 50);
+}
+
+/**
+ * Gör bana 2 spelbar som en kopia av bana 1 med egna adresser, så att testerna kan
+ * stoppa just den banans filer.
+ */
+export function addTestLevel(): void {
+  if (!__TESTLAGE__ || !new URLSearchParams(window.location.search).has('testlage-tva')) return;
+  const [first, second] = LEVELS;
+  if (!first?.content || !second) return;
+  const mark = (url: string): string => `${url}?testbana`;
+  const { images, atlases } = ASSET_GROUPS.bana1;
+  const copy: AssetGroup = {
+    images: Object.fromEntries(
+      Object.entries(images).map(([key, url]) => [key.replace('bana1', 'testbana'), mark(url)]),
+    ),
+    atlases: { testbana: { image: mark(atlases.bana1.image), data: mark(atlases.bana1.data) } },
+  };
+  (ASSET_GROUPS as Record<string, AssetGroup>)['testbana'] = copy;
+  second.content = { ...first.content, assets: 'testbana' as AssetGroupId };
 }

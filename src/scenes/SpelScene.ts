@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import type { AssetGroupId } from '../assets/manifest';
 import { MAX_FRAME } from '../config/balance';
 import { BOSSES } from '../config/bosses';
 import { ITEMS } from '../config/items';
@@ -12,6 +13,7 @@ import { inside } from '../systems/input';
 import { unlockAfter } from '../systems/progress';
 import { statsFor } from '../systems/upgrades';
 import { World } from '../systems/world';
+import type { LaddningData } from './LaddningScene';
 import type { ResultatData } from './ResultatScene';
 import { HjalteVy } from './hjalte/HjalteVy';
 import { show } from './sprites';
@@ -53,7 +55,12 @@ export class SpelScene extends Phaser.Scene {
     app().announce('Runda');
     const level = builtLevel(this.startLevel);
     if (!level) throw new Error(`Bana ${this.startLevel} är inte byggd.`);
-    this.world = new World(statsFor(app().save.data.upgrades), Date.now(), shortenForTest(level));
+    this.world = new World(
+      statsFor(app().save.data.upgrades),
+      Date.now(),
+      shortenForTest(level),
+      ({ content }) => app().assets.isLoaded(content.assets),
+    );
     prepareWorldForTest(this.world);
     this.background = new Bakgrund(this, level.content.assets);
     const { upgrades } = app().save.data;
@@ -126,11 +133,21 @@ export class SpelScene extends Phaser.Scene {
     this.bossView.update(this.world.boss);
     this.hud.update(this.world);
     if (this.world.phase === 'slut') this.endRound();
+    if (this.world.waitingFor) this.waitFor(this.world.waitingFor.content.assets);
     this.horn.update(this.world.hornCharge);
     for (const event of this.world.takeEvents()) this.handle(event);
     for (const view of this.views) view.update();
     this.effects.update(this.world, delta / 1000);
     this.banner.update(delta / 1000);
+  }
+
+  /** Visar laddningsskärmen om nästa bana inte hann laddas i bakgrunden. */
+  private waitFor(assets: AssetGroupId): void {
+    this.scene.pause();
+    this.scene.launch('Laddning', {
+      groups: [assets],
+      then: { scene: 'Spel', resume: true },
+    } satisfies LaddningData);
   }
 
   /** Avslutar rundan, vare sig spelaren dog, vann eller gav upp. */
@@ -154,7 +171,9 @@ export class SpelScene extends Phaser.Scene {
     if (sound) audio.play(sound);
     this.effects.handle(event);
     if (event.type === 'nyBana' && this.world.level) {
-      audio.music(this.world.level.content.music);
+      const { assets, music } = this.world.level.content;
+      this.background.use(assets);
+      audio.music(music);
       this.banner.show(this.world.level.name, `Bana ${this.world.level.id}`);
     }
     if (event.type === 'bossKommer' && this.world.level) {

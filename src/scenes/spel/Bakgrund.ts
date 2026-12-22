@@ -14,11 +14,21 @@ interface Layer {
 
 /** Bakgrund i flera lager som rullar olika fort och upprepas utan skarv. */
 export class Bakgrund {
-  private readonly layers: Layer[] = [];
+  private layers: Layer[] = [];
+  private current: AssetGroupId | null = null;
   private readonly scene: Phaser.Scene;
 
   constructor(scene: Phaser.Scene, assets: AssetGroupId) {
     this.scene = scene;
+    this.use(assets);
+  }
+
+  /** Byter till en annan banas bakgrund. */
+  use(assets: AssetGroupId): void {
+    if (this.current === assets) return;
+    this.current = assets;
+    for (const { tiles } of this.layers) for (const tile of tiles) tile.destroy();
+    this.layers = [];
     this.add(`${assets}-mark`, SCROLL.layers.ground, 0);
     this.add(`${assets}-kant`, SCROLL.layers.edge, 12);
     this.add(`${assets}-krontak`, SCROLL.layers.canopy, 90, CANOPY_ALPHA);

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DISPLAY } from './config/display';
 import { startApp } from './platform/app';
+import { addTestLevel } from './platform/testlage';
 import { keepScaled } from './platform/scaling';
 import { InstallningarScene } from './scenes/InstallningarScene';
 import { KartaScene } from './scenes/KartaScene';
@@ -9,6 +10,7 @@ import { PausScene } from './scenes/PausScene';
 import { ResultatScene } from './scenes/ResultatScene';
 import { SpelScene } from './scenes/SpelScene';
 import { StallScene } from './scenes/StallScene';
+import { StartScene } from './scenes/StartScene';
 import { TitelScene } from './scenes/TitelScene';
 
 const parent = document.getElementById('spel');
@@ -26,6 +28,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE },
   input: { mouse: false, touch: false, keyboard: false, gamepad: false },
   scene: [
+    StartScene,
     LaddningScene,
     TitelScene,
     SpelScene,
@@ -37,6 +40,7 @@ const game = new Phaser.Game({
   ],
 });
 
+addTestLevel();
 startApp(game, parent);
 
 game.events.once(Phaser.Core.Events.READY, () => {

@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { AudioSystem } from '../systems/audio';
 import { InputSystem } from '../systems/input';
+import type { AssetLoader } from './loader';
 import { OfflineGame } from './pwa';
 import { SaveStore } from './saveStore';
 
@@ -10,11 +11,14 @@ interface App {
   save: SaveStore;
   audio: AudioSystem;
   offline: OfflineGame;
+  /** Skapas av StartScene, eftersom Phasers laddare hör till en scen. */
+  assets: AssetLoader;
   /** Berättar för skärmläsare vilken skärm som visas. */
   announce: (screen: string) => void;
 }
 
-let current: App | null = null;
+type StartedApp = Omit<App, 'assets'> & Partial<Pick<App, 'assets'>>;
+let current: StartedApp | null = null;
 
 export function startApp(game: Phaser.Game, surface: HTMLElement): void {
   const toGame = (clientX: number, clientY: number) => {
@@ -36,5 +40,5 @@ export function startApp(game: Phaser.Game, surface: HTMLElement): void {
 
 export function app(): App {
   if (!current) throw new Error('Spelet är inte startat.');
-  return current;
+  return current as App;
 }

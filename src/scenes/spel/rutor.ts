@@ -29,6 +29,7 @@ export function bossFrame(boss: Boss): string {
     if (attack === 'solfjäder') return `${sprite}/kastar`;
     return attack === 'rusning' ? `${sprite}/laddar` : `${sprite}/visslar`;
   }
+  if (boss.state === 'anfaller' && attack === 'solfjäder') return `${sprite}/kastar`;
   if (boss.state === 'anfaller' && attack === 'stockregn') return `${sprite}/visslar`;
   if (boss.state === 'väntar') return `${sprite}/sta${Math.floor(boss.age * 3) % 2}`;
   return `${sprite}/rusar${twoStep}`;

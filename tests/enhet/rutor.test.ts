@@ -27,7 +27,7 @@ describe('bilderna i en hel runda', () => {
       if (!known.has(name)) missing.add(name);
     };
     const attacks = new Set<string>();
-    for (let t = 0; t < 175; t += 1 / 30) {
+    for (let t = 0; t < 205; t += 1 / 30) {
       world.player.health = 100;
       world.update(1 / 30, { ...IDLE, horn: Math.floor(t * 30) % 200 === 0 });
       world.enemies.each((enemy) => check(enemyFrame(enemy)));
@@ -35,7 +35,9 @@ describe('bilderna i en hel runda', () => {
       world.enemyShots.each((shot) => check(shot.sprite));
       if (world.boss) {
         check(bossFrame(world.boss));
-        world.boss.health = world.boss.def.health;
+        // Lugn första varvet genom attackerna och arg därefter.
+        const angry = world.boss.attackIndex >= 3;
+        world.boss.health = world.boss.def.health * (angry ? 0.4 : 1);
         attacks.add(`${world.boss.state} ${world.boss.attackIndex % 3}`);
       }
       expect(HERO_FRAMES).toContain(heroFrame(world));
@@ -43,5 +45,6 @@ describe('bilderna i en hel runda', () => {
     for (const { sprite } of Object.values(ITEMS)) check(sprite);
     expect([...missing]).toEqual([]);
     expect(attacks).toContain('anfaller 2');
+    expect(world.boss?.attackIndex).toBeGreaterThan(5);
   });
 });

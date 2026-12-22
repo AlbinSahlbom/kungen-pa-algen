@@ -8,7 +8,7 @@ export interface ItemDef {
 }
 
 export const ITEMS = {
-  hjarta: { name: 'Hjärta', sprite: 'hjarta', seconds: 0, weight: 4 },
+  hjarta: { name: 'Hjärta', sprite: 'hjarta', seconds: 0, weight: 3 },
   kantarell: { name: 'Kantarell', sprite: 'kantarell', seconds: 8, weight: 3 },
   mjodhorn: { name: 'Mjödhorn', sprite: 'mjodhorn', seconds: 5, weight: 2 },
   guldapple: { name: 'Guldäpple', sprite: 'guldapple', seconds: 10, weight: 2 },
@@ -22,7 +22,7 @@ export const ITEM_EFFECT = {
   kantarellThrowFactor: 2,
   guldappleGoldFactor: 2,
   /** Chansen att en besegrad fiende tappar ett föremål. */
-  dropChance: 0.12,
+  dropChance: 0.1,
   halfSize: 8,
 } as const;
 

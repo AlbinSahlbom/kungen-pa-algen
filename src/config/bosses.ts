@@ -1,4 +1,4 @@
-import type { ProjectileDef } from './enemies';
+import type { EnemyId, ProjectileDef } from './enemies';
 import type { ObstacleId } from './obstacles';
 
 /** Kastar flera projektiler i en solfjäder med luckor emellan. */
@@ -8,6 +8,11 @@ export interface FanAttack {
   count: number;
   /** Vinkeln mellan de yttersta projektilerna, i grader. */
   spread: number;
+  /** Antal omgångar, och antal när bossen är arg. Varannan omgång går i den andras luckor. */
+  volleys: readonly [calm: number, angry: number];
+  volleyGap: number;
+  /** Fiender som kommer till hjälp när bossen är arg. De kommer aldrig under andra attacker. */
+  helpers: { enemy: EnemyId; count: number };
   projectile: ProjectileDef;
 }
 
@@ -16,6 +21,8 @@ export interface RushAttack {
   type: 'rusning';
   windup: number;
   speed: number;
+  /** Antal rusningar i rad, och antal när bossen är arg. Varje rusning har en egen varning. */
+  rushes: readonly [calm: number, angry: number];
 }
 
 /** Släpper rader av rullande hinder med en lucka i varje rad. */
@@ -23,7 +30,7 @@ export interface RollAttack {
   type: 'stockregn';
   windup: number;
   obstacle: ObstacleId;
-  rows: number;
+  rows: readonly [calm: number, angry: number];
   interval: number;
   rollSpeed: number;
   /** Luckans bredd, och hur långt den som mest flyttar sig mellan två rader. */
@@ -54,28 +61,31 @@ export const BOSSES = {
   rovarhovdingen: {
     name: 'Rövarhövdingen',
     sprite: 'rovarhovding',
-    health: 1100,
+    health: 2400,
     halfW: 18,
     halfH: 18,
     gold: 60,
     homeY: 84,
     sway: { width: 62, speed: 0.9 },
-    pause: 1.1,
-    pauseWhenAngry: 0.6,
+    pause: 0.9,
+    pauseWhenAngry: 0.45,
     attacks: [
       {
         type: 'solfjäder',
         windup: 0.8,
         count: 5,
         spread: 84,
-        projectile: { sprite: 'kniv', speed: 125, halfW: 3, halfH: 4 },
+        volleys: [1, 2],
+        volleyGap: 0.55,
+        helpers: { enemy: 'varg', count: 3 },
+        projectile: { sprite: 'kniv', speed: 140, halfW: 3, halfH: 4 },
       },
-      { type: 'rusning', windup: 1, speed: 330 },
+      { type: 'rusning', windup: 1, speed: 330, rushes: [1, 2] },
       {
         type: 'stockregn',
         windup: 0.9,
         obstacle: 'stock',
-        rows: 3,
+        rows: [3, 5],
         interval: 1.25,
         rollSpeed: 75,
         gap: 74,
@@ -98,7 +108,7 @@ export const BOSS_FIGHT = {
   /** Tid att plocka guld efter segern. */
   victoryTime: 3.2,
   /** Under den här andelen hälsa blir bossen arg. */
-  angryBelow: 0.5,
+  angryBelow: 0.7,
   /** Hälsa som fylls på mellan banor, som andel av max. */
   healBetweenLevels: 0.3,
 } as const;

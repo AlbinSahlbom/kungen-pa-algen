@@ -32,6 +32,14 @@ export const BEGINNER: Skill = {
   aimError: 14,
   useHorn: 0.25,
 };
+/** Inställd efter ägarens provspelning: klarade den tidigare versionen utan uppgraderingar. */
+export const EXPERT: Skill = {
+  reaction: 0.12,
+  every: 0.07,
+  miss: 0.02,
+  aimError: 3,
+  useHorn: 0.95,
+};
 export const SKILLED: Skill = {
   reaction: 0.18,
   every: 0.12,

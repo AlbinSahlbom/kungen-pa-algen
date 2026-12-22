@@ -38,7 +38,7 @@ export class BossVy {
   /** Filen där bossen kommer att rusa, med pilar så att den syns även utan färg. */
   private drawLane({ laneX, halfW, timer, y }: Boss): void {
     const half = halfW + 4;
-    const top = y + 20;
+    const top = Math.max(0, y + 20);
     this.lane
       .fillStyle(UI.red, 0.3)
       .fillRect(laneX - half, top, half * 2, DISPLAY.height - top)

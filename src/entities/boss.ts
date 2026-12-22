@@ -8,7 +8,7 @@ import {
   type RollAttack,
 } from '../config/bosses';
 import { DISPLAY } from '../config/display';
-import type { ProjectileDef } from '../config/enemies';
+import type { EnemyId, ProjectileDef } from '../config/enemies';
 import { OBSTACLES } from '../config/obstacles';
 import type { ObstacleId } from '../config/obstacles';
 import type { Random } from '../systems/random';
@@ -28,7 +28,8 @@ export interface Boss {
   attackIndex: number;
   /** Mitten på filen eller luckan som den pågående attacken gäller. */
   laneX: number;
-  rowsLeft: number;
+  /** Hur många rader, rusningar eller knivomgångar som återstår av attacken. */
+  repeatsLeft: number;
   hornCount: number;
   sinceHit: number;
 }
@@ -38,6 +39,7 @@ export interface BossSurroundings {
   random: Random;
   shoot: (def: ProjectileDef, x: number, y: number, vx: number, vy: number) => void;
   addObstacle: (id: ObstacleId, x: number, rollSpeed: number) => void;
+  addEnemy: (id: EnemyId, x: number) => void;
   warn: (boss: Boss) => void;
 }
 
@@ -55,7 +57,7 @@ export function createBoss(id: BossId): Boss {
     age: 0,
     attackIndex: 0,
     laneX: DISPLAY.width / 2,
-    rowsLeft: 0,
+    repeatsLeft: 0,
     hornCount: 0,
     sinceHit: 10,
   };
@@ -84,12 +86,22 @@ function rest(boss: Boss): void {
 
 function throwFan(boss: Boss, attack: FanAttack, around: BossSurroundings): void {
   const { count, spread, projectile } = attack;
+  const step = spread / (count - 1);
+  const shifted = boss.repeatsLeft % 2 === 0;
   const toTarget = Math.atan2(around.target.x - boss.x, around.target.y - boss.y);
   for (let i = 0; i < count; i++) {
-    const angle = toTarget + ((i / (count - 1) - 0.5) * spread * Math.PI) / 180;
+    const degrees = i * step - spread / 2 + (shifted ? step / 2 : 0);
+    const angle = toTarget + (degrees * Math.PI) / 180;
     const vx = Math.sin(angle) * projectile.speed;
     const vy = Math.cos(angle) * projectile.speed;
     around.shoot(projectile, boss.x, boss.y + boss.halfH, vx, vy);
+  }
+}
+
+function callHelpers({ helpers }: FanAttack, around: BossSurroundings): void {
+  const { enemy, count } = helpers;
+  for (let i = 0; i < count; i++) {
+    around.addEnemy(enemy, (DISPLAY.width * (i + 1)) / (count + 1));
   }
 }
 
@@ -109,7 +121,7 @@ function rollRow(boss: Boss, attack: RollAttack, around: BossSurroundings): void
   for (const x of rowWithGap(boss.laneX, attack.gap, halfW)) {
     around.addObstacle(attack.obstacle, x, attack.rollSpeed);
   }
-  boss.rowsLeft -= 1;
+  boss.repeatsLeft -= 1;
   boss.timer = attack.interval;
 }
 
@@ -120,18 +132,14 @@ function startWarning(boss: Boss, around: BossSurroundings): void {
   boss.timer = attack.windup;
   const { edge } = BOSS_FIGHT;
   boss.laneX = Math.min(DISPLAY.width - edge, Math.max(edge, around.target.x));
-  boss.rowsLeft = attack.type === 'stockregn' ? attack.rows : 0;
   around.warn(boss);
 }
 
-function startAttack(boss: Boss, attack: BossAttack, around: BossSurroundings): void {
-  if (attack.type === 'solfjäder') {
-    throwFan(boss, attack, around);
-    rest(boss);
-    return;
-  }
-  boss.state = 'anfaller';
-  boss.timer = 0;
+/** Hur många gånger attacken upprepas, beroende på om bossen är arg. */
+function repeats(boss: Boss, attack: BossAttack): number {
+  const mood = isAngry(boss) ? 1 : 0;
+  if (attack.type === 'solfjäder') return attack.volleys[mood];
+  return attack.type === 'rusning' ? attack.rushes[mood] : attack.rows[mood];
 }
 
 function continueAttack(
@@ -144,12 +152,24 @@ function continueAttack(
     boss.y += attack.speed * dt;
     if (boss.y < DISPLAY.height + boss.halfH + 20) return;
     boss.y = -boss.halfH - 20;
+    boss.repeatsLeft -= 1;
+    if (boss.repeatsLeft > 0) {
+      startWarning(boss, around);
+      return;
+    }
     boss.x = DISPLAY.width / 2;
     boss.age = 0;
     boss.state = 'återvänder';
   } else if (attack.type === 'stockregn' && boss.timer <= 0) {
-    if (boss.rowsLeft > 0) rollRow(boss, attack, around);
+    if (boss.repeatsLeft > 0) rollRow(boss, attack, around);
     else rest(boss);
+  } else if (attack.type === 'solfjäder' && boss.timer <= 0) {
+    throwFan(boss, attack, around);
+    boss.repeatsLeft -= 1;
+    boss.timer = attack.volleyGap;
+    if (boss.repeatsLeft > 0) return;
+    if (isAngry(boss)) callHelpers(attack, around);
+    rest(boss);
   }
 }
 
@@ -175,14 +195,18 @@ export function updateBoss(boss: Boss, around: BossSurroundings, dt: number): vo
     case 'väntar':
       boss.age += dt;
       boss.x = swayX(boss);
-      if (boss.timer <= 0) startWarning(boss, around);
+      if (boss.timer > 0) return;
+      boss.repeatsLeft = repeats(boss, attack);
+      startWarning(boss, around);
       return;
     case 'varnar':
       if (attack.type === 'rusning') {
         // Ställer sig i filen som markeras på marken.
         boss.x += (boss.laneX - boss.x) * Math.min(1, dt * 7);
       }
-      if (boss.timer <= 0) startAttack(boss, attack, around);
+      if (boss.timer > 0) return;
+      boss.state = 'anfaller';
+      boss.timer = 0;
       return;
     case 'anfaller':
       continueAttack(boss, attack, around, dt);

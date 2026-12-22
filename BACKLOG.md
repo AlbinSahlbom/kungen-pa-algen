@@ -272,6 +272,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 **STOPP 1:** Publicera. Ägaren provspelar på dator och mobil och ger synpunkter på fart, svårighet och kontroller.
 
 - 2026-12-22: Ägaren provspelade. Älgen kändes lite långsam, bossen klarades på andra försöket, ljudet är okej. Farten höjdes från 110 till 132 px/s och Rövarhövdingen blev tåligare och attackerar oftare.
+- 2026-12-22: Farten är bra. Ägaren klarade bana 1 på första försöket utan uppgraderingar, så banans andra halva och Rövarhövdingen gjordes svårare.
 
 ### Etapp E: PWA
 
@@ -361,3 +362,5 @@ Notera egna val här: datum, val och skäl.
 | 2026-12-22 | Rövarhövdingen har 1100 i hälsa och kortare pauser | Ägaren klarade honom på andra försöket, och målet är 3–5 rundor. |
 | 2026-12-22 | Appen heter "Älgkungen" under ikonen på hemskärmen | Hela namnet får inte plats. |
 | 2026-12-22 | En ny version tas i bruk först när spelaren trycker på "Ny version finns" eller startar om spelet | Då avbryts aldrig en runda. |
+| 2026-12-22 | Rövarhövdingen har 2400 i hälsa. Under 70 % blir han arg: två knivomgångar, två rusningar, fem stockrader och vargar till hjälp. | Ägaren klarade honom utan uppgraderingar. En simulerad expert gör nu det i högst 15 % av försöken, och det kontrolleras i ett test. |
+| 2026-12-22 | Fiender som bossen kallar på ger varken guld eller föremål | Annars lönar det sig att dra ut på striden. |

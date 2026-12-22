@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { noUpgrades } from '../../src/config/upgrades';
-import { BEGINNER, SKILLED, career, median, playRound } from '../balans-robot';
+import { BEGINNER, EXPERT, SKILLED, career, median, playRound } from '../balans-robot';
 
 const seeds = Array.from({ length: 40 }, (_, i) => i + 1);
 const share = (values: number[], part: number): number =>
@@ -40,5 +40,17 @@ describe('balansmål för bana 1', () => {
     }
     expect(median(rounds)).toBeGreaterThanOrEqual(3);
     expect(median(rounds)).toBeLessThanOrEqual(5);
+  }, 60_000);
+
+  it('även en expert behöver oftast uppgraderingar för att klara bossen', () => {
+    const wins = seeds.filter((seed) => playRound(noUpgrades(), EXPERT, seed).won).length;
+    const rounds = seeds.map((seed) => career(EXPERT, seed).length);
+    if (process.env['BALANS']) {
+      console.info(`Expert utan uppgraderingar vinner ${wins} av ${seeds.length} rundor.`);
+      console.info('Expert, rundor till seger (10, 50, 90 %):');
+      console.info([0.1, 0.5, 0.9].map((part) => share(rounds, part)));
+    }
+    expect(wins / seeds.length).toBeLessThanOrEqual(0.15);
+    expect(median(rounds)).toBeGreaterThanOrEqual(2);
   }, 60_000);
 });

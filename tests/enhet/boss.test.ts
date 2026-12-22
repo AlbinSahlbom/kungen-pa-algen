@@ -70,4 +70,44 @@ describe('bossar', () => {
     for (let i = 0; i < 20; i++) world.update(1 / 60, IDLE);
     expect(boss.health).toBe(boss.def.health);
   });
+
+  it('varnar före varje rusning och kallar bara på hjälp efter knivarna när han är arg', () => {
+    const world = atBoss();
+    const { boss } = world;
+    if (!boss) throw new Error('Bossen saknas.');
+    boss.health = boss.def.health * 0.3;
+    let rushes = 0;
+    let warned = 0;
+    let before: string = boss.state;
+    for (let t = 0; t < 16 && boss.attackIndex < 2; t += 1 / 60) {
+      world.player.health = START.health;
+      const helpers = world.enemies.activeCount;
+      world.update(1 / 60, IDLE);
+      if (world.enemies.activeCount > helpers) expect(boss.attackIndex).toBe(1);
+      if (boss.attackIndex !== 1) continue;
+      if (boss.state === 'varnar') warned += 1 / 60;
+      if (boss.state === 'anfaller' && before !== 'anfaller') {
+        rushes += 1;
+        expect(warned).toBeGreaterThanOrEqual(0.6);
+        warned = 0;
+      }
+      before = boss.state;
+    }
+    expect(rushes).toBe(2);
+  });
+
+  it('medhjälpare ger varken guld eller föremål', () => {
+    const world = atBoss();
+    for (let i = 0; i < 60; i++) {
+      const helper = world.addEnemy('varg', world.player.x);
+      helper.health = 1;
+      helper.y = world.player.y - 30;
+      world.player.hornCooldown = 0;
+      world.update(1 / 60, { ...IDLE, horn: true });
+      world.update(1 / 60, IDLE);
+    }
+    expect(world.kills).toBeGreaterThan(5);
+    expect(world.coins.activeCount).toBe(0);
+    expect(world.items.activeCount).toBe(0);
+  });
 });

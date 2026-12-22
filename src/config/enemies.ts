@@ -49,7 +49,7 @@ export const ENEMIES = {
     health: 14,
     halfW: 7,
     halfH: 11,
-    gold: 5,
+    gold: 6,
     behaviour: {
       type: 'anfall',
       speed: 75,
@@ -65,7 +65,7 @@ export const ENEMIES = {
     health: 24,
     halfW: 8,
     halfH: 11,
-    gold: 6,
+    gold: 7,
     behaviour: {
       type: 'skytt',
       speed: 60,

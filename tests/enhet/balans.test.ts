@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { noUpgrades } from '../../src/config/upgrades';
+import { BEGINNER, SKILLED, career, median, playRound } from '../balans-robot';
+
+const seeds = Array.from({ length: 40 }, (_, i) => i + 1);
+const share = (values: number[], part: number): number =>
+  [...values].sort((a, b) => a - b)[Math.floor(values.length * part)] ?? 0;
+
+/**
+ * Kontrollerar balansmålen med simulerade spelare. `npm run balans` skriver ut siffrorna.
+ * Simuleringen ersätter inte provspelning, men fångar stora fel när värden ändras.
+ */
+describe('balansmål för bana 1', () => {
+  it('en nybörjares första runda tar 1-2 minuter och ger minst 60 guld', () => {
+    const rounds = seeds.map((seed) => playRound(noUpgrades(), BEGINNER, seed));
+    const seconds = rounds.map((round) => round.seconds);
+    const gold = rounds.map((round) => round.gold);
+    if (process.env['BALANS']) {
+      console.info('Första rundan, sekunder (10, 50, 90 %):');
+      console.info([0.1, 0.5, 0.9].map((part) => Math.round(share(seconds, part))));
+      console.info('Första rundan, guld (10, 50, 90 %):');
+      console.info([0.1, 0.5, 0.9].map((part) => share(gold, part)));
+    }
+    expect(median(seconds)).toBeGreaterThanOrEqual(60);
+    expect(median(seconds)).toBeLessThanOrEqual(120);
+    expect(share(gold, 0.1)).toBeGreaterThanOrEqual(60);
+  });
+
+  it('första bossen klaras efter cirka 3-5 rundor', () => {
+    const careers = seeds.map((seed) => career(BEGINNER, seed));
+    const rounds = careers.map((list) => list.length);
+    const fight = careers.map((list) => list.at(-1)?.bossSeconds ?? 0);
+    if (process.env['BALANS']) {
+      const skilled = seeds.map((seed) => career(SKILLED, seed).length);
+      console.info('Nybörjare, rundor till seger (10, 50, 90 %):');
+      console.info([0.1, 0.5, 0.9].map((part) => share(rounds, part)));
+      console.info('Van spelare, rundor till seger (10, 50, 90 %):');
+      console.info([0.1, 0.5, 0.9].map((part) => share(skilled, part)));
+      console.info(`Bossen tar ${Math.round(median(fight))} sekunder i mitten.`);
+    }
+    expect(median(rounds)).toBeGreaterThanOrEqual(3);
+    expect(median(rounds)).toBeLessThanOrEqual(5);
+  }, 60_000);
+});

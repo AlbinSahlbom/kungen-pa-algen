@@ -54,7 +54,7 @@ export const BOSSES = {
   rovarhovdingen: {
     name: 'Rövarhövdingen',
     sprite: 'rovarhovding',
-    health: 700,
+    health: 800,
     halfW: 18,
     halfH: 18,
     gold: 60,

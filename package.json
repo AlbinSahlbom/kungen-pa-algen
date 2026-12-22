@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test",
+    "balans": "BALANS=1 vitest run tests/enhet/balans.test.ts --disable-console-intercept",
     "test:e2e": "playwright test"
   },
   "dependencies": {

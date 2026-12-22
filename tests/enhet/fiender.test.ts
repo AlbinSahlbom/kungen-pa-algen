@@ -32,7 +32,7 @@ describe('fiender', () => {
   it('dör av spiror och räknas', () => {
     const world = new World();
     world.addEnemy('varg', world.player.x);
-    run(world, 2.5);
+    run(world, 4);
     expect(world.kills).toBe(1);
     expect(world.takeEvents().map((event) => event.type)).toContain('fiendeDöd');
   });

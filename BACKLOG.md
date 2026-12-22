@@ -263,7 +263,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Musik för titel, stall, bana 1 och boss. Ljud för kast, träff, mynt, hornstöt, köp och död.
 - [x] **D-07 Känsla** (beror på D-04)
   - Partiklar, träffblinkningar, damm från hovarna och lätt skärmskakning som går att stänga av.
-- [ ] **D-08 Balans** (beror på D-03, D-05)
+- [x] **D-08 Balans** (beror på D-03, D-05)
   - Balansmålen i avsnitt 4 är kontrollerade så långt det går med simulering och provkörning.
 - [ ] **D-09 Test av hela loopen** (beror på D-08)
   - Playwright kör titel → karta → runda → död → resultat → köp → ny runda.

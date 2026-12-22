@@ -1,0 +1,258 @@
+import { PLAYER } from '../src/config/balance';
+import { builtLevel, type BuiltLevel } from '../src/config/levels';
+import {
+  UPGRADE_IDS,
+  noUpgrades,
+  type UpgradeId,
+  type UpgradeLevels,
+} from '../src/config/upgrades';
+import { currentAttack } from '../src/entities/boss';
+import { Random } from '../src/systems/random';
+import { nextPrice, statsFor } from '../src/systems/upgrades';
+import { World, type WorldControl } from '../src/systems/world';
+
+/** En simulerad spelare. Siffrorna är antaganden, inte uppmätta på riktiga människor. */
+export interface Skill {
+  /** Hur gammal bilden av skärmen är när spelaren reagerar, i sekunder. */
+  reaction: number;
+  /** Hur ofta spelaren fattar nya beslut. */
+  every: number;
+  /** Chansen att ett hot inte uppmärksammas alls. */
+  miss: number;
+  /** Hur många pixlar fel spelaren siktar. */
+  aimError: number;
+  /** Chansen per beslut att spelaren kommer ihåg hornstöten när den behövs. */
+  useHorn: number;
+}
+
+export const BEGINNER: Skill = {
+  reaction: 0.32,
+  every: 0.3,
+  miss: 0.35,
+  aimError: 14,
+  useHorn: 0.25,
+};
+export const SKILLED: Skill = {
+  reaction: 0.18,
+  every: 0.12,
+  miss: 0.08,
+  aimError: 5,
+  useHorn: 0.8,
+};
+
+/** Hur stor del av skillnaden till en van spelare som en nybörjare lär sig per runda. */
+const LEARNING = 0.12;
+
+function learned(skill: Skill, rounds: number): Skill {
+  const part = 1 - (1 - LEARNING) ** rounds;
+  const mix = (key: keyof Skill): number => skill[key] + (SKILLED[key] - skill[key]) * part;
+  return {
+    reaction: mix('reaction'),
+    every: mix('every'),
+    miss: mix('miss'),
+    aimError: mix('aimError'),
+    useHorn: mix('useHorn'),
+  };
+}
+
+interface Threat {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  halfW: number;
+  halfH: number;
+  /** Hinder syns länge i förväg och är lättare att lägga märke till. */
+  slow?: boolean;
+}
+
+function threatsIn(world: World): Threat[] {
+  const threats: Threat[] = [];
+  world.enemies.each(({ x, y, vx, vy, halfW, halfH, state, homeX, targetY }) => {
+    if (state === 'varnar' && targetY > y) {
+      // Spelaren ser varningen och räknar med ett anfall längs linjen.
+      const length = Math.hypot(homeX - x, targetY - y) || 1;
+      threats.push({
+        x,
+        y,
+        vx: ((homeX - x) / length) * 175,
+        vy: ((targetY - y) / length) * 175,
+        halfW,
+        halfH,
+      });
+    } else threats.push({ x, y, vx, vy, halfW, halfH });
+  });
+  world.enemyShots.each(({ x, y, vx, vy, halfW, halfH }) => {
+    threats.push({ x, y, vx, vy, halfW, halfH });
+  });
+  world.obstacles.each(({ x, y, halfW, halfH, rollSpeed }) => {
+    threats.push({ x, y, vx: 0, vy: world.scrollSpeed + rollSpeed, halfW, halfH, slow: true });
+  });
+  const { boss } = world;
+  if (boss) {
+    const rushing = currentAttack(boss).type === 'rusning' && boss.state !== 'väntar';
+    const { halfW, halfH } = boss;
+    threats.push({
+      x: rushing ? boss.laneX : boss.x,
+      y: boss.y,
+      vx: 0,
+      vy: rushing ? 330 : 0,
+      halfW,
+      halfH,
+    });
+  }
+  return threats;
+}
+
+class Robot {
+  private readonly skill: Skill;
+  private readonly random: Random;
+  private readonly seen: { time: number; threats: Threat[] }[] = [];
+  private time = 0;
+  private nextDecision = 0;
+  private goal: { x: number; y: number } = { x: PLAYER.startX, y: PLAYER.startY };
+  private horn = false;
+
+  constructor(skill: Skill, random: Random) {
+    this.skill = skill;
+    this.random = random;
+  }
+
+  control(world: World, dt: number): WorldControl {
+    this.time += dt;
+    this.seen.push({ time: this.time, threats: threatsIn(world) });
+    while ((this.seen[1]?.time ?? Infinity) <= this.time - this.skill.reaction) this.seen.shift();
+    this.horn = false;
+    if (this.time >= this.nextDecision) {
+      this.nextDecision = this.time + this.skill.every;
+      this.decide(world);
+    }
+    const { player } = world;
+    const dx = this.goal.x - player.x;
+    const dy = this.goal.y - player.y;
+    const length = Math.hypot(dx, dy);
+    const move = length < 3 ? { x: 0, y: 0 } : { x: dx / length, y: dy / length };
+    return { move, drag: { x: 0, y: 0 }, horn: this.horn };
+  }
+
+  private decide(world: World): void {
+    const { player } = world;
+    const { area, hit } = PLAYER;
+    const threats = (this.seen[0]?.threats ?? []).filter(({ slow }) => {
+      return !this.random.chance(this.skill.miss * (slow ? 0.4 : 1));
+    });
+    let target: { x: number; y: number } | null = world.boss;
+    let lowest = -Infinity;
+    world.enemies.each((enemy) => {
+      if (enemy.y > lowest && enemy.y < player.y - 40) {
+        lowest = enemy.y;
+        target = enemy;
+      }
+    });
+    const danger = (x: number, y: number): number => {
+      let sum = 0;
+      for (const step of [0, 0.15, 0.3, 0.5, 0.75, 1.1, 1.5]) {
+        const part = Math.min(1, step / 0.45);
+        const px = player.x + (x - player.x) * part;
+        const py = player.y + (y - player.y) * part;
+        for (const threat of threats) {
+          if (step > 1 && !threat.slow) continue;
+          const gapX = Math.abs(threat.x + threat.vx * step - px) - threat.halfW - hit.halfW;
+          const gapY = Math.abs(threat.y + threat.vy * step - py) - threat.halfH - hit.halfH;
+          if (gapX < 0 && gapY < 0) sum += 100;
+          else if (gapX < 10 && gapY < 10) sum += 15;
+        }
+      }
+      return sum;
+    };
+    let best = Infinity;
+    let safest = Infinity;
+    const wanted = (target as { x: number } | null)?.x ?? 120;
+    for (const ox of [0, -18, 18, -36, 36, -54, 54]) {
+      for (const oy of [0, -26, 26]) {
+        const x = Math.min(area.right, Math.max(area.left, player.x + ox));
+        const y = Math.min(area.bottom, Math.max(area.top, player.y + oy));
+        const risk = danger(x, y);
+        let score = risk + Math.abs(x - wanted) * 0.35 + Math.abs(y - 320) * 0.12;
+        world.coins.each((coin) => {
+          if (Math.hypot(coin.x - x, coin.y - y) < 26) score -= 2.5 * coin.value;
+        });
+        world.items.each((item) => {
+          if (Math.hypot(item.x - x, item.y - y) < 40) score -= 14;
+        });
+        safest = Math.min(safest, risk);
+        if (score < best) {
+          best = score;
+          this.goal = { x: x + this.random.between(-1, 1) * this.skill.aimError, y };
+        }
+      }
+    }
+    if (safest >= 100 && this.random.chance(this.skill.useHorn)) this.horn = true;
+  }
+}
+
+export interface Round {
+  seconds: number;
+  gold: number;
+  won: boolean;
+  reachedBoss: boolean;
+  bossSeconds: number;
+}
+
+export function playRound(
+  levels: UpgradeLevels,
+  skill: Skill,
+  seed: number,
+  start = level1(),
+): Round {
+  const world = new World(statsFor(levels), seed, start);
+  const robot = new Robot(skill, new Random(seed * 7 + 1));
+  const dt = 1 / 60;
+  let seconds = 0;
+  let bossSeconds = 0;
+  let reachedBoss = false;
+  while (world.phase !== 'slut' && seconds < 600) {
+    world.update(dt, robot.control(world, dt));
+    seconds += dt;
+    if (world.boss) {
+      reachedBoss = true;
+      bossSeconds += dt;
+    }
+  }
+  return { seconds, gold: Math.floor(world.gold), won: world.won, reachedBoss, bossSeconds };
+}
+
+function level1(): BuiltLevel {
+  const level = builtLevel(1);
+  if (!level) throw new Error('Bana 1 saknas.');
+  return level;
+}
+
+/** Spelar runda efter runda och köper alltid något av det billigaste. Ger alla rundor. */
+export function career(skill: Skill, seed: number, maxRounds = 15): Round[] {
+  const random = new Random(seed);
+  const levels = noUpgrades();
+  let gold = 0;
+  const rounds: Round[] = [];
+  while (rounds.length < maxRounds) {
+    const round = playRound(levels, learned(skill, rounds.length), seed * 100 + rounds.length);
+    rounds.push(round);
+    if (round.won) break;
+    gold += round.gold;
+    for (;;) {
+      const options = UPGRADE_IDS.map((id) => ({ id, price: nextPrice(id, levels) ?? Infinity }))
+        .filter(({ price }) => price <= gold)
+        .sort((a, b) => a.price - b.price);
+      const choice = options[random.index(Math.min(5, options.length))] as
+        { id: UpgradeId; price: number } | undefined;
+      if (!choice) break;
+      gold -= choice.price;
+      levels[choice.id] += 1;
+    }
+  }
+  return rounds;
+}
+
+export function median(values: number[]): number {
+  return [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
+}

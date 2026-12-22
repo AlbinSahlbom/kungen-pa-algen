@@ -22,7 +22,7 @@ export class TitelScene extends MenyScene {
         { x: 50, y: 240, w: 140, h: 30 },
         {
           label: () => 'Spela',
-          activate: () => this.scene.start('Spel', { level: 1 }),
+          activate: () => this.scene.start('Karta'),
         },
       ),
     ]);

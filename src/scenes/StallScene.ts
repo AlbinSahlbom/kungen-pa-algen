@@ -62,7 +62,7 @@ export class StallScene extends MenyScene {
   }
 
   protected override goBack(): void {
-    this.scene.start('Titel');
+    this.scene.start('Karta');
   }
 
   private addTile(id: UpgradeId, index: number): MenuItem {

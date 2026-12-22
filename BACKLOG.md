@@ -238,7 +238,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Visar nivå, pris, nuvarande effekt och nästa effekt.
   - Köp sparas direkt. En uppgradering kan inte köpas två gånger av misstag.
   - Kan styras med tangentbord, pekskärm och handkontroll.
-- [ ] **C-05 Bankarta** (beror på B-08, A-04)
+- [x] **C-05 Bankarta** (beror på B-08, A-04)
   - Alla åtta banor syns och låsta banor är markerade. En besegrad boss låser upp nästa bana.
   - Rundan kan startas på en valfri upplåst bana.
   - Banor som inte är byggda än visas som "Kommer snart".

@@ -4,7 +4,9 @@ import { ITEMS } from '../config/items';
 import { builtLevel } from '../config/levels';
 import { app } from '../platform/app';
 import { applyRound, resultOf } from '../systems/economy';
+import type { GameEvent } from '../systems/events';
 import { inside } from '../systems/input';
+import { unlockAfter } from '../systems/progress';
 import { statsFor } from '../systems/upgrades';
 import { World } from '../systems/world';
 import type { ResultatData } from './ResultatScene';
@@ -14,7 +16,12 @@ import { Hud, PAUSE_ZONE } from './spel/Hud';
 import { PoolView } from './spel/PoolView';
 import { createTempArt } from './spel/tempArt';
 
+export interface SpelData {
+  level: number;
+}
+
 export class SpelScene extends Phaser.Scene {
+  private startLevel = 1;
   private world!: World;
   private background!: Bakgrund;
   private hero!: Phaser.GameObjects.Image;
@@ -27,10 +34,18 @@ export class SpelScene extends Phaser.Scene {
     super('Spel');
   }
 
+  init({ level }: SpelData): void {
+    this.startLevel = level;
+  }
+
   create(): void {
     createTempArt(this);
     app().announce('Runda');
-    this.world = new World(statsFor(app().save.data.upgrades), Date.now(), builtLevel(1));
+    this.world = new World(
+      statsFor(app().save.data.upgrades),
+      Date.now(),
+      builtLevel(this.startLevel),
+    );
     this.background = new Bakgrund(this);
     this.hero = this.add.image(0, 0, 'alg').setDepth(40);
     this.views = [
@@ -96,7 +111,7 @@ export class SpelScene extends Phaser.Scene {
     this.hud.update(this.world);
     if (this.world.phase === 'slut') this.endRound();
     this.horn.update(this.world.hornCharge);
-    this.world.takeEvents();
+    for (const event of this.world.takeEvents()) this.handle(event);
     for (const view of this.views) view.update();
   }
 
@@ -107,6 +122,13 @@ export class SpelScene extends Phaser.Scene {
     const beaten = applyRound(save.data, result);
     save.persist();
     this.scene.start('Resultat', { result, beaten } satisfies ResultatData);
+  }
+
+  private handle(event: GameEvent): void {
+    if (event.type === 'bossDöd' && this.world.level) {
+      const { id } = this.world.level;
+      app().save.update((data) => unlockAfter(data, id));
+    }
   }
 
   private pause(): void {

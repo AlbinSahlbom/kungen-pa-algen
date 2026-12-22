@@ -5,6 +5,8 @@ test('stallet går att styra med tangentbord och pekskärm, och köp sparas', as
   await page.goto('./');
   await skarm(page, 'Titel');
   await tryck(page, 120, 255);
+  await skarm(page, 'Karta');
+  await tryck(page, 50, 372);
   await skarm(page, 'Runda');
   await page.keyboard.press('KeyP');
   await skarm(page, 'Paus');

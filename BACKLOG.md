@@ -187,7 +187,7 @@ Siffrorna ovan är startvärden. De får justeras för att nå målen.
   - TypeScript, Phaser, Vite, Vitest, Playwright, ESLint och Prettier.
   - Kommandon: `dev`, `check`, `test:e2e`, `build`.
   - En tom Phaser-scen i 240x400 visas och skalas rätt på dator och mobil.
-- [ ] **A-02 Bygge för GitHub Pages** (beror på A-01)
+- [x] **A-02 Bygge för GitHub Pages** (beror på A-01)
   - `npm run build` skapar en statisk sida i `dist/` som fungerar under `/kungen-pa-algen/`.
 - [ ] **A-03 Resursladdare** (beror på A-02)
   - Laddar bilder, atlaser och ljud i grupper, en per bana, med Phasers inbyggda laddare.

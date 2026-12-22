@@ -96,6 +96,7 @@ export class InstallningarScene extends MenyScene {
 
   private change(edit: (settings: Settings) => void): void {
     app().save.update((data) => edit(data.settings));
+    app().audio.refresh();
     this.menu.redraw();
   }
 
@@ -120,6 +121,7 @@ export class InstallningarScene extends MenyScene {
         if (!data) return 'Koden är ogiltig. Ingenting har ändrats.';
         app().save.data = data;
         app().save.persist();
+        app().audio.refresh();
         this.scene.restart({ fromPause: false } satisfies InstallningarData);
         return null;
       },

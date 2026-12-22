@@ -9,7 +9,23 @@ import bana1 from './genererat/bana1.png';
 import grundData from './genererat/grund.json?url';
 import grund from './genererat/grund.png';
 import logotyp from './genererat/logotyp.png';
-import testljud from './genererat/testljud.wav';
+import ljudKast from './genererat/ljud-kast.wav';
+import ljudTraff from './genererat/ljud-traff.wav';
+import ljudBesegrad from './genererat/ljud-besegrad.wav';
+import ljudMynt from './genererat/ljud-mynt.wav';
+import ljudHornstot from './genererat/ljud-hornstot.wav';
+import ljudKross from './genererat/ljud-kross.wav';
+import ljudSkada from './genererat/ljud-skada.wav';
+import ljudVarning from './genererat/ljud-varning.wav';
+import ljudForemal from './genererat/ljud-foremal.wav';
+import ljudKop from './genererat/ljud-kop.wav';
+import ljudNekad from './genererat/ljud-nekad.wav';
+import ljudDod from './genererat/ljud-dod.wav';
+import ljudSeger from './genererat/ljud-seger.wav';
+import musikBana1 from './genererat/musik-bana1.mp3';
+import musikBoss from './genererat/musik-boss.mp3';
+import musikStall from './genererat/musik-stall.mp3';
+import musikTitel from './genererat/musik-titel.mp3';
 import typsnittData from './genererat/typsnitt.xml?url';
 import typsnittGra from './genererat/typsnitt-gra.png';
 import typsnittGron from './genererat/typsnitt-gron.png';
@@ -47,10 +63,27 @@ export const ASSET_GROUPS = {
       'typsnitt-gra': { image: typsnittGra, data: typsnittData },
       'typsnitt-gron': { image: typsnittGron, data: typsnittData },
     },
-    audio: { testljud },
+    audio: {
+      'musik-titel': musikTitel,
+      'musik-stall': musikStall,
+      'ljud-kast': ljudKast,
+      'ljud-traff': ljudTraff,
+      'ljud-besegrad': ljudBesegrad,
+      'ljud-mynt': ljudMynt,
+      'ljud-hornstot': ljudHornstot,
+      'ljud-kross': ljudKross,
+      'ljud-skada': ljudSkada,
+      'ljud-varning': ljudVarning,
+      'ljud-foremal': ljudForemal,
+      'ljud-kop': ljudKop,
+      'ljud-nekad': ljudNekad,
+      'ljud-dod': ljudDod,
+      'ljud-seger': ljudSeger,
+    },
   },
   bana1: {
     images: { 'bana1-mark': bana1Mark, 'bana1-kant': bana1Kant, 'bana1-krontak': bana1Krontak },
+    audio: { 'musik-bana1': musikBana1, 'musik-boss': musikBoss },
     atlases: { bana1: { image: bana1, data: bana1Data } },
   },
 } satisfies Record<string, AssetGroup>;

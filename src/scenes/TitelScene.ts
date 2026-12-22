@@ -13,6 +13,7 @@ export class TitelScene extends MenyScene {
   }
 
   protected build(): string {
+    app().audio.music('titel');
     this.add.image(0, 0, 'bakgrund-titel').setOrigin(0);
     this.add.image(CENTER, 12, 'logotyp').setOrigin(0.5, 0);
     this.add

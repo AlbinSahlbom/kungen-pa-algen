@@ -1,4 +1,5 @@
 import type { AssetGroupId } from '../assets/manifest';
+import type { MusicId } from './audio';
 import type { BossId } from './bosses';
 import type { EnemyId } from './enemies';
 import type { ObstacleId } from './obstacles';
@@ -30,6 +31,7 @@ export type Mechanic = { type: 'stockar' };
 
 export interface LevelContent {
   assets: AssetGroupId;
+  music: MusicId;
   /** Banans längd i sekunder, innan bossen. */
   seconds: number;
   /** Markens fart i pixlar per sekund. */
@@ -59,6 +61,7 @@ const wave = (
 
 const GRANSKOGEN: LevelContent = {
   assets: 'bana1',
+  music: 'bana1',
   seconds: 120,
   scrollSpeed: 62,
   mechanic: { type: 'stockar' },

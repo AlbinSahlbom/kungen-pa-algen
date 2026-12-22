@@ -9,7 +9,7 @@ test('den byggda versionen startar under /kungen-pa-algen/', async ({ page }) =>
   await page.goto('./');
   await skarm(page, 'Titel');
   await expect.poll(() => files.some((file) => /grund-.*\.png$/.test(file))).toBe(true);
-  await expect.poll(() => files.some((file) => /testljud-.*\.wav$/.test(file))).toBe(true);
+  await expect.poll(() => files.some((file) => /musik-titel-.*\.mp3$/.test(file))).toBe(true);
   expect(files.every((file) => file.startsWith('/kungen-pa-algen/'))).toBe(true);
 });
 

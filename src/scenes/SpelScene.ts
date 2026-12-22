@@ -4,6 +4,7 @@ import { ITEMS } from '../config/items';
 import { builtLevel } from '../config/levels';
 import { app } from '../platform/app';
 import { applyRound, resultOf } from '../systems/economy';
+import { EVENT_SOUNDS } from '../systems/audio';
 import type { GameEvent } from '../systems/events';
 import { inside } from '../systems/input';
 import { unlockAfter } from '../systems/progress';
@@ -139,6 +140,14 @@ export class SpelScene extends Phaser.Scene {
   }
 
   private handle(event: GameEvent): void {
+    const { audio } = app();
+    const sound = EVENT_SOUNDS[event.type];
+    if (sound) audio.play(sound);
+    if (event.type === 'nyBana' && this.world.level) {
+      audio.music(this.world.level.content.music);
+    }
+    if (event.type === 'bossKommer') audio.music('boss');
+    if (event.type === 'spelareDöd' || event.type === 'bossDöd') audio.music(null);
     if (event.type === 'bossDöd' && this.world.level) {
       const { id } = this.world.level;
       app().save.update((data) => unlockAfter(data, id));

@@ -259,7 +259,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Egen grafik, vargar, rövare och stockar.
 - [x] **D-05 Rövarhövdingen** (beror på D-04)
   - Minst tre attackmönster med tydlig förvarning, samt hälsomätare.
-- [ ] **D-06 Ljud** (beror på A-03)
+- [x] **D-06 Ljud** (beror på A-03)
   - Musik för titel, stall, bana 1 och boss. Ljud för kast, träff, mynt, hornstöt, köp och död.
 - [ ] **D-07 Känsla** (beror på D-04)
   - Partiklar, träffblinkningar, damm från hovarna och lätt skärmskakning som går att stänga av.

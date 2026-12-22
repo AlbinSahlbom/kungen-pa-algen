@@ -31,6 +31,7 @@ export class StallScene extends MenyScene {
   }
 
   protected build(): string {
+    app().audio.music('stall');
     this.selected = 'spira';
     this.lockedUntil = 0;
     this.add.image(0, 0, 'bakgrund-stall').setOrigin(0);
@@ -136,6 +137,7 @@ export class StallScene extends MenyScene {
       const key = composePortrait(this, save.data.upgrades);
       this.portrait.setTexture(key, `andas${this.breath}`);
     }
+    app().audio.play(result === 'köpt' ? 'kop' : 'nekad');
     this.refresh();
     if (result === 'för lite guld') this.info.status.set('Du har för lite guld.', 'rod');
   }

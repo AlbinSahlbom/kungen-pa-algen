@@ -27,6 +27,7 @@ export class ResultatScene extends MenyScene {
   }
 
   protected build(): string {
+    app().audio.music('stall');
     const { result, beaten } = this.shown;
     const { records, gold } = app().save.data;
     drawPanel(this.add.graphics(), { x: 16, y: 40, w: 208, h: 270 });

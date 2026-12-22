@@ -31,6 +31,7 @@ export class KartaScene extends MenyScene {
   }
 
   protected build(): string {
+    app().audio.music('stall');
     this.add.image(0, 0, 'bakgrund-karta').setOrigin(0);
     addText(this, 8, 4, 'Kartan', { color: 'guld' });
     this.drawPath(this.add.graphics());
@@ -142,7 +143,10 @@ export class KartaScene extends MenyScene {
   }
 
   private ride(): void {
-    if (statusOf(this.selected, app().save.data.unlockedLevel) !== 'öppen') return;
+    if (statusOf(this.selected, app().save.data.unlockedLevel) !== 'öppen') {
+      app().audio.play('nekad');
+      return;
+    }
     this.scene.start('Spel', { level: this.selected.id } satisfies SpelData);
   }
 }

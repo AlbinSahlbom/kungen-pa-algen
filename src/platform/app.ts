@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { AudioSystem } from '../systems/audio';
 import { InputSystem } from '../systems/input';
 import { SaveStore } from './saveStore';
 
@@ -6,6 +7,7 @@ import { SaveStore } from './saveStore';
 interface App {
   input: InputSystem;
   save: SaveStore;
+  audio: AudioSystem;
   /** Berättar för skärmläsare vilken skärm som visas. */
   announce: (screen: string) => void;
 }
@@ -20,9 +22,11 @@ export function startApp(game: Phaser.Game, surface: HTMLElement): void {
       y: ((clientY - box.top) / box.height) * game.canvas.height,
     };
   };
+  const save = new SaveStore();
   current = {
     input: new InputSystem({ surface, toGame }),
-    save: new SaveStore(),
+    save,
+    audio: new AudioSystem(game, () => save.data.settings),
     announce: (screen) => surface.setAttribute('aria-label', `Kungen på älgen: ${screen}`),
   };
 }

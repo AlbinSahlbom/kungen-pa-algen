@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { BOSSES } from '../../src/config/bosses';
 import { LEVELS, builtLevel } from '../../src/config/levels';
+import { priceOf } from '../../src/systems/upgrades';
 import { expect, lasSparat, skarm, sparaForst, test, tryck } from './hjalp';
 
 async function startaRunda(page: Page): Promise<void> {
@@ -11,7 +12,7 @@ async function startaRunda(page: Page): Promise<void> {
 }
 
 test('titel, karta, runda, död, resultat, köp och ny runda', async ({ page }) => {
-  await sparaForst(page, { version: 1, gold: 45 });
+  await sparaForst(page, { version: 1, gold: 65 });
   await page.goto('./?testlage-halsa=20');
   await skarm(page, 'Titel');
   await startaRunda(page);
@@ -23,14 +24,14 @@ test('titel, karta, runda, död, resultat, köp och ny runda', async ({ page }) 
   });
   await page.keyboard.up('ArrowUp');
   const afterDeath = await lasSparat(page);
-  expect(afterDeath.gold).toBeGreaterThanOrEqual(45);
+  expect(afterDeath.gold).toBeGreaterThanOrEqual(65);
   expect(afterDeath.records.distance).toBeGreaterThan(0);
 
   await page.keyboard.press('Enter');
   await skarm(page, 'Kungliga stallet');
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await lasSparat(page)).upgrades.spira).toBe(1);
-  expect((await lasSparat(page)).gold).toBe(afterDeath.gold - 40);
+  expect((await lasSparat(page)).gold).toBe(afterDeath.gold - priceOf('spira', 1));
 
   await tryck(page, 188, 372);
   await skarm(page, 'Karta');

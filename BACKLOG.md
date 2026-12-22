@@ -136,20 +136,20 @@ Hornstötsknappen ska kunna ligga till höger eller vänster.
 
 ### Uppgraderingar
 
-Varje uppgradering har fem nivåer. Priset är `grundpris × 2^(nivå − 1)`. Grundpris 40 ger alltså 40, 80, 160, 320 och 640.
+Varje uppgradering har fem nivåer. Priset är `grundpris × 2,5^(nivå − 1)`, avrundat till jämna femtal. Grundpris 60 ger alltså 60, 150, 375, 940 och 2345.
 
 | Figur | Uppgradering | Effekt per nivå | Grundpris | Syns som |
 |---|---|---|---|---|
-| Kungen | Spira | +4 skada | 40 | Större spira |
-| Kungen | Kastarm | −45 ms mellan kast | 50 | Pansarhandske |
-| Kungen | Flerkast | Se nedan | 300 | Extra spiror på ryggen |
-| Kungen | Rustning | +20 hälsa | 40 | Läder till guldrustning |
-| Kungen | Skattkista | +15 % guld | 60 | Kista bakom sadeln |
-| Älgen | Hovar | +10 px/s | 50 | Glänsande hovar |
-| Älgen | Horn | +20 skada på hornstöt | 50 | Större horn |
-| Älgen | Uthållighet | −0,6 s återladdning | 40 | Prydligt seldon |
-| Älgen | Päls | −12 % skada från hinder | 40 | Tjockare päls |
-| Älgen | Magnetklocka | +14 px räckvidd | 30 | Klocka runt halsen |
+| Kungen | Spira | +6 skada | 60 | Större spira |
+| Kungen | Kastarm | −45 ms mellan kast | 75 | Pansarhandske |
+| Kungen | Flerkast | Se nedan | 350 | Extra spiror på ryggen |
+| Kungen | Rustning | +20 hälsa | 60 | Läder till guldrustning |
+| Kungen | Skattkista | +15 % guld | 90 | Kista bakom sadeln |
+| Älgen | Hovar | +10 px/s | 75 | Glänsande hovar |
+| Älgen | Horn | +20 skada på hornstöt | 75 | Större horn |
+| Älgen | Uthållighet | −0,6 s återladdning | 60 | Prydligt seldon |
+| Älgen | Päls | −12 % skada från hinder | 60 | Tjockare päls |
+| Älgen | Magnetklocka | +14 px räckvidd | 50 | Klocka runt halsen |
 
 Flerkast: nivå 1 ger 2 spiror, nivå 2 ger 3, nivå 3 ger 3 med bredare spridning och +20 % skada, nivå 4 ger 4 och nivå 5 ger 5.
 
@@ -299,6 +299,8 @@ Varje bana kräver egen grafik, egen musik, två fiendetyper, sin unika mekanik,
 
 **STOPP 2:** Ägaren provspelar bana 1–4.
 
+- 2026-12-22: Uppgraderingarna var för billiga. Spira, rustning, skattkista och magnetklocka var på högsta nivån, men bana 2 var ändå inte klarad. En simulerad spelare som köper samma saker behövde i mitten 13 rundor på bana 2. Alla priser höjdes, spiran ger mer skada per nivå och bana 1–4 gjordes lättare.
+
 - [ ] **F-04 Övergivna gruvan och Gruvjätten** (beror på F-03)
 - [ ] **F-05 Norrskensfjället och Stormörnen** (beror på F-04)
 - [ ] **F-06 Trollberget och Trolldrottningen** (beror på F-05)
@@ -381,3 +383,7 @@ Notera egna val här: datum, val och skäl.
 | 2026-12-22 | Svanens och istrollets väg prickas ut medan de varnar | De rör sig i bågar och studsar, och deras väg gick annars inte att förutse. |
 | 2026-12-22 | Isdrakens stråle är långsammare än älgen och lämnar alltid en säker remsa | Det ska finnas en väg undan även för den som står i ett hörn. |
 | 2026-12-22 | Fiendernas och bossarnas värden på bana 2–4 är satta med simulering. På bana 4 räcker två rundor för en nybörjare. | Mer hälsa gjorde striden mot Isdraken lång utan att bli roligare. |
+| 2026-12-22 | Priserna stiger 2,5 gånger per nivå i stället för 2, och grundpriserna är högre. Allt kostar tillsammans ungefär tre gånger så mycket. | Ägaren nådde högsta nivån på fyra uppgraderingar redan på bana 2. |
+| 2026-12-22 | Spiran ger +6 skada per nivå i stället för +4 | Den som satsade på spiran men inte på kastarm eller flerkast gjorde för lite skada för att hinna besegra bossarna. |
+| 2026-12-22 | Balanstesterna spelar även med ägarens val av uppgraderingar | Förut köpte testspelaren alltid det som ger mest skada, och då syntes inte att andra körde fast. |
+| 2026-12-22 | Köpta uppgraderingar behålls när priserna ändras | Sparade framsteg ska aldrig försvinna. |

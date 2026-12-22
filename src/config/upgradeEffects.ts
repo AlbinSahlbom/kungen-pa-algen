@@ -1,6 +1,6 @@
 /** Vad varje nivå av en uppgradering ger. */
 export const UPGRADE_EFFECTS = {
-  spiraDamage: 4,
+  spiraDamage: 6,
   throwIntervalSeconds: 0.045,
   health: 20,
   gold: 0.15,

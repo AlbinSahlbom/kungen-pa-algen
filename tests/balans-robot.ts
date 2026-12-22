@@ -290,8 +290,13 @@ export function playRound(levels: UpgradeLevels, skill: Skill, seed: number, lev
   return round;
 }
 
-/** Köper slumpvis bland det billigaste, eller det som ger mest skada och hälsa för pengarna. */
-export type Shopping = 'slumpvis' | 'smart';
+/**
+ * Köper slumpvis bland det billigaste, det som ger mest skada och hälsa för pengarna, eller som
+ * ägaren: spira, rustning, skattkista och magnetklocka till högsta nivån före allt annat.
+ */
+export type Shopping = 'slumpvis' | 'smart' | 'ägaren';
+
+const OWNERS_CHOICE: readonly UpgradeId[] = ['spira', 'rustning', 'skattkista', 'magnetklocka'];
 
 interface Purse {
   gold: number;
@@ -310,10 +315,15 @@ function worth(levels: UpgradeLevels, id: UpgradeId): number {
 
 function shop(purse: Purse, how: Shopping, random: Random): void {
   for (;;) {
-    const options = UPGRADE_IDS.map((id) => ({
-      id,
-      price: nextPrice(id, purse.levels) ?? Infinity,
-    })).filter(({ price }) => price <= purse.gold);
+    const wanted = OWNERS_CHOICE.filter((id) => nextPrice(id, purse.levels) !== null);
+    // Sparar hellre till något av favoriterna än köper något annat.
+    const ids = how === 'ägaren' && wanted.length > 0 ? wanted : UPGRADE_IDS;
+    const options = ids
+      .map((id) => ({
+        id,
+        price: nextPrice(id, purse.levels) ?? Infinity,
+      }))
+      .filter(({ price }) => price <= purse.gold);
     if (how === 'smart') {
       options.sort(
         (a, b) => worth(purse.levels, b.id) / b.price - worth(purse.levels, a.id) / a.price,
@@ -321,7 +331,7 @@ function shop(purse: Purse, how: Shopping, random: Random): void {
     } else {
       options.sort((a, b) => a.price - b.price);
     }
-    const choice = options[how === 'smart' ? 0 : random.index(Math.min(5, options.length))];
+    const choice = options[how !== 'slumpvis' ? 0 : random.index(Math.min(5, options.length))];
     if (!choice) return;
     purse.gold -= choice.price;
     purse.levels[choice.id] += 1;

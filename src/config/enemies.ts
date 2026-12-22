@@ -164,7 +164,7 @@ export const ENEMIES = {
   rovare: {
     name: 'Rövare',
     sprite: 'rovare',
-    health: 24,
+    health: 20,
     halfW: 8,
     halfH: 11,
     gold: 21,
@@ -183,7 +183,7 @@ export const ENEMIES = {
   nacken: {
     name: 'Näcken',
     sprite: 'nacken',
-    health: 175,
+    health: 85,
     halfW: 9,
     halfH: 11,
     gold: 15,
@@ -203,7 +203,7 @@ export const ENEMIES = {
   irrbloss: {
     name: 'Irrbloss',
     sprite: 'irrbloss',
-    health: 78,
+    health: 34,
     halfW: 6,
     halfH: 6,
     gold: 10,
@@ -222,7 +222,7 @@ export const ENEMIES = {
   gadda: {
     name: 'Jättegädda',
     sprite: 'gadda',
-    health: 130,
+    health: 56,
     halfW: 7,
     halfH: 13,
     gold: 9,
@@ -239,7 +239,7 @@ export const ENEMIES = {
   flodtroll: {
     name: 'Flodtroll',
     sprite: 'flodtroll',
-    health: 270,
+    health: 112,
     halfW: 12,
     halfH: 13,
     gold: 15,
@@ -258,7 +258,7 @@ export const ENEMIES = {
   istroll: {
     name: 'Istroll',
     sprite: 'istroll',
-    health: 200,
+    health: 68,
     halfW: 10,
     halfH: 11,
     gold: 12,
@@ -275,7 +275,7 @@ export const ENEMIES = {
   svan: {
     name: 'Arg svan',
     sprite: 'svan',
-    health: 155,
+    health: 56,
     halfW: 8,
     halfH: 8,
     gold: 10,

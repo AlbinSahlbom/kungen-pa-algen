@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { noUpgrades } from '../../src/config/upgrades';
+import {
+  MAX_UPGRADE_LEVEL,
+  UPGRADE_IDS,
+  noUpgrades,
+  type UpgradeLevels,
+} from '../../src/config/upgrades';
+import { priceOf } from '../../src/systems/upgrades';
 import {
   BEGINNER,
   EXPERT,
@@ -8,7 +14,7 @@ import {
   median,
   playRound,
   type Career,
-  type Skill,
+  type Shopping,
 } from '../balans-robot';
 
 const seeds = Array.from({ length: 40 }, (_, i) => i + 1);
@@ -62,53 +68,79 @@ describe('balansmål för bana 1', () => {
       console.info('Expert, rundor till seger (10, 50, 90 %):');
       console.info([0.1, 0.5, 0.9].map((part) => share(rounds, part)));
     }
-    expect(wins / seeds.length).toBeLessThanOrEqual(0.15);
+    // Högst var fjärde runda. Ägaren ville ha det lite lättare än de 15 % som gällde först.
+    expect(wins / seeds.length).toBeLessThanOrEqual(0.25);
     expect(median(rounds)).toBeGreaterThanOrEqual(2);
   }, 60_000);
 });
 
+const PLAYERS = { nybörjare: BEGINNER, van: SKILLED, expert: EXPERT };
 const careers = new Map<string, Career>();
 
 /** Spelar fram till och med en bana. Tidigare banor återanvänds mellan testerna. */
-function careerUpTo(skill: Skill, seed: number, levelId: number): Career {
-  const key = `${skill === EXPERT ? 'expert' : 'nybörjare'} ${seed} ${levelId}`;
+function careerUpTo(
+  player: keyof typeof PLAYERS,
+  how: Shopping,
+  seed: number,
+  levelId: number,
+): Career {
+  const key = `${player} ${how} ${seed} ${levelId}`;
   const known = careers.get(key);
   if (known) return known;
-  const before = levelId > 1 ? careerUpTo(skill, seed, levelId - 1) : undefined;
-  const played = career(skill, seed, { how: 'smart', levelId, ...(before ? { before } : {}) });
+  const before = levelId > 1 ? careerUpTo(player, how, seed, levelId - 1) : undefined;
+  const played = career(PLAYERS[player], seed, { how, levelId, ...(before ? { before } : {}) });
   careers.set(key, played);
   return played;
 }
 
-/** Rundor till seger på en bana, efter att alla tidigare banor har klarats. */
-function roundsToWin(skill: Skill, levelId: number, count: number): number[] {
-  return Array.from({ length: count }, (_, index) => {
-    return careerUpTo(skill, index + 1, levelId).rounds.length;
-  });
+/** Priset för allt upp till och med de här nivåerna. */
+function costOf(levels: UpgradeLevels): number {
+  let sum = 0;
+  for (const id of UPGRADE_IDS) {
+    for (let level = 1; level <= levels[id]; level++) sum += priceOf(id, level);
+  }
+  return sum;
 }
 
+const EVERYTHING = costOf(
+  Object.fromEntries(UPGRADE_IDS.map((id) => [id, MAX_UPGRADE_LEVEL])) as UpgradeLevels,
+);
+
+/** Hur stor del av kostnaden för alla uppgraderingar som är betald. */
+const paidPart = ({ purse }: Career): number => costOf(purse.levels) / EVERYTHING;
+
 describe.each([
-  { levelId: 2, name: 'Myrkäringen', least: 3 },
-  { levelId: 3, name: 'Sjöormen', least: 3 },
-  // Här har nybörjaren redan spelat ett dussin rundor och hunnit bli van.
-  { levelId: 4, name: 'Isdraken', least: 2 },
-])('balansmål för bana $levelId', ({ levelId, name, least }) => {
-  it(`${name} klaras efter ungefär lika många rundor som första bossen`, () => {
-    const beginner = roundsToWin(BEGINNER, levelId, 40);
-    // Fler omgångar här, eftersom andelen annars varierar mycket med slumpen.
-    const expert = roundsToWin(EXPERT, levelId, 100);
-    const direct = expert.filter((rounds) => rounds === 1).length / expert.length;
-    if (process.env['BALANS']) {
-      console.info(`Bana ${levelId}, nybörjare, rundor till seger (10, 50, 90 %):`);
-      console.info([0.1, 0.5, 0.9].map((part) => share(beginner, part)));
-      console.info(`Bana ${levelId}, expert, rundor till seger (10, 50, 90 %):`);
-      console.info([0.1, 0.5, 0.9].map((part) => share(expert, part)));
-      console.info(`Expert som vinner på första försöket: ${Math.round(direct * 100)} %.`);
-    }
-    expect(median(beginner)).toBeGreaterThanOrEqual(least);
-    expect(median(beginner)).toBeLessThanOrEqual(5);
-    // Ingen ska köra fast, och även en expert ska ofta behöva mer än ett försök. Roboten är nästan felfri här.
-    expect(median(expert)).toBeLessThanOrEqual(5);
-    expect(direct).toBeLessThanOrEqual(0.7);
-  }, 240_000);
+  { levelId: 2, name: 'Myrkäringen' },
+  { levelId: 3, name: 'Sjöormen' },
+  { levelId: 4, name: 'Isdraken' },
+])('balansmål för bana $levelId', ({ levelId, name }) => {
+  // Ingen uppgradering ska vara nödvändig: banan ska gå att klara i rimlig tid vad man än köper.
+  it.each([
+    { player: 'nybörjare', how: 'smart', most: 4 },
+    { player: 'nybörjare', how: 'slumpvis', most: 4 },
+    { player: 'nybörjare', how: 'ägaren', most: 6 },
+    { player: 'van', how: 'ägaren', most: 5 },
+    { player: 'expert', how: 'ägaren', most: 4 },
+  ] as const)(
+    `${name} klaras av en $player som handlar $how`,
+    ({ player, how, most }) => {
+      const list = seeds.map((seed) => careerUpTo(player, how, seed, levelId));
+      const rounds = list.map((played) => played.rounds.length);
+      const direct = rounds.filter((count) => count === 1).length / rounds.length;
+      if (process.env['BALANS']) {
+        const spread = [0.1, 0.5, 0.9].map((part) => share(rounds, part)).join(', ');
+        console.info(`Bana ${levelId}, ${player}, ${how}: ${spread} rundor (10, 50, 90 %).`);
+        console.info(
+          `  Direkt: ${Math.round(direct * 100)} %. Betalt: ${Math.round(median(list.map(paidPart)) * 100)} %.`,
+        );
+      }
+      expect(median(rounds)).toBeLessThanOrEqual(most);
+      expect(share(rounds, 0.9)).toBeLessThanOrEqual(10);
+      // Utmaningen ska finnas kvar för den som inte satsar allt på skada.
+      if (how === 'ägaren') expect(direct).toBeLessThanOrEqual(0.7);
+      // Halvvägs genom spelet ska det mesta vara kvar att spara till.
+      expect(median(list.map(paidPart))).toBeLessThanOrEqual(0.3);
+    },
+    240_000,
+  );
 });

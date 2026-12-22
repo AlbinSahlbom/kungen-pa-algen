@@ -11,15 +11,18 @@ const maxed = () => {
 };
 
 describe('priser', () => {
-  it('dubblas för varje nivå', () => {
+  it('blir 2,5 gånger högre för varje nivå och slutar på 0 eller 5', () => {
     expect([1, 2, 3, 4, 5].map((level) => priceOf('spira', level))).toEqual([
-      40, 80, 160, 320, 640,
+      60, 150, 375, 940, 2345,
     ]);
-    expect(priceOf('flerkast', 5)).toBe(4800);
+    expect(priceOf('flerkast', 5)).toBe(13670);
+    for (const id of UPGRADE_IDS) {
+      for (const level of [1, 2, 3, 4, 5]) expect(priceOf(id, level) % 5).toBe(0);
+    }
   });
 
   it('finns inte efter högsta nivån', () => {
-    expect(nextPrice('spira', noUpgrades())).toBe(40);
+    expect(nextPrice('spira', noUpgrades())).toBe(60);
     expect(nextPrice('spira', maxed())).toBeNull();
   });
 });
@@ -31,7 +34,7 @@ describe('effekter', () => {
 
   it('stämmer med specifikationen på högsta nivån', () => {
     const stats = statsFor(maxed());
-    expect(stats.spiraDamage).toBe(30);
+    expect(stats.spiraDamage).toBe(40);
     expect(stats.throwInterval).toBeCloseTo(0.225);
     expect(stats.maxHealth).toBe(200);
     expect(stats.goldFactor).toBeCloseTo(1.75);
@@ -40,7 +43,7 @@ describe('effekter', () => {
     expect(stats.hornCooldown).toBeCloseTo(2);
     expect(stats.obstacleDamageFactor).toBeCloseTo(0.4);
     expect(stats.pickupRange).toBe(86);
-    expect(damagePerSpira(stats)).toBeCloseTo(36);
+    expect(damagePerSpira(stats)).toBeCloseTo(48);
   });
 
   it('varje nivå syns i texten', () => {
@@ -57,13 +60,13 @@ describe('köp', () => {
   it('drar guldet och höjer nivån', () => {
     const purse = { gold: 100, upgrades: noUpgrades() };
     expect(buyUpgrade(purse, 'spira')).toBe('köpt');
-    expect(purse).toMatchObject({ gold: 60, upgrades: { spira: 1 } });
+    expect(purse).toMatchObject({ gold: 40, upgrades: { spira: 1 } });
   });
 
   it('ändrar ingenting när guldet inte räcker', () => {
-    const purse = { gold: 39, upgrades: noUpgrades() };
+    const purse = { gold: 59, upgrades: noUpgrades() };
     expect(buyUpgrade(purse, 'spira')).toBe('för lite guld');
-    expect(purse).toEqual({ gold: 39, upgrades: noUpgrades() });
+    expect(purse).toEqual({ gold: 59, upgrades: noUpgrades() });
   });
 
   it('går inte förbi högsta nivån', () => {

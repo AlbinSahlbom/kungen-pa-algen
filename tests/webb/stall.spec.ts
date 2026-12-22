@@ -1,3 +1,4 @@
+import { priceOf } from '../../src/systems/upgrades';
 import { expect, lasSparat, skarm, sparaForst, test, tryck } from './hjalp';
 
 test('stallet går att styra med tangentbord och pekskärm, och köp sparas', async ({ page }) => {
@@ -29,5 +30,5 @@ test('stallet går att styra med tangentbord och pekskärm, och köp sparas', as
   expect((await lasSparat(page)).gold).toBe(goldBefore);
   await tryck(page, 70, 372);
   await expect.poll(async () => (await lasSparat(page)).upgrades.hovar).toBe(1);
-  expect((await lasSparat(page)).gold).toBe(goldBefore - 50);
+  expect((await lasSparat(page)).gold).toBe(goldBefore - priceOf('hovar', 1));
 });

@@ -3,6 +3,7 @@ import { UPGRADE_EFFECTS as EFFECT } from '../config/upgradeEffects';
 import {
   MAX_UPGRADE_LEVEL,
   PRICE_FACTOR,
+  PRICE_STEP,
   UPGRADES,
   noUpgrades,
   type UpgradeId,
@@ -13,7 +14,8 @@ import { startStats, type Stats } from './stats';
 
 /** Priset för att nå en viss nivå, från 1 till 5. */
 export function priceOf(id: UpgradeId, level: number): number {
-  return UPGRADES[id].basePrice * PRICE_FACTOR ** (level - 1);
+  const price = UPGRADES[id].basePrice * PRICE_FACTOR ** (level - 1);
+  return Math.round(price / PRICE_STEP) * PRICE_STEP;
 }
 
 /** Priset för nästa nivå, eller null när uppgraderingen är färdig. */

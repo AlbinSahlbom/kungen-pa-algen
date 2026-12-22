@@ -4,6 +4,7 @@ import { app } from '../platform/app';
 import { statusOf } from '../systems/progress';
 import { MenyScene } from './MenyScene';
 import type { SpelData } from './SpelScene';
+import { NyVersion } from './ui/NyVersion';
 import { addButton } from './ui/knapp';
 import type { MenuItem } from './ui/Meny';
 import { drawPanel, UI } from './ui/paneler';
@@ -25,6 +26,8 @@ const NODE = 28;
 export class KartaScene extends MenyScene {
   private selected = LEVELS[0] as LevelDef;
   private info!: { name: Label; status: Label };
+
+  private newVersion!: NyVersion;
 
   constructor() {
     super('Karta');
@@ -73,7 +76,13 @@ export class KartaScene extends MenyScene {
       ],
       Math.max(0, last - 1),
     );
+    this.newVersion = new NyVersion(this, this.menu, { x: 112, y: 1, w: 126, h: 24 }, 'Karta');
     return 'Karta';
+  }
+
+  override update(): void {
+    this.newVersion.update();
+    super.update();
   }
 
   protected override goBack(): void {

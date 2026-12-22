@@ -2,12 +2,15 @@ import { DISPLAY } from '../config/display';
 import { app } from '../platform/app';
 import { composePortrait } from './hjalte/textur';
 import { MenyScene } from './MenyScene';
+import { NyVersion } from './ui/NyVersion';
 import { addButton } from './ui/knapp';
 import { addText } from './ui/text';
 
 const CENTER = DISPLAY.width / 2;
 
 export class TitelScene extends MenyScene {
+  private newVersion!: NyVersion;
+
   constructor() {
     super('Titel');
   }
@@ -38,9 +41,15 @@ export class TitelScene extends MenyScene {
       ),
     ]);
     if (!app().save.available) {
-      addText(this, CENTER, 362, 'Webbläsaren kan inte spara.', { color: 'rod', align: 0.5 });
-      addText(this, CENTER, 376, 'Guldet försvinner när du stänger.', { color: 'rod', align: 0.5 });
+      addText(this, CENTER, 262, 'Webbläsaren kan inte spara.', { color: 'rod', align: 0.5 });
+      addText(this, CENTER, 275, 'Guldet försvinner när du stänger.', { color: 'rod', align: 0.5 });
     }
+    this.newVersion = new NyVersion(this, this.menu, { x: 50, y: 360, w: 140, h: 30 }, 'Titel');
     return 'Titel';
+  }
+
+  override update(): void {
+    this.newVersion.update();
+    super.update();
   }
 }

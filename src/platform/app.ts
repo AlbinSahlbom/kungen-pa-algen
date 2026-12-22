@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { AudioSystem } from '../systems/audio';
 import { InputSystem } from '../systems/input';
+import { OfflineGame } from './pwa';
 import { SaveStore } from './saveStore';
 
 /** Tjänster som alla scener delar. */
@@ -8,6 +9,7 @@ interface App {
   input: InputSystem;
   save: SaveStore;
   audio: AudioSystem;
+  offline: OfflineGame;
   /** Berättar för skärmläsare vilken skärm som visas. */
   announce: (screen: string) => void;
 }
@@ -26,6 +28,7 @@ export function startApp(game: Phaser.Game, surface: HTMLElement): void {
   current = {
     input: new InputSystem({ surface, toGame }),
     save,
+    offline: new OfflineGame(),
     audio: new AudioSystem(game, () => save.data.settings),
     announce: (screen) => surface.setAttribute('aria-label', `Kungen på älgen: ${screen}`),
   };

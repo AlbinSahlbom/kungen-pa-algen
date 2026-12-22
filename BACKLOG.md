@@ -280,7 +280,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 - [x] **E-02 Offline** (beror på E-01)
   - Service worker sparar hela spelet.
   - Test: ladda spelet, stäng av nätverket, ladda om och spela.
-- [ ] **E-03 Uppdateringar** (beror på E-02)
+- [x] **E-03 Uppdateringar** (beror på E-02)
   - "Ny version finns" visas i titel eller karta, aldrig mitt i en runda. Sparad data påverkas inte.
 - [ ] **E-04 Laddning i bakgrunden** (beror på A-03)
   - Bana 1 laddas först. En laddningsskärm visas om nästa bana inte är klar.

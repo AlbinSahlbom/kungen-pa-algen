@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import { DISPLAY } from '../config/display';
 import { app } from '../platform/app';
 import { loadGroup } from '../platform/loader';
-import { saveForOffline } from '../platform/pwa';
 import { UI } from './ui/paneler';
 
 const BAR = { x: 60, y: 196, w: 120, h: 8 } as const;
@@ -29,7 +28,7 @@ export class LaddningScene extends Phaser.Scene {
     draw(0);
     this.loadAll(draw).then(
       () => {
-        void saveForOffline();
+        void app().offline.start();
         this.scene.start('Titel');
       },
       () => {

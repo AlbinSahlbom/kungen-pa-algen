@@ -5,7 +5,7 @@ import { builtLevel } from '../config/levels';
 import { app } from '../platform/app';
 import { applyRound, resultOf } from '../systems/economy';
 import { inside } from '../systems/input';
-import { startStats } from '../systems/stats';
+import { statsFor } from '../systems/upgrades';
 import { World } from '../systems/world';
 import type { ResultatData } from './ResultatScene';
 import { Bakgrund } from './spel/Bakgrund';
@@ -30,7 +30,7 @@ export class SpelScene extends Phaser.Scene {
   create(): void {
     createTempArt(this);
     app().announce('Runda');
-    this.world = new World(startStats(), Date.now(), builtLevel(1));
+    this.world = new World(statsFor(app().save.data.upgrades), Date.now(), builtLevel(1));
     this.background = new Bakgrund(this);
     this.hero = this.add.image(0, 0, 'alg').setDepth(40);
     this.views = [

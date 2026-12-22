@@ -234,7 +234,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Visar sträcka, besegrade fiender, guld och rekord. Guldet sparas direkt.
 - [x] **C-03 Uppgraderingslogik** (beror på A-04)
   - Ren logik utan Phaser. Enhetstester för pris, effekt, maxnivå och för lite guld.
-- [ ] **C-04 Kungliga stallet** (beror på C-02, C-03)
+- [x] **C-04 Kungliga stallet** (beror på C-02, C-03)
   - Visar nivå, pris, nuvarande effekt och nästa effekt.
   - Köp sparas direkt. En uppgradering kan inte köpas två gånger av misstag.
   - Kan styras med tangentbord, pekskärm och handkontroll.

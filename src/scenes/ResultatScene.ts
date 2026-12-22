@@ -64,7 +64,7 @@ export class ResultatScene extends MenyScene {
         { x: 40, y: 330, w: 160, h: 32 },
         {
           label: () => 'Till stallet',
-          activate: () => this.scene.start('Titel'),
+          activate: () => this.scene.start('Stall'),
         },
       ),
     ]);

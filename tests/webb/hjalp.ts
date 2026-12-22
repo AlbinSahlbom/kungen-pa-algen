@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import type { SaveData } from '../../src/platform/saveData';
 
 /**
  * Varje test misslyckas vid konsolfel, saknade filer eller anrop till externa adresser.
@@ -42,4 +43,21 @@ export async function tryck(page: Page, x: number, y: number): Promise<void> {
   const box = await page.locator('canvas').boundingBox();
   if (!box) throw new Error('Spelytan syns inte.');
   await page.mouse.click(box.x + (x / 240) * box.width, box.y + (y / 400) * box.height);
+}
+
+const NYCKEL = 'kungen-pa-algen:sparning';
+
+/** Lägger in sparad data innan spelet startar. Senare omladdningar behåller det som sparats. */
+export async function sparaForst(page: Page, data: object): Promise<void> {
+  await page.addInitScript(
+    ([key, text]) => {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, text);
+    },
+    [NYCKEL, JSON.stringify(data)] as const,
+  );
+}
+
+export async function lasSparat(page: Page): Promise<SaveData> {
+  const text = await page.evaluate((key) => localStorage.getItem(key), NYCKEL);
+  return JSON.parse(text ?? '{}') as SaveData;
 }

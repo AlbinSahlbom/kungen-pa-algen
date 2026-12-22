@@ -1,5 +1,6 @@
-import { PLAYER, START } from '../config/balance';
+import { PLAYER } from '../config/balance';
 import type { Point } from '../systems/input';
+import { startStats, type Stats } from '../systems/stats';
 
 export interface PlayerControl {
   move: Point;
@@ -14,15 +15,18 @@ export interface Player {
   /** Återstående väg till fingret. */
   lag: Point;
   speed: number;
+  /** Tid till nästa kast. */
+  throwIn: number;
 }
 
-export function createPlayer(): Player {
+export function createPlayer(stats: Stats = startStats()): Player {
   return {
     x: PLAYER.startX,
     y: PLAYER.startY,
     vx: 0,
     lag: { x: 0, y: 0 },
-    speed: START.speed,
+    speed: stats.speed,
+    throwIn: stats.throwInterval,
   };
 }
 

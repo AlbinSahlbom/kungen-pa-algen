@@ -212,7 +212,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Sidan skrollar eller zoomar inte när man spelar på mobil.
 - [x] **B-02 Skroll och rörelse** (beror på B-01)
   - Sömlös bakgrund i flera lager. Spelaren stannar inom sitt område.
-- [ ] **B-03 Kast och projektiler** (beror på B-02)
+- [x] **B-03 Kast och projektiler** (beror på B-02)
   - Automatiska kast med object pooling.
 - [ ] **B-04 Hornstöt** (beror på B-02)
   - Rusning, skada, osårbarhet, återladdning och mätare.

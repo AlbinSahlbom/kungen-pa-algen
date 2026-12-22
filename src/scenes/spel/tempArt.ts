@@ -14,6 +14,13 @@ const ART: Record<string, { w: number; h: number; draw: Draw }> = {
       g.fillStyle(0xf2c14e).fillRect(14, 22, 12, 6);
     },
   },
+  spira: {
+    w: 7,
+    h: 18,
+    draw: (g) => {
+      g.fillStyle(0xf2c14e).fillRect(3, 4, 1, 14).fillCircle(3.5, 3.5, 3);
+    },
+  },
   mark: {
     w: 240,
     h: 200,

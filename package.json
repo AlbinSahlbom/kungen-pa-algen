@@ -22,11 +22,13 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.8",
     "@types/pngjs": "^6.0.5",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
     "pngjs": "^7.0.0",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",

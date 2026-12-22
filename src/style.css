@@ -6,6 +6,12 @@ body {
   background: #0d1a17;
   color: #f4ead0;
   font-family: ui-monospace, 'Courier New', monospace;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #spel {

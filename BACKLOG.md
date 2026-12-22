@@ -207,7 +207,7 @@ Siffrorna ovan är startvärden. De får justeras för att nå målen.
 
 Använd enkel tillfällig grafik här. Den byts ut i etapp D.
 
-- [ ] **B-01 Inmatning** (beror på A-01)
+- [x] **B-01 Inmatning** (beror på A-01)
   - Tangentbord, pekskärm och handkontroll enligt tabellen.
   - Sidan skrollar eller zoomar inte när man spelar på mobil.
 - [ ] **B-02 Skroll och rörelse** (beror på B-01)

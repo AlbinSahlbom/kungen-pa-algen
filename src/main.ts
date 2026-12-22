@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DISPLAY } from './config/display';
+import { startApp } from './platform/app';
 import { keepScaled } from './platform/scaling';
 import { TitelScene } from './scenes/TitelScene';
 
@@ -16,8 +17,11 @@ const game = new Phaser.Game({
   roundPixels: true,
   banner: false,
   scale: { mode: Phaser.Scale.NONE },
+  input: { mouse: false, touch: false, keyboard: false, gamepad: false },
   scene: [TitelScene],
 });
+
+startApp(game, parent);
 
 game.events.once(Phaser.Core.Events.READY, () => {
   keepScaled(parent, (zoom) => game.scale.setZoom(zoom));

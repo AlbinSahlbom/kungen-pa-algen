@@ -1,0 +1,24 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0d1a17;
+  color: #f4ead0;
+  font-family: ui-monospace, 'Courier New', monospace;
+}
+
+#spel {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+#spel canvas {
+  display: block;
+  image-rendering: pixelated;
+}

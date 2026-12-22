@@ -1,0 +1,343 @@
+# Backlog: Kungen på älgen
+
+Ett vertikalt skrollande actionspel i klassisk 16-bitars stil. Spelaren är en sagokung som rider på en älg. Mellan rundorna uppgraderas kungen och älgen.
+
+Den här filen är både specifikation och arbetslista. Den ska räcka för att bygga hela spelet.
+
+---
+
+## 1. Instruktioner till dig som AI
+
+1. Läs hela filen innan du börjar.
+2. Gör uppgifterna i nummerordning. Börja inte på en uppgift förrän de den beror på är klara.
+3. Gör en uppgift i taget, med en commit per uppgift. Börja commit-meddelandet med uppgiftens ID, till exempel `K-03: Lägg till hornstöt`.
+4. En uppgift är klar först när alla dess krav och punkterna i "Klart betyder" är uppfyllda. Kryssa då i den här i filen.
+5. Lämna inga platshållare, TODO-kommentarer eller halvfärdiga funktioner.
+6. Lägg inte till funktioner som inte står här. Skriv förslag under "Idéer för senare".
+7. Om något är oklart: välj den enklaste lösningen som uppfyller kraven och notera valet under "Beslut".
+8. Stanna vid varje **STOPP** och låt ägaren provspela innan du fortsätter.
+9. Påstå aldrig att något är testat om du inte har kört det.
+
+### Klart betyder
+
+- `npm run check` (typkontroll, lint och enhetstester) går igenom.
+- `npm run build` fungerar.
+- Inga fel i webbläsarens konsol.
+- All text som spelaren ser är på svenska.
+- Nya balansvärden ligger i konfigurationen, inte utspridda i koden.
+
+---
+
+## 2. Publicering
+
+Spelet finns i en enda version: en statisk webbapp på GitHub Pages som körs helt i webbläsaren.
+
+- Adress: `https://<användare>.github.io/kungen-pa-algen/`
+- `npm run build` skapar den färdiga sidan i `dist/`.
+- Bana 1 laddas först och resten i bakgrunden.
+- Spelet går att installera (PWA) och fungerar offline när allt har laddats ner.
+- Nya versioner publiceras automatiskt och visas som "Ny version finns" i spelet.
+- Spelet får inte vara beroende av CDN eller andra externa adresser.
+
+---
+
+## 3. Teknik
+
+- TypeScript i strikt läge, Phaser (senaste stabila version), Vite.
+- `vite-plugin-pwa` för installation och offline. Kontrollera att den är kompatibel med vald Vite-version.
+- Vitest för spellogik och Playwright för test i webbläsare.
+- WebGL med Canvas som reserv.
+- Intern upplösning 240x400 i stående format, utan kantutjämning. Heltalsskalning när det får plats.
+- Mål: 60 fps på en vanlig mobil. Rörelse ska bero på tid, inte bildfrekvens.
+- Ingen backend, inga konton, ingen spårning.
+- Sparning i `localStorage` med prefixet `kungen-pa-algen:`, eftersom alla Pages-projekt på samma konto delar lagring.
+
+### Viktiga fallgropar
+
+- Spelet ligger i en undermapp. Sätt `base` till `/kungen-pa-algen/` och använd inga absoluta sökvägar som börjar med `/`.
+- Importera grafik och ljud från `src/`, så att filnamnen får en hash och gamla filer inte ligger kvar i cachen.
+- Webbläsare blockerar ljud tills spelaren har klickat eller tryckt.
+- `localStorage` kan saknas eller kasta fel. Spelet ska då fungera utan att spara och visa ett kort meddelande.
+
+### Mappstruktur
+
+```text
+src/
+  main.ts
+  config/      balans, banor, fiender, uppgraderingar
+  scenes/      Titel, Karta, Spel, Paus, Resultat, Stall
+  entities/    spelare, fiender, bossar, projektiler, hinder, mynt
+  systems/     kollision, spawn, skroll, ekonomi, ljud, inmatning
+  platform/    resursladdare, sparning, pwa
+  assets/      genererad grafik och ljud
+tools/         skript som genererar grafik och ljud
+tests/         enhetstester och webbläsartester
+```
+
+---
+
+## 4. Spelspecifikation
+
+### Stil
+
+- Arkadspel från tidigt 90-tal: begränsad palett, tydliga silhuetter, pixeltypsnitt och chiptune.
+- Nordisk sagomiljö med humor.
+- Kungen har krona, röd mantel och stort skägg. Älgen har ståtliga horn.
+- All grafik, musik och alla figurer ska vara egna. Kopiera inget från befintliga spel.
+- Typsnittet måste ha å, ä och ö.
+
+### Spelets loop
+
+Titel → Karta → Runda → Resultat → Kungliga stallet → Karta
+
+### Runda
+
+- Banan rullar nedåt medan kungen rider uppåt.
+- Spelaren rör sig fritt i de nedre två tredjedelarna av skärmen.
+- Kungen kastar spiror framåt automatiskt.
+- **Hornstöt:** en kort rusning som krossar hinder och skadar fiender, med återladdning. Spelaren är osårbar under rusningen.
+- Fiender och hinder ger mynt. Fiender kan ibland tappa ett föremål.
+- När en boss är besegrad fortsätter rundan till nästa bana. Hälsan behålls och fylls på med 30 %.
+- När hälsan är slut avslutas rundan. Allt guld behålls.
+
+### Tillfälliga föremål
+
+| Föremål | Effekt |
+|---|---|
+| Hjärta | Ger 25 hälsa |
+| Kantarell | Dubbel kasthastighet i 8 sekunder |
+| Mjödhorn | Osårbar i 5 sekunder |
+| Guldäpple | Dubbelt guld i 10 sekunder |
+
+### Kontroller
+
+| Handling | Dator | Mobil | Handkontroll |
+|---|---|---|---|
+| Rörelse | Piltangenter eller WASD | Dra fingret var som helst (relativ rörelse) | Vänster spak eller styrkors |
+| Hornstöt | Mellanslag | Knapp på skärmen | Nedre handlingsknappen |
+| Paus | P eller Esc | Knapp på skärmen | Start |
+
+Hornstötsknappen ska kunna ligga till höger eller vänster.
+
+### Startvärden
+
+| Värde | Start |
+|---|---|
+| Hälsa | 100 |
+| Skada av fiende | 20 |
+| Skada av hinder | 15 |
+| Osårbar efter träff | 1,0 s |
+| Spirans skada | 10 |
+| Tid mellan kast | 450 ms |
+| Älgens fart | 110 px/s |
+| Hornstötens skada | 40 |
+| Hornstötens återladdning | 5,0 s |
+| Räckvidd för att plocka mynt | 16 px |
+
+### Uppgraderingar
+
+Varje uppgradering har fem nivåer. Priset är `grundpris × 2^(nivå − 1)`. Grundpris 40 ger alltså 40, 80, 160, 320 och 640.
+
+| Figur | Uppgradering | Effekt per nivå | Grundpris | Syns som |
+|---|---|---|---|---|
+| Kungen | Spira | +4 skada | 40 | Större spira |
+| Kungen | Kastarm | −45 ms mellan kast | 50 | Pansarhandske |
+| Kungen | Flerkast | Se nedan | 100 | Extra spiror på ryggen |
+| Kungen | Rustning | +20 hälsa | 40 | Läder till guldrustning |
+| Kungen | Skattkista | +15 % guld | 60 | Kista bakom sadeln |
+| Älgen | Hovar | +10 px/s | 50 | Glänsande hovar |
+| Älgen | Horn | +20 skada på hornstöt | 50 | Större horn |
+| Älgen | Uthållighet | −0,6 s återladdning | 40 | Prydligt seldon |
+| Älgen | Päls | −12 % skada från hinder | 40 | Tjockare päls |
+| Älgen | Magnetklocka | +14 px räckvidd | 30 | Klocka runt halsen |
+
+Flerkast: nivå 1 ger 2 spiror, nivå 2 ger 3, nivå 3 ger 3 med bredare spridning och +20 % skada, nivå 4 ger 4 och nivå 5 ger 5.
+
+### Banor
+
+Varje bana tar cirka 2 minuter plus boss.
+
+| # | Bana | Unik mekanik | Fiender | Boss | Guld |
+|---|---|---|---|---|---|
+| 1 | Granskogen | Stockar krossas med hornstöt | Vargar, rövare | Rövarhövdingen | x1,00 |
+| 2 | Dimmiga myren | Gyttja sänker farten, dimma begränsar sikten | Näcken, irrbloss | Myrkäringen | x1,25 |
+| 3 | Vilda forsen | Älgen simmar, strömmen drar i sidled | Jättegäddor, flodtroll | Sjöormen | x1,50 |
+| 4 | Frusna sjön | Hal is, vakar som öppnas | Istroll, arga svanar | Isdraken | x1,75 |
+| 5 | Övergivna gruvan | Mörker med ljuskägla, skenande gruvvagnar | Fladdermöss, gruvtroll | Gruvjätten | x2,00 |
+| 6 | Norrskensfjället | Vindbyar, laviner | Snöandar, örnar | Stormörnen | x2,25 |
+| 7 | Trollberget | Lavasprickor, stenras | Troll, häxor | Trolldrottningen | x2,50 |
+| 8 | Den stulna borgen | Fällor, murar | Förtrollade riddare, katapulter | Trollkungen (tre faser) | x2,75 |
+
+### Balansmål
+
+- En nybörjares första runda tar 1–2 minuter och ger minst 60 guld.
+- Första bossen klaras efter cirka 3–5 rundor.
+- Farliga attacker syns minst 0,6 sekunder i förväg.
+- Det ska alltid finnas en säker väg genom hinder och attacker.
+
+Siffrorna ovan är startvärden. De får justeras för att nå målen.
+
+---
+
+## 5. Uppgifter
+
+### Etapp A: Grund
+
+- [x] **A-01 Skapa projektet**
+  - TypeScript, Phaser, Vite, Vitest, Playwright, ESLint och Prettier.
+  - Kommandon: `dev`, `check`, `test:e2e`, `build`.
+  - En tom Phaser-scen i 240x400 visas och skalas rätt på dator och mobil.
+- [ ] **A-02 Bygge för GitHub Pages** (beror på A-01)
+  - `npm run build` skapar en statisk sida i `dist/` som fungerar under `/kungen-pa-algen/`.
+- [ ] **A-03 Resursladdare** (beror på A-02)
+  - Laddar bilder, atlaser och ljud i grupper, en per bana, med Phasers inbyggda laddare.
+  - En testbild och ett testljud fungerar i den byggda versionen.
+- [ ] **A-04 Sparning** (beror på A-01)
+  - Sparar guld, uppgraderingar, upplåsta banor, rekord och inställningar.
+  - Datan har versionsnummer och kan migreras. Trasig data får inte krascha spelet.
+  - Enhetstester för normal data, trasig data och saknad lagring.
+- [ ] **A-05 Webbläsartester** (beror på A-03)
+  - Playwright startar den byggda versionen under `/kungen-pa-algen/`.
+  - Testet misslyckas vid konsolfel, saknade filer eller anrop till externa adresser.
+- [ ] **A-06 Automatisk publicering** (beror på A-05)
+  - GitHub Actions kör `check`, `build` och `test:e2e` vid varje push till `main`.
+  - Publicerar till GitHub Pages bara om allt går igenom.
+
+### Etapp B: Kärnspel
+
+Använd enkel tillfällig grafik här. Den byts ut i etapp D.
+
+- [ ] **B-01 Inmatning** (beror på A-01)
+  - Tangentbord, pekskärm och handkontroll enligt tabellen.
+  - Sidan skrollar eller zoomar inte när man spelar på mobil.
+- [ ] **B-02 Skroll och rörelse** (beror på B-01)
+  - Sömlös bakgrund i flera lager. Spelaren stannar inom sitt område.
+- [ ] **B-03 Kast och projektiler** (beror på B-02)
+  - Automatiska kast med object pooling.
+- [ ] **B-04 Hornstöt** (beror på B-02)
+  - Rusning, skada, osårbarhet, återladdning och mätare.
+- [ ] **B-05 Fiender och hinder** (beror på B-03, B-04)
+  - Datadrivna definitioner. En ny fiende med befintligt beteende kan läggas till enbart i konfigurationen.
+- [ ] **B-06 Hälsa, skada och död** (beror på B-05)
+  - Träffområdet är något mindre än figuren. Osårbarhet syns som blinkning.
+- [ ] **B-07 Mynt och föremål** (beror på B-05)
+  - Mynt dras till spelaren inom räckvidden. Alla fyra föremål fungerar.
+- [ ] **B-08 Banmotor** (beror på B-05)
+  - Banor beskrivs som data: vågor, hinder, längd, mekanik och boss.
+  - Test som kontrollerar att alla banors data är giltig.
+
+### Etapp C: Spelets loop
+
+- [ ] **C-01 Titelskärm och paus** (beror på B-06)
+  - Spelet pausas automatiskt när fliken göms.
+- [ ] **C-02 Resultatskärm** (beror på B-07)
+  - Visar sträcka, besegrade fiender, guld och rekord. Guldet sparas direkt.
+- [ ] **C-03 Uppgraderingslogik** (beror på A-04)
+  - Ren logik utan Phaser. Enhetstester för pris, effekt, maxnivå och för lite guld.
+- [ ] **C-04 Kungliga stallet** (beror på C-02, C-03)
+  - Visar nivå, pris, nuvarande effekt och nästa effekt.
+  - Köp sparas direkt. En uppgradering kan inte köpas två gånger av misstag.
+  - Kan styras med tangentbord, pekskärm och handkontroll.
+- [ ] **C-05 Bankarta** (beror på B-08, A-04)
+  - Alla åtta banor syns och låsta banor är markerade. En besegrad boss låser upp nästa bana.
+  - Rundan kan startas på en valfri upplåst bana.
+  - Banor som inte är byggda än visas som "Kommer snart".
+- [ ] **C-06 Inställningar** (beror på C-01)
+  - Musik, ljudeffekter, skärmskakning och hornstötsknappens sida.
+  - Export och import av sparad data som textkod. Ogiltig kod ändrar ingenting.
+  - Nollställning med bekräftelsefråga.
+
+### Etapp D: Bana 1 helt färdig
+
+- [ ] **D-01 Grafikverktyg** (beror på A-03)
+  - Skript som skapar sprite-atlaser och typsnitt med å, ä och ö.
+- [ ] **D-02 Kungen och älgen** (beror på D-01)
+  - Animationer för ritt, kast, hornstöt, träff och död.
+- [ ] **D-03 Synliga uppgraderingar** (beror på D-02, C-04)
+  - Alla tio uppgraderingar syns på figurerna, i spelet och i stallet.
+- [ ] **D-04 Granskogen** (beror på D-01, B-08)
+  - Egen grafik, vargar, rövare och stockar.
+- [ ] **D-05 Rövarhövdingen** (beror på D-04)
+  - Minst tre attackmönster med tydlig förvarning, samt hälsomätare.
+- [ ] **D-06 Ljud** (beror på A-03)
+  - Musik för titel, stall, bana 1 och boss. Ljud för kast, träff, mynt, hornstöt, köp och död.
+- [ ] **D-07 Känsla** (beror på D-04)
+  - Partiklar, träffblinkningar, damm från hovarna och lätt skärmskakning som går att stänga av.
+- [ ] **D-08 Balans** (beror på D-03, D-05)
+  - Balansmålen i avsnitt 4 är kontrollerade så långt det går med simulering och provkörning.
+- [ ] **D-09 Test av hela loopen** (beror på D-08)
+  - Playwright kör titel → karta → runda → död → resultat → köp → ny runda.
+  - Ett testläge får korta rundan, men ska inte finnas i den publicerade versionen.
+
+**STOPP 1:** Publicera. Ägaren provspelar på dator och mobil och ger synpunkter på fart, svårighet och kontroller.
+
+### Etapp E: PWA
+
+- [ ] **E-01 Installerbar** (beror på A-06)
+  - Manifest, ikoner, helskärm och stående läge.
+- [ ] **E-02 Offline** (beror på E-01)
+  - Service worker sparar hela spelet.
+  - Test: ladda spelet, stäng av nätverket, ladda om och spela.
+- [ ] **E-03 Uppdateringar** (beror på E-02)
+  - "Ny version finns" visas i titel eller karta, aldrig mitt i en runda. Sparad data påverkas inte.
+- [ ] **E-04 Laddning i bakgrunden** (beror på A-03)
+  - Bana 1 laddas först. En laddningsskärm visas om nästa bana inte är klar.
+  - Misslyckad laddning visar "Försök igen".
+
+### Etapp F: Fler banor
+
+Varje bana kräver egen grafik, egen musik, två fiendetyper, sin unika mekanik, en boss med minst tre attackmönster och ett webbläsartest.
+
+- [ ] **F-01 Dimmiga myren och Myrkäringen** (beror på D-09)
+- [ ] **F-02 Vilda forsen och Sjöormen** (beror på F-01)
+- [ ] **F-03 Frusna sjön och Isdraken** (beror på F-02)
+
+**STOPP 2:** Ägaren provspelar bana 1–4.
+
+- [ ] **F-04 Övergivna gruvan och Gruvjätten** (beror på F-03)
+- [ ] **F-05 Norrskensfjället och Stormörnen** (beror på F-04)
+- [ ] **F-06 Trollberget och Trolldrottningen** (beror på F-05)
+- [ ] **F-07 Den stulna borgen och Trollkungen** (beror på F-06)
+  - Slutboss i tre faser, följt av en kort slutscen.
+- [ ] **F-08 Kungligt läge** (beror på F-07)
+  - Låses upp när Trollkungen är besegrad. Fiender får dubbel hälsa och 25 % högre fart. Guldet dubblas.
+
+### Etapp G: Färdigställande
+
+- [ ] **G-01 Slutbalans** (beror på F-08)
+  - Ingen uppgradering är värdelös eller nödvändig. Priser och guld är rimliga genom hela spelet.
+- [ ] **G-02 Prestanda** (beror på F-08)
+  - Mät på alla banor med många objekt. Minnet växer inte runda för runda.
+- [ ] **G-03 Tillgänglighet** (beror på F-08)
+  - Viktig information visas inte enbart med färg. Text är läsbar på en liten mobil. Inga snabba helskärmsblinkningar.
+- [ ] **G-04 README** (beror på G-01)
+  - Hur man spelar, utvecklar, bygger, publicerar och lägger till en bana.
+- [ ] **G-05 Version 1.0** (beror på alla ovan)
+  - Alla tester går igenom. Skapa en GitHub-release.
+
+**STOPP 3:** Ägaren godkänner version 1.0.
+
+---
+
+## 6. Det här gör ägaren
+
+- [ ] Skapa repot `kungen-pa-algen`. Med GitHub Free måste det vara publikt för att Pages ska fungera.
+- [ ] Välj **GitHub Actions** under Settings → Pages.
+- [ ] Provspela vid varje STOPP.
+
+---
+
+## 7. Idéer för senare
+
+Bygg inte detta utan att ägaren ber om det.
+
+- Gemensam topplista (kräver en extern tjänst)
+- Synkning mellan enheter (kräver en extern tjänst)
+- Dagens utmaning
+- Fler riddjur
+
+---
+
+## 8. Beslut
+
+Notera egna val här: datum, val och skäl.

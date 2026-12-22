@@ -199,7 +199,7 @@ Siffrorna ovan är startvärden. De får justeras för att nå målen.
 - [x] **A-05 Webbläsartester** (beror på A-03)
   - Playwright startar den byggda versionen under `/kungen-pa-algen/`.
   - Testet misslyckas vid konsolfel, saknade filer eller anrop till externa adresser.
-- [ ] **A-06 Automatisk publicering** (beror på A-05)
+- [x] **A-06 Automatisk publicering** (beror på A-05)
   - GitHub Actions kör `check`, `build` och `test:e2e` vid varje push till `main`.
   - Publicerar till GitHub Pages bara om allt går igenom.
 

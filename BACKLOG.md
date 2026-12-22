@@ -220,7 +220,7 @@ Använd enkel tillfällig grafik här. Den byts ut i etapp D.
   - Datadrivna definitioner. En ny fiende med befintligt beteende kan läggas till enbart i konfigurationen.
 - [x] **B-06 Hälsa, skada och död** (beror på B-05)
   - Träffområdet är något mindre än figuren. Osårbarhet syns som blinkning.
-- [ ] **B-07 Mynt och föremål** (beror på B-05)
+- [x] **B-07 Mynt och föremål** (beror på B-05)
   - Mynt dras till spelaren inom räckvidden. Alla fyra föremål fungerar.
 - [ ] **B-08 Banmotor** (beror på B-05)
   - Banor beskrivs som data: vågor, hinder, längd, mekanik och boss.

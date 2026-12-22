@@ -8,7 +8,9 @@ export type GameEventType =
   | 'fiendeDöd'
   | 'kross'
   | 'spelareTräff'
-  | 'spelareDöd';
+  | 'spelareDöd'
+  | 'mynt'
+  | 'föremål';
 
 export interface GameEvent {
   type: GameEventType;

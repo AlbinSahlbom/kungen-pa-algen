@@ -1,5 +1,6 @@
 import { DEATH_TIME, HORN, MAX_STEP, PLAYER, START } from '../config/balance';
 import type { EnemyId } from '../config/enemies';
+import { COIN, ITEM_EFFECT, ITEM_IDS, ITEMS, type ItemId } from '../config/items';
 import type { ObstacleId } from '../config/obstacles';
 import { createEnemyPool, spawnEnemy, updateEnemies, type Enemy } from '../entities/enemies';
 import { tryHorn, updateHorn } from '../entities/horn';
@@ -9,9 +10,17 @@ import {
   spawnObstacle,
   type Obstacle,
 } from '../entities/obstacles';
+import {
+  createCoinPool,
+  createItemPool,
+  dropCoins,
+  moveCoins,
+  moveItems,
+  pickItem,
+} from '../entities/pickups';
 import { addDrag, createPlayer, movePlayer, type PlayerControl } from '../entities/player';
 import { createProjectilePool, moveProjectiles, throwSpiror } from '../entities/projectiles';
-import { overlaps, type Box } from './collision';
+import { distanceTo, overlaps, type Box } from './collision';
 import type { GameEvent, GameEventType } from './events';
 import { Random } from './random';
 import { damagePerSpira, startStats, type Stats } from './stats';
@@ -32,6 +41,12 @@ export class World {
   readonly enemyShots = createProjectilePool();
   readonly enemies = createEnemyPool();
   readonly obstacles = createObstaclePool();
+  readonly coins = createCoinPool();
+  readonly items = createItemPool();
+  /** Guld som samlats i rundan. Kan ha decimaler på grund av bonusar. */
+  gold = 0;
+  /** Banans guldbonus. */
+  goldFactor = 1;
   /** Hur långt marken har rullat, i pixlar. */
   scrolled = 0;
   scrollSpeed = 60;
@@ -108,6 +123,42 @@ export class World {
     this.hitEnemies();
     if (this.player.hornTime > 0) this.ramWithHorns();
     this.hitPlayer();
+    moveCoins(this.coins, this.player, this.scrollSpeed, dt);
+    moveItems(this.items, this.scrollSpeed, dt);
+    this.collect();
+  }
+
+  private collect(): void {
+    const { player, stats } = this;
+    const box = this.playerBox;
+    this.coins.each((coin) => {
+      const distance = distanceTo(box, coin.x, coin.y);
+      if (distance <= stats.pickupRange) coin.pulled = true;
+      if (distance > COIN.halfSize) return;
+      coin.active = false;
+      const apple = player.effects.guldapple > 0 ? ITEM_EFFECT.guldappleGoldFactor : 1;
+      const amount = coin.value * stats.goldFactor * this.goldFactor * apple;
+      this.gold += amount;
+      this.emit('mynt', coin.x, coin.y, { amount });
+    });
+    this.items.each((item) => {
+      if (distanceTo(box, item.x, item.y) > item.halfW) return;
+      item.active = false;
+      this.useItem(item.id);
+    });
+  }
+
+  useItem(id: ItemId): void {
+    const { player, stats } = this;
+    if (id === 'hjarta') {
+      player.health = Math.min(stats.maxHealth, player.health + ITEM_EFFECT.heartHealth);
+    }
+    player.effects[id] = ITEMS[id].seconds;
+    this.emit('föremål', player.x, player.y, { sprite: ITEMS[id].sprite });
+  }
+
+  dropItem(id: ItemId, x: number, y: number): void {
+    Object.assign(this.items.take(), { id, x, y });
   }
 
   private setPhase(phase: World['phase']): void {
@@ -133,7 +184,8 @@ export class World {
 
   hurtPlayer(damage: number): void {
     const { player } = this;
-    if (player.invulnerable > 0 || this.phase !== 'spelar') return;
+    if (player.invulnerable > 0 || player.effects.mjodhorn > 0) return;
+    if (this.phase !== 'spelar') return;
     player.health = Math.max(0, player.health - damage);
     if (player.health <= 0) {
       this.setPhase('dör');
@@ -150,6 +202,7 @@ export class World {
     movePlayer(player, control.move, dt);
     player.invulnerable = Math.max(0, player.invulnerable - dt);
     player.hurtTime = Math.max(0, player.hurtTime - dt);
+    for (const id of ITEM_IDS) player.effects[id] = Math.max(0, player.effects[id] - dt);
     updateHorn(player, dt);
     if (this.hornBuffer <= 0) return;
     if (tryHorn(player, this.stats.hornCooldown)) {
@@ -162,7 +215,7 @@ export class World {
 
   private throwWhenReady(dt: number): void {
     const { player, stats } = this;
-    player.throwIn -= dt;
+    player.throwIn -= dt * (player.effects.kantarell > 0 ? ITEM_EFFECT.kantarellThrowFactor : 1);
     if (player.throwIn > 0) return;
     player.throwIn += stats.throwInterval;
     throwSpiror(this.shots, player.x, player.y, stats.throwPattern, damagePerSpira(stats));
@@ -204,11 +257,16 @@ export class World {
     enemy.active = false;
     this.kills += 1;
     this.emit('fiendeDöd', enemy.x, enemy.y, { sprite: enemy.def.sprite });
+    dropCoins(this.coins, enemy.x, enemy.y, enemy.def.gold, this.random);
+    if (this.random.chance(ITEM_EFFECT.dropChance)) {
+      this.dropItem(pickItem(this.random), enemy.x, enemy.y);
+    }
   }
 
   private crush(obstacle: Obstacle): void {
     obstacle.active = false;
     this.emit('kross', obstacle.x, obstacle.y, { sprite: obstacle.def.sprite });
+    dropCoins(this.coins, obstacle.x, obstacle.y, obstacle.def.gold, this.random);
   }
 
   private emit(type: GameEventType, x: number, y: number, extra: Partial<GameEvent> = {}): void {

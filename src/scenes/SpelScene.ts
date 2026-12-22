@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BLINK_RATE, MAX_FRAME } from '../config/balance';
+import { ITEMS } from '../config/items';
 import { app } from '../platform/app';
 import { World } from '../systems/world';
 import { Bakgrund } from './spel/Bakgrund';
@@ -41,6 +42,15 @@ export class SpelScene extends Phaser.Scene {
       }),
       new PoolView(this, this.world.obstacles, 20, (image, obstacle) => {
         image.setTexture(obstacle.def.sprite).setPosition(obstacle.x, Math.round(obstacle.y));
+      }),
+      new PoolView(this, this.world.coins, 25, (image, coin) => {
+        image
+          .setTexture('mynt')
+          .setPosition(coin.x, coin.y)
+          .setScale(coin.value > 1 ? 1.5 : 1);
+      }),
+      new PoolView(this, this.world.items, 26, (image, item) => {
+        image.setTexture(ITEMS[item.id].sprite).setPosition(item.x, item.y);
       }),
       new PoolView(this, this.world.enemies, 30, (image, enemy) => {
         const shake = enemy.state === 'varnar' ? Math.sin(enemy.timer * 60) : 0;

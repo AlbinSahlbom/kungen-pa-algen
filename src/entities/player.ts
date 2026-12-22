@@ -1,3 +1,4 @@
+import type { ItemId } from '../config/items';
 import { PLAYER } from '../config/balance';
 import type { Point } from '../systems/input';
 import { startStats, type Stats } from '../systems/stats';
@@ -28,6 +29,8 @@ export interface Player {
   hornCount: number;
   /** Tid kvar som osårbar. */
   invulnerable: number;
+  /** Tid kvar för varje tillfälligt föremål. */
+  effects: Record<ItemId, number>;
 }
 
 export function createPlayer(stats: Stats = startStats()): Player {
@@ -44,6 +47,7 @@ export function createPlayer(stats: Stats = startStats()): Player {
     hornCooldown: 0,
     hornCount: 0,
     invulnerable: 0,
+    effects: { hjarta: 0, kantarell: 0, mjodhorn: 0, guldapple: 0 },
   };
 }
 

@@ -75,12 +75,13 @@ export class StallScene extends MenyScene {
     return {
       rect,
       selectFirst: true,
+      focus: () => {
+        if (this.selected === id) return;
+        this.selected = id;
+        this.refreshInfo();
+      },
       activate: () => this.buy(),
       draw: (focused) => {
-        if (focused && this.selected !== id) {
-          this.selected = id;
-          this.refreshInfo();
-        }
         const chosen = this.selected === id;
         panel.clear();
         drawPanel(panel, rect, {

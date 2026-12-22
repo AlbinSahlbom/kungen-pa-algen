@@ -5,6 +5,8 @@ export interface MenuItem {
   rect: Rect;
   /** Ritar om när fokus eller innehåll har ändrats. */
   draw: (focused: boolean) => void;
+  /** Körs när valet får fokus, innan menyn ritas om. */
+  focus?: () => void;
   /** Bekräftat med Enter, handkontrollens knapp eller ett tryck. */
   activate: () => void;
   /** Ett tryck väljer bara, och aktiverar först om valet redan var gjort. */
@@ -58,6 +60,7 @@ export class Meny {
   }
 
   redraw(): void {
+    this.focused?.focus?.();
     this.items.forEach((item, i) => item.draw(i === this.focus));
   }
 
